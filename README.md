@@ -1,0 +1,148 @@
+# CHIKV Brazil — municipal susceptibility reconstruction
+
+Bayesian serocatalytic modelling of chikungunya virus transmission across all 5,570
+Brazilian municipalities, 2015–2025. Estimates annual force of infection, outcome-specific
+reporting probabilities, population seroprevalence, and the remaining susceptible
+population.
+
+Read `CLAUDE.md` before changing anything. It records the data contracts, model
+specification, and settled conventions that must not drift.
+
+## Repository layout
+
+```
+scripts/     numbered analysis scripts, executed in order (see below)
+data/        inputs — gitignored, not reproducible except the SINAN download
+results/     fitted objects and exported tables — gitignored
+figures/     PNG/GIF output — gitignored
+models/      Stan code and compiled binaries — gitignored, written by the fit scripts
+```
+
+`data/`, `results/`, `figures/` and `models/` are ignored. `data/cohort/` holds
+individual-level blood-donor serology and must never be committed.
+
+## Inputs versus derived artefacts
+
+| Artefact | Origin |
+|---|---|
+| `data/case/df_raw_SINAN_CHIKV_2013_2025.rds` | input, `microdatasus::fetch_datasus()` |
+| `data/pop/pop_all_raw_datasus.rds` | input, DataSUS |
+| `data/geo/muni_geo_2020.rds` | input, pre-downloaded municipal geometry |
+| `data/cohort/*.RData` | input, blood-donor serosurveys |
+| `data/ref_serodata.csv` | input, published serosurveys |
+| `data/Median index of relative surveillance capacity by municipality.xlsx` | input, published source |
+| `models/*.stan`, `models/*.exe` | derived — written and compiled by the fit scripts |
+| `results/*.rds`, `results/*.csv` | derived |
+| `figures/**` | derived |
+
+Every script runs from a clean R session and assumes nothing about session state.
+
+## Execution order
+
+### Descriptive
+
+| Script | Reads | Writes |
+|---|---|---|
+| `01_describe_cases.R` | SINAN, population, geometry | `figures/case_*.png` |
+| `02_describe_severity.R` | SINAN | `figures/severe_*.png` |
+| `03_describe_population.R` | population, geometry | `figures/pop_*.png` |
+| `04_describe_serology.R` | blood-donor serology | `figures/sero_7cohorts.png` |
+| `05_describe_data_availability.R` | SINAN, geometry | `figures/data_availble_map.png` |
+
+Independent of the model; runnable at any time.
+
+### Stage 1 — anchor municipality fit
+
+| Script | Reads | Writes |
+|---|---|---|
+| `10_fit_anchor.R` | SINAN, population, all serology | `models/cat_C2.stan`, `results/chikv_results.rds` |
+| `11_vis_anchor.R` | `chikv_results.rds`, serology | `figures/C2/*` |
+| `12_vis_anchor_ratios.R` | `chikv_results.rds` | `figures/C2/ratio_*.png` |
+
+Age-structured serocatalytic model fitted jointly to cases, hospitalisations, deaths and
+serology, one municipality at a time, for municipalities with measured seroprevalence.
+4 chains x (500 warmup + 500 sampling), municipalities fitted sequentially. Hours.
+
+`12_vis_anchor_ratios.R` requires the `uf_ratio` element, which only
+`10_fit_anchor.R` produces — an older Stage 1 script did not.
+
+### Stage 2 — extrapolation of reporting probabilities (main)
+
+| Script | Reads | Writes |
+|---|---|---|
+| `20_prior_idw.R` | `chikv_results.rds`, geometry | `results/prior_rho_idw.rds`, `results/idw_sigma.rds`, `figures/C2ext/*` |
+
+Inverse distance weighting on projected centroids (EPSG:5880), `w = d^-2`, distance
+floored at 100 m, interpolated value used directly as `mu = log(median)`. Sigma is
+estimated by leave-one-out across anchors plus a within-municipality component for the
+case channel, and is read from the RDS by Stage 3 — it is not hard-coded anywhere.
+
+### Stage 3 — national fit (main)
+
+| Script | Reads | Writes |
+|---|---|---|
+| `30_fit_national.R` | SINAN, population, `prior_rho_idw.rds`, `idw_sigma.rds` | `models/chikv_national.stan`, `results/chunks/`, `results/chikv_national_full.rds`, `results/chikv_merged_results.rds` |
+| `31_vis_national.R` | `chikv_national_full.rds`, `chikv_results.rds`, `prior_rho_idw.rds`, geometry | `figures/C3/*` |
+
+Every municipality with at least one confirmed case, excluding the anchors, fitted
+independently. `makeCluster(32)`, chunked saving to `results/chunks/` so an interrupted
+run resumes. Long — plan for many hours.
+
+### Sensitivity 1 — surveillance capacity prior
+
+| Script | Reads | Writes |
+|---|---|---|
+| `50_sens1_prior.R` | `chikv_results.rds`, surveillance index, geometry | `results/prior_rho_surveil.rds`, `figures/C2ext_surveil/*` |
+| `51_sens1_sigma.R` | `chikv_results.rds`, surveillance index | `results/surveil_sigma.rds` |
+| `52_sens1_fit.R` | SINAN, population, `prior_rho_surveil.rds`, `surveil_sigma.rds` | `results/chunks_surveil/`, `results/chikv_national_full_surveil.rds` |
+| `53_sens1_vis.R` | `chikv_national_full_surveil.rds`, geometry | `figures/C3_surveil/*` |
+| `54_sens1_export.R` | `chikv_results.rds`, `chikv_national_full_surveil.rds`, population, geometry | `results/susceptible_population_municipality_surveil.csv` |
+
+Prior median is the anchor mean scaled by the municipality's surveillance index relative
+to the anchor mean index.
+
+### Sensitivity 2 — eight blood-donor capitals only
+
+| Script | Reads | Writes |
+|---|---|---|
+| `60_sens2_prior.R` | `chikv_results.rds`, geometry | `results/prior_rho_idw_cohort8.rds`, `results/idw_sigma_cohort8.rds`, `figures/C2ext_cohort8/*` |
+| `61_sens2_fit.R` | SINAN, population, `prior_rho_idw_cohort8.rds`, `idw_sigma_cohort8.rds` | `results/chunks_cohort8/`, `results/chikv_national_full_cohort8.rds` |
+| `62_sens2_export.R` | `chikv_results.rds`, `chikv_national_full_cohort8.rds`, population, geometry | `results/susceptible_population_municipality_cohort8.csv` |
+
+Anchor set restricted to `310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340`.
+Yields systematically lower seroprevalence and higher susceptible population than the main
+analysis; not an equally valid alternative.
+
+### Comparison
+
+| Script | Reads | Writes |
+|---|---|---|
+| `70_compare_sens1.R` | `chikv_national_full.rds`, `chikv_national_full_surveil.rds` | `figures/C3_compare/*` |
+| `71_compare_sens2.R` | `chikv_national_full.rds`, `chikv_national_full_cohort8.rds` | `figures/C3_compare_cohort8/*` |
+| `72_compare_sens2_anchors.R` | `chikv_results.rds`, `chikv_national_full_cohort8.rds` | `figures/C3_compare_cohort8/*_direct_vs_extrap.png` |
+
+### Diagnostics
+
+| Script | Reads | Writes |
+|---|---|---|
+| `80_diag_hospitalisation.R` | SINAN, population | `figures/hosp_*.png` |
+
+## Environment
+
+Windows, 64 physical cores. R with `cmdstanr` (not `rstan`). Parallelism uses
+`parallel::makeCluster()` + `parLapply()`; `mclapply()` does not fork on Windows.
+Everything a worker needs must be listed in `clusterExport()`.
+
+Packages: `cmdstanr`, `tidyverse`, `sf`, `microdatasus`, `fields`, `scales`, `ggpubr`,
+`patchwork`, `gganimate`, `gifski`, `readxl`, `viridis`.
+
+`20_prior_idw.R`, `50_sens1_prior.R` and `60_sens2_prior.R` currently call
+`geobr::read_municipality()` rather than reading `data/geo/muni_geo_2020.rds`, which the
+other scripts use because `geobr` fails on this machine.
+
+## Not yet in the repository
+
+- `40_export_susceptible.R` — the main-analysis susceptible-population CSV export.
+  Sensitivity 1 and 2 each have one; the main analysis does not.
+- `00_download_sinan.R` — the SINAN download step.
+- `R/` shared modules, `run_all.R`, `manuscript/`, `exploratory/`.
