@@ -2,7 +2,7 @@ library(tidyverse)
 library(sf)
 
 source("R/constants.R")
-
+source("R/data_population.R")
 
 results               <- readRDS("results/chikv_results.rds")
 results_full          <- readRDS("results/chikv_national_full.rds")
@@ -17,11 +17,7 @@ cat("results_merged municipalities:", length(results_merged), "\n\n")
 
 pop_raw <- readRDS("data/pop/pop_all_raw_datasus.rds")
 
-pop_muni_total <- pop_raw %>%
-  filter(year == 2015, age_group != "Total") %>%
-  mutate(co_municipio = as.integer(code_muni)) %>%
-  group_by(co_municipio) %>%
-  summarise(pop_total = sum(pop, na.rm = TRUE), .groups = "drop")
+pop_muni_total <- build_pop_muni_total(pop_raw)
 
 all_munis_full <- pop_muni_total %>% select(co_municipio)
 
@@ -56,7 +52,6 @@ muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   st_drop_geometry() %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L) %>%
   select(co_municipio, name_muni)
-
 
 suscept_muni_export <- sero_final_full %>%
   left_join(pop_muni_total, by = "co_municipio") %>%

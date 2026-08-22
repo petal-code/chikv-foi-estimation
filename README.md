@@ -11,15 +11,32 @@ specification, and settled conventions that must not drift.
 ## Repository layout
 
 ```
+R/           shared modules, sourced by the scripts
+stan/        the two Stan models
 scripts/     numbered analysis scripts, executed in order (see below)
 data/        inputs — gitignored, not reproducible except the SINAN download
 results/     fitted objects and exported tables — gitignored
 figures/     PNG/GIF output — gitignored
-models/      Stan code and compiled binaries — gitignored, written by the fit scripts
 ```
 
-`data/`, `results/`, `figures/` and `models/` are ignored. `data/cohort/` holds
-individual-level blood-donor serology and must never be committed.
+`data/`, `results/` and `figures/` are ignored, along with everything cmdstanr
+builds beside `stan/*.stan`. `data/cohort/` holds individual-level blood-donor
+serology and must never be committed.
+
+## Shared modules
+
+Each script is still runnable from a clean session; it sources what it needs
+after its `library()` calls.
+
+| File | Contents |
+|---|---|
+| `R/constants.R` | years, age bands, the SINAN age decoder, the state/region tables, colours, municipality tables |
+| `R/plotting.R` | map themes, `make_uf_strip`, `make_prior_dist_plot`, the seroprevalence bins |
+| `R/data_sinan.R` | SINAN load and parse → `df_national` |
+| `R/data_population.R` | DataSUS population by municipality, nationally, and in total |
+| `R/age_multipliers.R` | the national age profiles `q[a]`, `h[a]`, `d[a]` |
+| `R/stan_data.R` | `build_stan_data` for the national fit |
+| `R/fit_national.R` | `fit_single_parallel`, one municipality on a cluster worker |
 
 ## Inputs versus derived artefacts
 
@@ -31,7 +48,7 @@ individual-level blood-donor serology and must never be committed.
 | `data/cohort/*.RData` | input, blood-donor serosurveys |
 | `data/ref_serodata.csv` | input, published serosurveys |
 | `data/Median index of relative surveillance capacity by municipality.xlsx` | input, published source |
-| `models/*.stan`, `models/*.exe` | derived — written and compiled by the fit scripts |
+| `stan/anchor.stan`, `stan/national.stan` | source — compiled by the fit scripts |
 | `results/*.rds`, `results/*.csv` | derived |
 | `figures/**` | derived |
 
@@ -71,7 +88,7 @@ Independent of the model; runnable at any time.
 
 | Script | Reads | Writes |
 |---|---|---|
-| `10_fit_anchor.R` | SINAN, population, all serology | `models/cat_C2.stan`, `results/chikv_results.rds` |
+| `10_fit_anchor.R` | SINAN, population, all serology, `stan/anchor.stan` | `results/chikv_results.rds` |
 | `11_vis_anchor.R` | `chikv_results.rds`, serology | `figures/C2/*` |
 | `12_vis_anchor_ratios.R` | `chikv_results.rds` | `figures/C2/ratio_*.png` |
 
@@ -97,7 +114,7 @@ case channel, and is read from the RDS by Stage 3 — it is not hard-coded anywh
 
 | Script | Reads | Writes |
 |---|---|---|
-| `30_fit_national.R` | SINAN, population, `prior_rho_idw.rds`, `idw_sigma.rds` | `models/chikv_national.stan`, `results/chunks/`, `results/chikv_national_full.rds`, `results/chikv_merged_results.rds` |
+| `30_fit_national.R` | SINAN, population, `prior_rho_idw.rds`, `idw_sigma.rds`, `stan/national.stan` | `results/chunks/`, `results/chikv_national_full.rds`, `results/chikv_merged_results.rds` |
 | `31_vis_national.R` | `chikv_national_full.rds`, `chikv_results.rds`, `prior_rho_idw.rds`, geometry | `figures/C3/*` |
 | `40_export_susceptible.R` | `chikv_results.rds`, `chikv_national_full.rds`, population, geometry | `results/susceptible_population_municipality.csv` |
 
@@ -111,7 +128,7 @@ run resumes. Long — plan for many hours.
 |---|---|---|
 | `50_sens1_prior.R` | `chikv_results.rds`, surveillance index, geometry | `results/prior_rho_surveil.rds`, `figures/C2ext_surveil/*` |
 | `51_sens1_sigma.R` | `chikv_results.rds`, surveillance index | `results/surveil_sigma.rds` |
-| `52_sens1_fit.R` | SINAN, population, `prior_rho_surveil.rds`, `surveil_sigma.rds` | `results/chunks_surveil/`, `results/chikv_national_full_surveil.rds` |
+| `52_sens1_fit.R` | SINAN, population, `prior_rho_surveil.rds`, `surveil_sigma.rds`, `stan/national.stan` | `results/chunks_surveil/`, `results/chikv_national_full_surveil.rds` |
 | `53_sens1_vis.R` | `chikv_national_full_surveil.rds`, geometry | `figures/C3_surveil/*` |
 | `54_sens1_export.R` | `chikv_results.rds`, `chikv_national_full_surveil.rds`, population, geometry | `results/susceptible_population_municipality_surveil.csv` |
 
@@ -123,7 +140,7 @@ to the anchor mean index.
 | Script | Reads | Writes |
 |---|---|---|
 | `60_sens2_prior.R` | `chikv_results.rds`, geometry | `results/prior_rho_idw_cohort8.rds`, `results/idw_sigma_cohort8.rds`, `figures/C2ext_cohort8/*` |
-| `61_sens2_fit.R` | SINAN, population, `prior_rho_idw_cohort8.rds`, `idw_sigma_cohort8.rds` | `results/chunks_cohort8/`, `results/chikv_national_full_cohort8.rds` |
+| `61_sens2_fit.R` | SINAN, population, `prior_rho_idw_cohort8.rds`, `idw_sigma_cohort8.rds`, `stan/national.stan` | `results/chunks_cohort8/`, `results/chikv_national_full_cohort8.rds` |
 | `62_sens2_export.R` | `chikv_results.rds`, `chikv_national_full_cohort8.rds`, population, geometry | `results/susceptible_population_municipality_cohort8.csv` |
 
 Anchor set restricted to `310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340`.
@@ -176,4 +193,4 @@ objects.
 ## Not yet in the repository
 
 - `00_download_sinan.R` — the SINAN download step.
-- `R/` shared modules, `manuscript/`, `exploratory/`.
+- `manuscript/` and `exploratory/`.
