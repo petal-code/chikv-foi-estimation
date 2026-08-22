@@ -37,6 +37,22 @@ individual-level blood-donor serology and must never be committed.
 
 Every script runs from a clean R session and assumes nothing about session state.
 
+## Running it
+
+`run_all.R` documents the order and launches each script in its own R process,
+so the "runs from a clean session" property is preserved.
+
+```
+Rscript run_all.R          # print the plan, run nothing
+Rscript run_all.R fast     # figures and exports from saved results
+Rscript run_all.R main     # main pipeline including refits
+Rscript run_all.R all      # everything
+```
+
+Steps are graded `fast` (re-derives figures and CSVs from saved results),
+`prior` (rewrites the prior tables the completed fits were run against) and
+`fit` (re-runs sampling, hours).
+
 ## Execution order
 
 ### Descriptive
@@ -83,6 +99,7 @@ case channel, and is read from the RDS by Stage 3 — it is not hard-coded anywh
 |---|---|---|
 | `30_fit_national.R` | SINAN, population, `prior_rho_idw.rds`, `idw_sigma.rds` | `models/chikv_national.stan`, `results/chunks/`, `results/chikv_national_full.rds`, `results/chikv_merged_results.rds` |
 | `31_vis_national.R` | `chikv_national_full.rds`, `chikv_results.rds`, `prior_rho_idw.rds`, geometry | `figures/C3/*` |
+| `40_export_susceptible.R` | `chikv_results.rds`, `chikv_national_full.rds`, population, geometry | `results/susceptible_population_municipality.csv` |
 
 Every municipality with at least one confirmed case, excluding the anchors, fitted
 independently. `makeCluster(32)`, chunked saving to `results/chunks/` so an interrupted
@@ -133,16 +150,30 @@ Windows, 64 physical cores. R with `cmdstanr` (not `rstan`). Parallelism uses
 `parallel::makeCluster()` + `parLapply()`; `mclapply()` does not fork on Windows.
 Everything a worker needs must be listed in `clusterExport()`.
 
-Packages: `cmdstanr`, `tidyverse`, `sf`, `microdatasus`, `fields`, `scales`, `ggpubr`,
-`patchwork`, `gganimate`, `gifski`, `readxl`, `viridis`.
+Packages actually loaded by `scripts/`: `tidyverse`, `scales`, `sf`, `viridis`,
+`cmdstanr`, `lubridate`, `parallel`, `readxl`, `fields`, `ggpubr`, `gganimate`,
+`gifski`, `patchwork`, `broom`. `microdatasus` is needed only for the SINAN
+download, which is not yet scripted here.
 
-`20_prior_idw.R`, `50_sens1_prior.R` and `60_sens2_prior.R` currently call
-`geobr::read_municipality()` rather than reading `data/geo/muni_geo_2020.rds`, which the
-other scripts use because `geobr` fails on this machine.
+Every script reads municipal geometry from `data/geo/muni_geo_2020.rds`; none calls
+`geobr::read_municipality()`, which fails on this machine.
+
+## Conventions enforced in the figure code
+
+Point estimates are posterior means in the calibration scatters, the strip plots and
+the maps, consistently across the main analysis and both sensitivity variants.
+`prior_rho_median` and the local `prior_median` column are the log-normal prior median
+and are unrelated to that choice.
+
+Seroprevalence maps — annual panels, final year and the animation — use the four bins
+0–25%, 25–50%, 50–75%, 75–100%. FOI maps stay continuous on a log10 scale. Annual
+panels are a single `facet_wrap(~ year)` object, never separate plots combined with
+`patchwork::wrap_plots()`.
+
+All figures are saved at 500 dpi and visualisation scripts do not `print()` ggplot
+objects.
 
 ## Not yet in the repository
 
-- `40_export_susceptible.R` — the main-analysis susceptible-population CSV export.
-  Sensitivity 1 and 2 each have one; the main analysis does not.
 - `00_download_sinan.R` — the SINAN download step.
-- `R/` shared modules, `run_all.R`, `manuscript/`, `exploratory/`.
+- `R/` shared modules, `manuscript/`, `exploratory/`.

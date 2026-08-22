@@ -41,7 +41,10 @@ cat("Gold-standard municipalities (excluded from this fit):",
     length(fitted_muni_codes), "\n\n")
 
 prior_tbl         <- readRDS("results/prior_rho_surveil.rds")
+stopifnot(all(c("prior_rho_median", "prior_rho_hosp_median",
+                "prior_rho_death_median") %in% names(prior_tbl)))
 surveil_sigma_tbl <- readRDS("results/surveil_sigma.rds")
+stopifnot(all(c("case", "hosp", "death") %in% surveil_sigma_tbl$outcome))
 
 sigma_case  <- surveil_sigma_tbl$sigma[surveil_sigma_tbl$outcome == "case"]
 sigma_hosp  <- surveil_sigma_tbl$sigma[surveil_sigma_tbl$outcome == "hosp"]

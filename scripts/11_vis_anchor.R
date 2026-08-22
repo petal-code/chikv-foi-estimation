@@ -183,7 +183,6 @@ p_case_ppc <- ggplot() +
   facet_wrap(~ Municipality, ncol = 4, scales = "free_y") +
   labs(x = NULL, y = "Cases per 100,000") +
   theme_strip
-print(p_case_ppc)
 
 p_hosp_ppc <- ggplot() +
   geom_ribbon(data = hosp_pred_all,
@@ -200,7 +199,6 @@ p_hosp_ppc <- ggplot() +
   facet_wrap(~ Municipality, ncol = 4, scales = "free_y") +
   labs(x = NULL, y = "Hospitalizations per 100,000") +
   theme_strip
-print(p_hosp_ppc)
 
 p_death_ppc <- ggplot() +
   geom_ribbon(data = death_pred_all,
@@ -217,7 +215,6 @@ p_death_ppc <- ggplot() +
   facet_wrap(~ Municipality, ncol = 4, scales = "free_y") +
   labs(x = NULL, y = "Deaths per 100,000") +
   theme_strip
-print(p_death_ppc)
 
 p_foi <- lambda_all %>%
   ggplot(aes(x = year, y = median, ymin = q5, ymax = q95)) +
@@ -229,7 +226,6 @@ p_foi <- lambda_all %>%
   facet_wrap(~ Municipality, ncol = 4, scales = "free_y") +
   labs(x = NULL, y = "Force of infection (FOI)") +
   theme_strip
-print(p_foi)
 
 p_rho <- rho_all %>%
   ggplot(aes(x = year, y = median, ymin = q5, ymax = q95)) +
@@ -241,7 +237,6 @@ p_rho <- rho_all %>%
   facet_wrap(~ Municipality, ncol = 4, scales = "free_y") +
   labs(x = NULL, y = "Case underreporting factor") +
   theme_strip
-print(p_rho)
 
 p_rho_hosp <- rho_hosp_all %>%
   ggplot(aes(x = Municipality, y = median, ymin = q5, ymax = q95)) +
@@ -253,7 +248,6 @@ p_rho_hosp <- rho_hosp_all %>%
   theme(panel.grid.minor   = element_blank(),
         panel.grid.major.x = element_blank(),
         axis.text.x        = element_text(angle = 45, hjust = 1))
-print(p_rho_hosp)
 
 p_rho_death <- rho_death_all %>%
   ggplot(aes(x = Municipality, y = median, ymin = q5, ymax = q95)) +
@@ -265,7 +259,6 @@ p_rho_death <- rho_death_all %>%
   theme(panel.grid.minor   = element_blank(),
         panel.grid.major.x = element_blank(),
         axis.text.x        = element_text(angle = 45, hjust = 1))
-print(p_rho_death)
 
 sero_type_colors <- c("Sero-A (blood donor)" = "#3F007D",
                       "Sero-B (literature)"  = "#D73027")
@@ -304,7 +297,6 @@ p_sero_pop <- ggplot() +
   labs(x = NULL, y = "Seroprevalence") +
   theme_strip +
   theme(legend.position = "none")
-print(p_sero_pop)
 
 sero_a_obs_age <- sero_a_binned %>%
   filter(co_municipio %in% target_munis) %>%
@@ -342,7 +334,6 @@ p_sero_a_age <- ggplot() +
         strip.text         = element_text(face = "bold", hjust = 0),
         axis.text.x        = element_text(angle = 45, hjust = 1, size = 10),
         legend.position    = "bottom")
-print(p_sero_a_age)
 
 p_case_age_cum <- ggplot() +
   geom_col(data = cases_obs_age_all,
@@ -359,7 +350,6 @@ p_case_age_cum <- ggplot() +
   labs(x = "Age group", y = "Cumulative cases (2015–2025)") +
   theme_strip +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 8))
-print(p_case_age_cum)
 
 p_hosp_age_cum <- ggplot() +
   geom_col(data = hosp_obs_age_all,
@@ -376,7 +366,6 @@ p_hosp_age_cum <- ggplot() +
   labs(x = "Age group", y = "Cumulative hospitalizations (2017–2025)") +
   theme_strip +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 8))
-print(p_hosp_age_cum)
 
 p_death_age_cum <- ggplot() +
   geom_col(data = death_obs_age_all,
@@ -393,7 +382,6 @@ p_death_age_cum <- ggplot() +
   labs(x = "Age group", y = "Cumulative deaths (2015–2025)") +
   theme_strip +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 8))
-print(p_death_age_cum)
 
 reporting_frac_cum <- map_dfr(results, function(res) {
   total_true_median <- sum(res$true_inf$median)
@@ -424,7 +412,6 @@ p_rep_frac_cum <- reporting_frac_cum %>%
     panel.grid.major.x = element_blank(),
     axis.text.x        = element_text(angle = 45, hjust = 1)
   )
-print(p_rep_frac_cum)
 
 dir.create("figures/C2", showWarnings = FALSE)
 

@@ -4,6 +4,7 @@
 
 library(tidyverse)
 library(scales)
+library(patchwork)
 
 # ── 0. Setup ───────────────────────────────────────────────────────
 region_map_df <- data.frame(
@@ -191,7 +192,6 @@ p_bubble <- ggplot(
     size  = guide_legend()
   )
 
-print(p_bubble)
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 2: Age-specific hospitalization ratio by region
@@ -246,7 +246,6 @@ p_hosp_age <- ggplot() +
   theme_age +
   theme(legend.position = "right")
 
-print(p_hosp_age)
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 3: Relative hospitalization risk by age group (0–4 = 1)
@@ -297,7 +296,6 @@ p_hosp_rel <- ggplot() +
   theme_age +
   theme(legend.position = "right")
 
-print(p_hosp_rel)
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -350,7 +348,6 @@ p_hosp_annual_age <- ggplot(hosp_annual_age,
   )
 
 
-print(p_hosp_annual_age)
 
 ggsave("figures/hosp_annual_age.png", p_hosp_annual_age, width = 12, height = 4, dpi = 500)
 
@@ -376,14 +373,11 @@ p_hosp_annual_age_freey <- ggplot(hosp_annual_age,
     axis.text.x        = element_blank(),
     axis.ticks.x       = element_blank()
   )
-print(p_hosp_annual_age_freey)
 ggsave("figures/hosp_annual_age_freey.png", p_hosp_annual_age_freey, width = 12, height = 4, dpi = 500)
 # ══════════════════════════════════════════════════════════════════
 # Plot: Dual-axis — hosp ratio vs case count by year
 # Age groups: 0–4, 5–9, 75–79, 80+
 # ══════════════════════════════════════════════════════════════════
-library(patchwork)
-
 make_dual_panel <- function(age, data) {
   d <- data %>% filter(age_grp == age)
   sf <- max(d$hosp_ratio, na.rm = TRUE) / max(d$cases, na.rm = TRUE)
@@ -429,7 +423,6 @@ panels <- map(target_ages, ~ make_dual_panel(.x, dual_data))
 
 p_dual <- (panels[[1]] | panels[[2]]) / (panels[[3]] | panels[[4]])
 
-print(p_dual)
 
 ggsave("figures/hosp_dual_axis.png", p_dual, width = 6, height = 4, dpi = 500)
 
@@ -481,55 +474,5 @@ panels_lag <- map(target_ages, ~ make_dual_panel_lag(.x, dual_data))
 
 p_dual_lag <- (panels_lag[[1]] | panels_lag[[2]]) / (panels_lag[[3]] | panels_lag[[4]])
 
-print(p_dual_lag)
 
 ggsave("figures/hosp_dual_axis_lag.png", p_dual_lag, width = 6, height = 4, dpi = 500)
-
-
-make_dual_panel_lag <- function(age, data) {
-  d <- data %>% filter(age_grp == age)
-  
-  d_lag <- d %>%
-    mutate(hosp_ratio_lag = lead(hosp_ratio, n = 1))
-  
-  sf <- max(d_lag$hosp_ratio_lag, na.rm = TRUE) / max(d_lag$cases, na.rm = TRUE)
-  
-  y_max <- max(
-    max(d_lag$hosp_ratio_lag, na.rm = TRUE),
-    max(d_lag$cases * sf,     na.rm = TRUE)
-  ) * 1.1
-  
-  ggplot(d_lag, aes(x = year)) +
-    geom_line(aes(y = hosp_ratio_lag),
-              color = "#2166AC", linewidth = 0.9) +
-    geom_point(aes(y = hosp_ratio_lag),
-               color = "#2166AC", size = 1.8) +
-    geom_line(aes(y = cases * sf),
-              color = "#D6604D", linewidth = 0.9, linetype = "dashed") +
-    geom_point(aes(y = cases * sf),
-               color = "#D6604D", size = 1.8) +
-    scale_y_continuous(
-      name     = "Case hosp. ratio (%, lead 1yr)",
-      labels   = scales::percent_format(accuracy = 0.1, scale = 1),
-      limits   = c(0, y_max),
-      expand   = expansion(mult = c(0, 0)),
-      sec.axis = sec_axis(
-        transform = ~ . / sf,
-        name      = "Case count",
-        labels    = scales::label_number(scale_cut = cut_short_scale())
-      )
-    ) +
-    scale_x_continuous(breaks = c(2015, 2018, 2021, 2025)) +
-    labs(title = age, x = NULL) +
-    theme_minimal(base_size = 10) +
-    theme(
-      panel.grid.minor   = element_blank(),
-      panel.grid.major.x = element_blank(),
-      axis.text.x        = element_text(angle = 45, hjust = 1, size = 8),
-      axis.title.y.left  = element_text(color = "#2166AC", size = 9),
-      axis.text.y.left   = element_text(color = "#2166AC"),
-      axis.title.y.right = element_text(color = "#D6604D", size = 9),
-      axis.text.y.right  = element_text(color = "#D6604D"),
-      plot.title         = element_text(face = "bold", size = 11, hjust = 0.5)
-    )
-}

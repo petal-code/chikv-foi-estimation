@@ -43,6 +43,9 @@ cat("8-cohort municipalities (excluded from this fit):",
 
 prior_tbl     <- readRDS("results/prior_rho_idw_cohort8.rds")
 idw_sigma_tbl <- readRDS("results/idw_sigma_cohort8.rds")
+stopifnot(all(c("prior_rho_median", "prior_rho_hosp_median",
+                "prior_rho_death_median") %in% names(prior_tbl)))
+stopifnot(all(c("case", "hosp", "death") %in% idw_sigma_tbl$outcome))
 
 sigma_case  <- idw_sigma_tbl$sigma[idw_sigma_tbl$outcome == "case"]
 sigma_hosp  <- idw_sigma_tbl$sigma[idw_sigma_tbl$outcome == "hosp"]

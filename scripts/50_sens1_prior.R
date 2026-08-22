@@ -1,7 +1,6 @@
 library(tidyverse)
 library(readxl)
 library(sf)
-library(geobr)
 library(viridis)
 library(scales)
 
@@ -75,7 +74,7 @@ cat("Surveillance data rows:", nrow(surveil_raw), "\n\n")
 
 # -- Spread mean gold-standard UF across all non-gold-standard munis,
 #    scaled by relative surveillance capacity -------------------------
-muni_geo <- read_municipality(year = 2020, showProgress = FALSE) %>%
+muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L) %>%
   st_drop_geometry() %>%
   select(co_municipio)
@@ -99,7 +98,7 @@ cat("Prior rho_death median range: ",
     round(range(prior_tbl$prior_rho_death_median), 4), "\n\n")
 
 # -- Visualization ------------------------------------------------------
-map_prior <- read_municipality(year = 2020, showProgress = FALSE) %>%
+map_prior <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L) %>%
   left_join(prior_tbl, by = "co_municipio")
 
@@ -192,9 +191,9 @@ p_prior_rho_death_dist <- make_prior_dist_plot(
 
 dir.create("figures/C2ext_surveil", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/C2ext_surveil/prior_rho_median.png",       p_prior_rho_median,       width = 6, height = 5, dpi = 500)
-ggsave("figures/C2ext_surveil/prior_rho_hosp_median.png",  p_prior_rho_hosp_median,  width = 6, height = 5, dpi = 500)
-ggsave("figures/C2ext_surveil/prior_rho_death_median.png", p_prior_rho_death_median, width = 6, height = 5, dpi = 500)
+ggsave("figures/C2ext_surveil/prior_rho_mean.png",       p_prior_rho_median,       width = 6, height = 5, dpi = 500)
+ggsave("figures/C2ext_surveil/prior_rho_hosp_mean.png",  p_prior_rho_hosp_median,  width = 6, height = 5, dpi = 500)
+ggsave("figures/C2ext_surveil/prior_rho_death_mean.png", p_prior_rho_death_median, width = 6, height = 5, dpi = 500)
 ggsave("figures/C2ext_surveil/prior_rho_dist.png",         p_prior_rho_dist,         width = 12, height = 5, dpi = 500)
 ggsave("figures/C2ext_surveil/prior_rho_hosp_dist.png",    p_prior_rho_hosp_dist,    width = 12, height = 5, dpi = 500)
 ggsave("figures/C2ext_surveil/prior_rho_death_dist.png",   p_prior_rho_death_dist,   width = 12, height = 5, dpi = 500)

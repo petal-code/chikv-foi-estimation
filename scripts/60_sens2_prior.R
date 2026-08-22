@@ -1,7 +1,6 @@
 library(tidyverse)
 library(sf)
 library(fields)
-library(geobr)
 library(viridis)
 library(scales)
 
@@ -75,7 +74,7 @@ cat("\nrho_death summary:\n")
 print(rho_death_draws %>% select(Municipality, rho_death_median))
 
 cat("\nLoading municipality geometries...\n")
-muni_geo <- read_municipality(year = 2020, showProgress = FALSE) %>%
+muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L)
 
 muni_centroids <- muni_geo %>%

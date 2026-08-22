@@ -4,7 +4,6 @@
 
 library(tidyverse)
 library(sf)
-library(geobr)
 library(viridis)
 library(scales)
 
@@ -205,7 +204,6 @@ p_map_count <- ggplot(map_cases) +
   ) +
   theme_map
 
-print(p_map_count)
 
 # ══════════════════════════════════════════════════════════════════
 # Map 2: Cumulative incidence per 100,000 per municipality
@@ -233,7 +231,6 @@ p_map_inc <- ggplot(map_inc) +
   ) +
   theme_map
 
-print(p_map_inc)
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 3: Case count by age group × geographic region
@@ -262,7 +259,6 @@ p_age_count <- ggplot(case_age_reg,
   theme_age +
   theme(legend.position = "right")
 
-print(p_age_count)
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 4: Case per 100,000 by age group × geographic region
@@ -293,7 +289,6 @@ p_age_inc <- ggplot(case_inc_age_reg,
   theme_age +
   theme(legend.position = "right")
 
-print(p_age_inc)
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 4b: Relative incidence by age group (0–4 = 1)
@@ -354,7 +349,6 @@ p_age_rel <- ggplot() +
   theme_age +
   theme(legend.position = "right")
 
-print(p_age_rel)
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 5: Annual incidence by geographic region (2014–2025)
@@ -391,7 +385,6 @@ p_annual_region <- ggplot(case_annual_region_count,
     plot.subtitle      = element_text(size = 9, color = "grey40")
   )
 
-print(p_annual_region)
 
 # ══════════════════════════════════════════════════════════════════
 # Save figures

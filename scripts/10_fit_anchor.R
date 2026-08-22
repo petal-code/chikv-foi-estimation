@@ -233,6 +233,9 @@ lit_sero <- ref_serodata_raw %>%
             .groups = "drop") %>%
   mutate(survey_yr_idx = survey_yr - year_start + 1L)
 
+stopifnot(all(c("co_municipio", "Municipality", "survey_yr", "survey_yr_idx",
+                "pos", "tested", "age_lo", "age_hi") %in% names(lit_sero)))
+
 cat("Sero-B municipalities:", n_distinct(lit_sero$co_municipio),
     "| rows:", nrow(lit_sero), "\n\n")
 

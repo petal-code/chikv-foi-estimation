@@ -2,7 +2,6 @@ library(tidyverse)
 library(scales)
 library(sf)
 library(viridis)
-library(patchwork)
 library(gganimate)
 library(gifski)
 
@@ -12,6 +11,8 @@ T          <- length(years)
 
 results_full <- readRDS("results/chikv_national_full.rds")
 prior_tbl    <- readRDS("results/prior_rho_idw.rds")
+stopifnot(all(c("prior_rho_median", "prior_rho_hosp_median",
+                "prior_rho_death_median") %in% names(prior_tbl)))
 
 results     <- readRDS("results/chikv_results.rds")
 fitted_muni_codes <- as.integer(names(results))
@@ -188,7 +189,7 @@ make_region_annot <- function(df) {
 
 make_uf_strip <- function(df, y_label, y_labels_fn, y_limits) {
   region_annot <- make_region_annot(df)
-  has_prior    <- "prior_mean" %in% names(df)
+  has_prior    <- "prior_median" %in% names(df)
   
   p <- ggplot(df, aes(x = x_order)) +
     geom_linerange(
@@ -202,7 +203,7 @@ make_uf_strip <- function(df, y_label, y_labels_fn, y_limits) {
   
   if (has_prior) {
     p <- p + geom_point(
-      aes(y = prior_mean),
+      aes(y = prior_median),
       color = "grey50", size = 0.1, alpha = 0.4
     )
   }
@@ -237,9 +238,9 @@ make_uf_strip <- function(df, y_label, y_labels_fn, y_limits) {
 # Case / Hosp / Death underreporting factor — ascending within region
 # ══════════════════════════════════════════════════════════════════
 
-prior_case  <- prior_tbl %>% select(co_municipio, prior_mean = prior_rho_mean)
-prior_hosp  <- prior_tbl %>% select(co_municipio, prior_mean = prior_rho_hosp_mean)
-prior_death <- prior_tbl %>% select(co_municipio, prior_mean = prior_rho_death_mean)
+prior_case  <- prior_tbl %>% select(co_municipio, prior_median = prior_rho_median)
+prior_hosp  <- prior_tbl %>% select(co_municipio, prior_median = prior_rho_hosp_median)
+prior_death <- prior_tbl %>% select(co_municipio, prior_median = prior_rho_death_median)
 
 case_uf <- map_dfr(results_full, function(res) {
   mc <- res$rho$co_municipio[1]
@@ -409,7 +410,14 @@ map_sero_df <- muni_geo %>%
     by = "co_municipio"
   )
 
-sero_limits <- range(map_sero_df$seroprev, na.rm = TRUE)
+sero_breaks <- c(0, 0.25, 0.50, 0.75, 1)
+sero_labels <- c("0–25%", "25–50%", "50–75%", "75–100%")
+sero_colors <- setNames(viridis(4, option = "plasma", begin = 0.05, end = 0.95),
+                        sero_labels)
+
+map_sero_df <- map_sero_df %>%
+  mutate(seroprev_bin = cut(seroprev, breaks = sero_breaks, labels = sero_labels,
+                            right = FALSE, include.lowest = TRUE))
 
 map_foi_df <- muni_geo %>%
   left_join(
@@ -475,37 +483,23 @@ p_uf_foi <- make_uf_strip(
 # Seroprevalence — annual multi-panel map (2015–2025, 2x6)
 # ══════════════════════════════════════════════════════════════════
 
-make_sero_year_map <- function(yr) {
-  ggplot(map_sero_df %>% filter(year == yr)) +
-    geom_sf(aes(fill = seroprev), color = NA) +
-    coord_sf(xlim = c(-75, -34)) +
-    scale_fill_viridis_c(
-      option   = "plasma",
-      name     = "Seroprevalence",
-      labels   = percent_format(accuracy = 1),
-      limits   = sero_limits
-    ) +
-    labs(title = as.character(yr)) +
-    theme_map +
-    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 10))
-}
-
-sero_year_maps <- map(years, make_sero_year_map)
-
-p_sero_map <- wrap_plots(
-  c(sero_year_maps[1:5], list(guide_area()), sero_year_maps[6:11]),
-  ncol = 6, nrow = 2
-) +
-  plot_layout(guides = "collect")
+p_sero_map <- ggplot(map_sero_df) +
+  geom_sf(aes(fill = seroprev_bin), color = NA) +
+  coord_sf(xlim = c(-75, -34)) +
+  facet_wrap(~ year, ncol = 6) +
+  scale_fill_manual(
+    values = sero_colors, name = "Seroprevalence",
+    drop = FALSE, na.value = "grey85"
+  ) +
+  theme_map +
+  theme(legend.position = "right")
 
 p_sero_map_final <- ggplot(map_sero_df %>% filter(year == max(years))) +
-  geom_sf(aes(fill = seroprev), color = NA) +
+  geom_sf(aes(fill = seroprev_bin), color = NA) +
   coord_sf(xlim = c(-75, -34)) +
-  scale_fill_viridis_c(
-    option   = "plasma",
-    name     = "Seroprevalence",
-    labels   = percent_format(accuracy = 1),
-    limits   = sero_limits
+  scale_fill_manual(
+    values = sero_colors, name = "Seroprevalence",
+    drop = FALSE, na.value = "grey85"
   ) +
   theme_map +
   theme(legend.position = "right")
@@ -514,29 +508,19 @@ p_sero_map_final <- ggplot(map_sero_df %>% filter(year == max(years))) +
 # FOI — annual multi-panel map (2015–2025, 2x6, log scale)
 # ══════════════════════════════════════════════════════════════════
 
-make_foi_year_map <- function(yr) {
-  ggplot(map_foi_df %>% filter(year == yr)) +
-    geom_sf(aes(fill = pmax(foi_mean, 1e-5)), color = NA) +
-    coord_sf(xlim = c(-75, -34)) +
-    scale_fill_viridis_c(
-      option = "plasma",
-      trans  = "log10",
-      name   = "FOI",
-      labels = number_format(accuracy = 0.0001),
-      limits = foi_limits
-    ) +
-    labs(title = as.character(yr)) +
-    theme_map +
-    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 10))
-}
-
-foi_year_maps <- map(years, make_foi_year_map)
-
-p_foi_map <- wrap_plots(
-  c(foi_year_maps[1:5], list(guide_area()), foi_year_maps[6:11]),
-  ncol = 6, nrow = 2
-) +
-  plot_layout(guides = "collect")
+p_foi_map <- ggplot(map_foi_df) +
+  geom_sf(aes(fill = pmax(foi_mean, 1e-5)), color = NA) +
+  coord_sf(xlim = c(-75, -34)) +
+  facet_wrap(~ year, ncol = 6) +
+  scale_fill_viridis_c(
+    option = "plasma",
+    trans  = "log10",
+    name   = "FOI",
+    labels = number_format(accuracy = 0.0001),
+    limits = foi_limits
+  ) +
+  theme_map +
+  theme(legend.position = "right")
 
 p_foi_map_final <- ggplot(map_foi_df %>% filter(year == max(years))) +
   geom_sf(aes(fill = pmax(foi_mean, 1e-5)), color = NA) +
@@ -558,11 +542,11 @@ p_foi_map_final <- ggplot(map_foi_df %>% filter(year == max(years))) +
 dir.create("figures/C3", showWarnings = FALSE, recursive = TRUE)
 
 p_sero_anim <- ggplot(map_sero_df) +
-  geom_sf(aes(fill = seroprev), color = NA) +
+  geom_sf(aes(fill = seroprev_bin), color = NA) +
   coord_sf(xlim = c(-75, -34)) +
-  scale_fill_viridis_c(
-    option = "plasma", name = "Seroprevalence",
-    labels = percent_format(accuracy = 1), limits = sero_limits
+  scale_fill_manual(
+    values = sero_colors, name = "Seroprevalence",
+    drop = FALSE, na.value = "grey85"
   ) +
   labs(title = "{current_frame}") +
   theme_map +

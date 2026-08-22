@@ -166,10 +166,6 @@ p_hosp_relative  <- plot_relative(nat_hosp_rel, reg_hosp_rel, "Relative hospital
 p_death_absolute <- plot_absolute(nat_death, reg_death, "Case fatality rate (%)")
 p_death_relative <- plot_relative(nat_death_rel, reg_death_rel, "Relative fatality risk")
 
-print(p_hosp_absolute)
-print(p_hosp_relative)
-print(p_death_absolute)
-print(p_death_relative)
 
 dir.create("figures", showWarnings = FALSE)
 

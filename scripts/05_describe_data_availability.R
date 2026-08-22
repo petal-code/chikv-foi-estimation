@@ -1,6 +1,5 @@
 library(tidyverse)
 library(sf)
-library(geobr)
 
 df_raw <- readRDS("data/case/df_raw_SINAN_CHIKV_2013_2025.rds")
 
@@ -119,7 +118,6 @@ p_coverage <- ggplot() +
     legend.text     = element_text(size = 8),
     plot.background = element_rect(fill = "white", color = NA)
   )
-print(p_coverage)
 
 dir.create("figures", showWarnings = FALSE)
 ggsave("figures/data_availble_map.png", p_coverage, width = 6, height = 5, dpi = 500)

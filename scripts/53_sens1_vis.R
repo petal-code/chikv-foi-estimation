@@ -2,7 +2,6 @@ library(tidyverse)
 library(scales)
 library(sf)
 library(viridis)
-library(patchwork)
 library(gganimate)
 library(gifski)
 
@@ -12,6 +11,8 @@ T          <- length(years)
 
 results_full_surveil <- readRDS("results/chikv_national_full_surveil.rds")
 prior_tbl             <- readRDS("results/prior_rho_surveil.rds")
+stopifnot(all(c("prior_rho_median", "prior_rho_hosp_median",
+                "prior_rho_death_median") %in% names(prior_tbl)))
 
 results     <- readRDS("results/chikv_results.rds")
 fitted_muni_codes <- as.integer(names(results))
@@ -77,34 +78,34 @@ plot_df <- map_dfr(results_full_surveil, function(res) {
     pull(N)
   
   obs_per100k <- sum(res$cases_obs$obs_cases) / N_total * 1e5 / length(years)
-  pred_median <- mean(res$cases_pred$pred_median)
+  pred_mean <- mean(res$cases_pred$pred_mean)
   pred_lo     <- mean(res$cases_pred$pred_q5)
   pred_hi     <- mean(res$cases_pred$pred_q95)
   
   obs_hosp_per100k <- sum(res$hosp_obs$obs_hosp) / N_total * 1e5 /
     length(valid_years)
   hosp_pred_valid  <- res$hosp_pred %>% filter(year >= 2017)
-  hosp_pred_median <- mean(hosp_pred_valid$pred_median)
+  hosp_pred_mean <- mean(hosp_pred_valid$pred_mean)
   hosp_pred_lo     <- mean(hosp_pred_valid$pred_q5)
   hosp_pred_hi     <- mean(hosp_pred_valid$pred_q95)
   
   obs_death_per100k <- sum(res$death_obs$obs_death) / N_total * 1e5 / length(years)
-  death_pred_median <- mean(res$death_pred$pred_median)
+  death_pred_mean <- mean(res$death_pred$pred_mean)
   death_pred_lo     <- mean(res$death_pred$pred_q5)
   death_pred_hi     <- mean(res$death_pred$pred_q95)
   
   tibble(
     co_municipio      = mc,
     obs_per100k       = obs_per100k,
-    pred_median       = pred_median,
+    pred_mean       = pred_mean,
     pred_lo           = pred_lo,
     pred_hi           = pred_hi,
     obs_hosp_per100k  = obs_hosp_per100k,
-    hosp_pred_median  = hosp_pred_median,
+    hosp_pred_mean  = hosp_pred_mean,
     hosp_pred_lo      = hosp_pred_lo,
     hosp_pred_hi      = hosp_pred_hi,
     obs_death_per100k = obs_death_per100k,
-    death_pred_median = death_pred_median,
+    death_pred_mean = death_pred_mean,
     death_pred_lo     = death_pred_lo,
     death_pred_hi     = death_pred_hi
   )
@@ -119,7 +120,7 @@ plot_df_long <- bind_rows(
     co_municipio, region,
     type        = "Case",
     obs         = obs_per100k,
-    pred_median = pred_median,
+    pred_mean = pred_mean,
     pred_lo     = pred_lo,
     pred_hi     = pred_hi
   ),
@@ -127,7 +128,7 @@ plot_df_long <- bind_rows(
     co_municipio, region,
     type        = "Hospitalization",
     obs         = obs_hosp_per100k,
-    pred_median = hosp_pred_median,
+    pred_mean = hosp_pred_mean,
     pred_lo     = hosp_pred_lo,
     pred_hi     = hosp_pred_hi
   ),
@@ -135,7 +136,7 @@ plot_df_long <- bind_rows(
     co_municipio, region,
     type        = "Death",
     obs         = obs_death_per100k,
-    pred_median = death_pred_median,
+    pred_mean = death_pred_mean,
     pred_lo     = death_pred_lo,
     pred_hi     = death_pred_hi
   )
@@ -155,7 +156,7 @@ p_calib <- ggplot(plot_df_long) +
     alpha = 0.25, linewidth = 0.4
   ) +
   geom_point(
-    aes(x = obs, y = pred_median, color = region),
+    aes(x = obs, y = pred_mean, color = region),
     size = 0.8, alpha = 0.8
   ) +
   geom_blank(aes(x = axis_max, y = axis_max)) +
@@ -163,7 +164,7 @@ p_calib <- ggplot(plot_df_long) +
   facet_wrap(~ type, scales = "free") +
   labs(
     x = "Observed (per 100,000, annual average)",
-    y = "Model median (per 100,000, annual average)"
+    y = "Model mean (per 100,000, annual average)"
   ) +
   theme_bw(base_size = 11) +
   theme(
@@ -196,7 +197,7 @@ make_uf_strip <- function(df, y_label, y_labels_fn, y_limits) {
       alpha = 0.3, linewidth = 0.4
     ) +
     geom_point(
-      aes(y = uf_median, color = region),
+      aes(y = uf_mean, color = region),
       size = 0.6, alpha = 0.8
     )
   
@@ -245,7 +246,7 @@ case_uf <- map_dfr(results_full_surveil, function(res) {
   mc <- res$rho$co_municipio[1]
   tibble(
     co_municipio = mc,
-    uf_median    = mean(res$rho$median),
+    uf_mean    = mean(res$rho$mean),
     uf_lo        = mean(res$rho$q5),
     uf_hi        = mean(res$rho$q95)
   )
@@ -256,14 +257,14 @@ case_uf <- map_dfr(results_full_surveil, function(res) {
   left_join(region_map, by = "abbrev_state") %>%
   mutate(region = factor(region, levels = region_order)) %>%
   filter(!is.na(region)) %>%
-  arrange(region, uf_median) %>%
+  arrange(region, uf_mean) %>%
   mutate(x_order = row_number())
 
 hosp_uf <- map_dfr(results_full_surveil, function(res) {
   mc <- res$rho_hosp$co_municipio[1]
   tibble(
     co_municipio = mc,
-    uf_median    = res$rho_hosp$median,
+    uf_mean    = res$rho_hosp$mean,
     uf_lo        = res$rho_hosp$q5,
     uf_hi        = res$rho_hosp$q95
   )
@@ -274,14 +275,14 @@ hosp_uf <- map_dfr(results_full_surveil, function(res) {
   left_join(region_map, by = "abbrev_state") %>%
   mutate(region = factor(region, levels = region_order)) %>%
   filter(!is.na(region)) %>%
-  arrange(region, uf_median) %>%
+  arrange(region, uf_mean) %>%
   mutate(x_order = row_number())
 
 death_uf <- map_dfr(results_full_surveil, function(res) {
   mc <- res$rho_death$co_municipio[1]
   tibble(
     co_municipio = mc,
-    uf_median    = res$rho_death$median,
+    uf_mean    = res$rho_death$mean,
     uf_lo        = res$rho_death$q5,
     uf_hi        = res$rho_death$q95
   )
@@ -292,7 +293,7 @@ death_uf <- map_dfr(results_full_surveil, function(res) {
   left_join(region_map, by = "abbrev_state") %>%
   mutate(region = factor(region, levels = region_order)) %>%
   filter(!is.na(region)) %>%
-  arrange(region, uf_median) %>%
+  arrange(region, uf_mean) %>%
   mutate(x_order = row_number())
 
 p_uf_case <- make_uf_strip(
@@ -316,14 +317,14 @@ p_uf_death <- make_uf_strip(
 # ══════════════════════════════════════════════════════════════════
 
 reporting_uf <- map_dfr(results_merged_surveil, function(res) {
-  total_true_median <- sum(res$true_inf$median)
+  total_true <- sum(res$true_inf$mean)
   total_true_q5      <- sum(res$true_inf$q5)
   total_true_q95      <- sum(res$true_inf$q95)
   total_obs           <- sum(res$cases_obs$obs_cases)
   
   tibble(
     co_municipio = res$true_inf$co_municipio[1],
-    uf_median    = total_obs / total_true_median,
+    uf_mean    = total_obs / total_true,
     uf_lo        = total_obs / total_true_q95,
     uf_hi        = total_obs / total_true_q5
   )
@@ -333,7 +334,7 @@ reporting_uf <- map_dfr(results_merged_surveil, function(res) {
   left_join(region_map, by = "abbrev_state") %>%
   mutate(region = factor(region, levels = region_order)) %>%
   filter(!is.na(region)) %>%
-  arrange(region, uf_median) %>%
+  arrange(region, uf_mean) %>%
   mutate(x_order = row_number())
 
 p_uf_reporting <- make_uf_strip(
@@ -342,14 +343,14 @@ p_uf_reporting <- make_uf_strip(
 )
 
 inverse_uf <- map_dfr(results_merged_surveil, function(res) {
-  total_true_median <- sum(res$true_inf$median)
+  total_true <- sum(res$true_inf$mean)
   total_true_q5      <- sum(res$true_inf$q5)
   total_true_q95      <- sum(res$true_inf$q95)
   total_obs           <- sum(res$cases_obs$obs_cases)
   
   tibble(
     co_municipio = res$true_inf$co_municipio[1],
-    uf_median    = total_true_median / total_obs,
+    uf_mean    = total_true / total_obs,
     uf_lo        = total_true_q5 / total_obs,
     uf_hi        = total_true_q95 / total_obs
   )
@@ -359,7 +360,7 @@ inverse_uf <- map_dfr(results_merged_surveil, function(res) {
   left_join(region_map, by = "abbrev_state") %>%
   mutate(region = factor(region, levels = region_order)) %>%
   filter(!is.na(region)) %>%
-  arrange(region, uf_median) %>%
+  arrange(region, uf_mean) %>%
   mutate(x_order = row_number())
 
 p_uf_inverse <- make_uf_strip(
@@ -375,19 +376,19 @@ sero_full <- map_dfr(results_merged_surveil, function(res) {
   res$lambda %>%
     arrange(year) %>%
     mutate(
-      cum_foi_median  = cumsum(median),
+      cum_foi_mean  = cumsum(mean),
       cum_foi_q5      = cumsum(q5),
       cum_foi_q95     = cumsum(q95),
-      seroprev_median = 1 - exp(-cum_foi_median),
+      seroprev_mean = 1 - exp(-cum_foi_mean),
       seroprev_q5     = 1 - exp(-cum_foi_q5),
       seroprev_q95    = 1 - exp(-cum_foi_q95)
     ) %>%
-    select(co_municipio, year, seroprev_median, seroprev_q5, seroprev_q95)
+    select(co_municipio, year, seroprev_mean, seroprev_q5, seroprev_q95)
 })
 
 foi_annual_df <- map_dfr(results_merged_surveil, function(res) {
   res$lambda %>%
-    select(co_municipio, year, foi_median = median)
+    select(co_municipio, year, foi_mean = mean)
 })
 
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
@@ -402,24 +403,31 @@ map_sero_df <- muni_geo %>%
   left_join(
     muni_year_grid %>%
       left_join(
-        sero_full %>% select(co_municipio, year, seroprev = seroprev_median),
+        sero_full %>% select(co_municipio, year, seroprev = seroprev_mean),
         by = c("co_municipio", "year")
       ) %>%
       mutate(seroprev = replace_na(seroprev, 0)),
     by = "co_municipio"
   )
 
-sero_limits <- range(map_sero_df$seroprev, na.rm = TRUE)
+sero_breaks <- c(0, 0.25, 0.50, 0.75, 1)
+sero_labels <- c("0–25%", "25–50%", "50–75%", "75–100%")
+sero_colors <- setNames(viridis(4, option = "plasma", begin = 0.05, end = 0.95),
+                        sero_labels)
+
+map_sero_df <- map_sero_df %>%
+  mutate(seroprev_bin = cut(seroprev, breaks = sero_breaks, labels = sero_labels,
+                            right = FALSE, include.lowest = TRUE))
 
 map_foi_df <- muni_geo %>%
   left_join(
     muni_year_grid %>%
       left_join(foi_annual_df, by = c("co_municipio", "year")) %>%
-      mutate(foi_median = replace_na(foi_median, 0)),
+      mutate(foi_mean = replace_na(foi_mean, 0)),
     by = "co_municipio"
   )
 
-foi_limits <- range(pmax(map_foi_df$foi_median, 1e-5), na.rm = TRUE)
+foi_limits <- range(pmax(map_foi_df$foi_mean, 1e-5), na.rm = TRUE)
 
 theme_map <- theme_void(base_size = 10) +
   theme(
@@ -432,13 +440,13 @@ theme_map <- theme_void(base_size = 10) +
 
 sero_uf <- sero_full %>%
   filter(year == max(years)) %>%
-  rename(uf_median = seroprev_median, uf_lo = seroprev_q5, uf_hi = seroprev_q95) %>%
+  rename(uf_mean = seroprev_mean, uf_lo = seroprev_q5, uf_hi = seroprev_q95) %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
   left_join(region_map, by = "abbrev_state") %>%
   mutate(region = factor(region, levels = region_order)) %>%
   filter(!is.na(region)) %>%
-  arrange(region, uf_median) %>%
+  arrange(region, uf_mean) %>%
   mutate(x_order = row_number())
 
 p_uf_sero <- make_uf_strip(
@@ -453,7 +461,7 @@ p_uf_sero <- make_uf_strip(
 foi_uf <- map_dfr(results_merged_surveil, function(res) {
   tibble(
     co_municipio = res$lambda$co_municipio[1],
-    uf_median    = mean(res$lambda$median),
+    uf_mean    = mean(res$lambda$mean),
     uf_lo        = mean(res$lambda$q5),
     uf_hi        = mean(res$lambda$q95)
   )
@@ -463,7 +471,7 @@ foi_uf <- map_dfr(results_merged_surveil, function(res) {
   left_join(region_map, by = "abbrev_state") %>%
   mutate(region = factor(region, levels = region_order)) %>%
   filter(!is.na(region)) %>%
-  arrange(region, uf_median) %>%
+  arrange(region, uf_mean) %>%
   mutate(x_order = row_number())
 
 p_uf_foi <- make_uf_strip(
@@ -475,37 +483,23 @@ p_uf_foi <- make_uf_strip(
 # Seroprevalence — annual multi-panel map (2015–2025, 2x6)
 # ══════════════════════════════════════════════════════════════════
 
-make_sero_year_map <- function(yr) {
-  ggplot(map_sero_df %>% filter(year == yr)) +
-    geom_sf(aes(fill = seroprev), color = NA) +
-    coord_sf(xlim = c(-75, -34)) +
-    scale_fill_viridis_c(
-      option   = "plasma",
-      name     = "Seroprevalence",
-      labels   = percent_format(accuracy = 1),
-      limits   = sero_limits
-    ) +
-    labs(title = as.character(yr)) +
-    theme_map +
-    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 10))
-}
-
-sero_year_maps <- map(years, make_sero_year_map)
-
-p_sero_map <- wrap_plots(
-  c(sero_year_maps[1:5], list(guide_area()), sero_year_maps[6:11]),
-  ncol = 6, nrow = 2
-) +
-  plot_layout(guides = "collect")
+p_sero_map <- ggplot(map_sero_df) +
+  geom_sf(aes(fill = seroprev_bin), color = NA) +
+  coord_sf(xlim = c(-75, -34)) +
+  facet_wrap(~ year, ncol = 6) +
+  scale_fill_manual(
+    values = sero_colors, name = "Seroprevalence",
+    drop = FALSE, na.value = "grey85"
+  ) +
+  theme_map +
+  theme(legend.position = "right")
 
 p_sero_map_final <- ggplot(map_sero_df %>% filter(year == max(years))) +
-  geom_sf(aes(fill = seroprev), color = NA) +
+  geom_sf(aes(fill = seroprev_bin), color = NA) +
   coord_sf(xlim = c(-75, -34)) +
-  scale_fill_viridis_c(
-    option   = "plasma",
-    name     = "Seroprevalence",
-    labels   = percent_format(accuracy = 1),
-    limits   = sero_limits
+  scale_fill_manual(
+    values = sero_colors, name = "Seroprevalence",
+    drop = FALSE, na.value = "grey85"
   ) +
   theme_map +
   theme(legend.position = "right")
@@ -514,32 +508,22 @@ p_sero_map_final <- ggplot(map_sero_df %>% filter(year == max(years))) +
 # FOI — annual multi-panel map (2015–2025, 2x6, log scale)
 # ══════════════════════════════════════════════════════════════════
 
-make_foi_year_map <- function(yr) {
-  ggplot(map_foi_df %>% filter(year == yr)) +
-    geom_sf(aes(fill = pmax(foi_median, 1e-5)), color = NA) +
-    coord_sf(xlim = c(-75, -34)) +
-    scale_fill_viridis_c(
-      option = "plasma",
-      trans  = "log10",
-      name   = "FOI",
-      labels = number_format(accuracy = 0.0001),
-      limits = foi_limits
-    ) +
-    labs(title = as.character(yr)) +
-    theme_map +
-    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 10))
-}
-
-foi_year_maps <- map(years, make_foi_year_map)
-
-p_foi_map <- wrap_plots(
-  c(foi_year_maps[1:5], list(guide_area()), foi_year_maps[6:11]),
-  ncol = 6, nrow = 2
-) +
-  plot_layout(guides = "collect")
+p_foi_map <- ggplot(map_foi_df) +
+  geom_sf(aes(fill = pmax(foi_mean, 1e-5)), color = NA) +
+  coord_sf(xlim = c(-75, -34)) +
+  facet_wrap(~ year, ncol = 6) +
+  scale_fill_viridis_c(
+    option = "plasma",
+    trans  = "log10",
+    name   = "FOI",
+    labels = number_format(accuracy = 0.0001),
+    limits = foi_limits
+  ) +
+  theme_map +
+  theme(legend.position = "right")
 
 p_foi_map_final <- ggplot(map_foi_df %>% filter(year == max(years))) +
-  geom_sf(aes(fill = pmax(foi_median, 1e-5)), color = NA) +
+  geom_sf(aes(fill = pmax(foi_mean, 1e-5)), color = NA) +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(
     option = "plasma",
@@ -558,11 +542,11 @@ p_foi_map_final <- ggplot(map_foi_df %>% filter(year == max(years))) +
 dir.create("figures/C3_surveil", showWarnings = FALSE, recursive = TRUE)
 
 p_sero_anim <- ggplot(map_sero_df) +
-  geom_sf(aes(fill = seroprev), color = NA) +
+  geom_sf(aes(fill = seroprev_bin), color = NA) +
   coord_sf(xlim = c(-75, -34)) +
-  scale_fill_viridis_c(
-    option = "plasma", name = "Seroprevalence",
-    labels = percent_format(accuracy = 1), limits = sero_limits
+  scale_fill_manual(
+    values = sero_colors, name = "Seroprevalence",
+    drop = FALSE, na.value = "grey85"
   ) +
   labs(title = "{current_frame}") +
   theme_map +
@@ -579,7 +563,7 @@ anim_sero <- animate(
 anim_save("figures/C3_surveil/seroprevalence_annual.gif", anim_sero)
 
 p_foi_anim <- ggplot(map_foi_df) +
-  geom_sf(aes(fill = pmax(foi_median, 1e-5)), color = NA) +
+  geom_sf(aes(fill = pmax(foi_mean, 1e-5)), color = NA) +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(
     option = "plasma", trans = "log10", name = "FOI",

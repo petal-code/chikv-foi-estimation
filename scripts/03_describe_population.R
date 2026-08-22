@@ -6,7 +6,6 @@
 
 library(tidyverse)
 library(sf)
-library(geobr)
 library(viridis)
 library(scales)
 
@@ -167,7 +166,6 @@ p_pop_total <- ggplot(map_pop) +
   ) +
   theme_map
 
-print(p_pop_total)
 
 # ══════════════════════════════════════════════════════════════════
 # Map 2: Mean age — with sero sites
@@ -186,7 +184,6 @@ p_mean_age <- ggplot(map_pop) +
   ) +
   theme_map
 
-print(p_mean_age)
 
 # ══════════════════════════════════════════════════════════════════
 # Plot: Age distribution by geographic region
@@ -288,7 +285,6 @@ p_age_region <- ggplot() +
     panel.grid.major.x = element_blank()
   )
 
-print(p_age_region)
 
 dir.create("figures", showWarnings = FALSE)
 
