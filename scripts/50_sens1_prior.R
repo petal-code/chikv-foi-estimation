@@ -5,6 +5,7 @@ library(viridis)
 library(scales)
 
 source("R/constants.R")
+source("R/plotting.R")
 
 results <- readRDS("results/chikv_results.rds")
 fitted_muni_codes <- as.integer(names(results))
@@ -81,15 +82,7 @@ map_prior <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L) %>%
   left_join(prior_tbl, by = "co_municipio")
 
-theme_map <- theme_void(base_size = 11) +
-  theme(
-    legend.position    = "right",
-    legend.key.width   = unit(0.4, "cm"),
-    legend.key.height  = unit(1.5, "cm"),
-    legend.box.spacing = unit(0.0, "cm"),
-    plot.title         = element_text(face = "bold", size = 12),
-    plot.subtitle      = element_text(size = 9, color = "grey40")
-  )
+theme_map <- theme_map_prior
 
 p_prior_rho_median <- ggplot(map_prior) +
   geom_sf(aes(fill = prior_rho_median), color = NA) +
@@ -118,6 +111,7 @@ p_prior_rho_death_median <- ggplot(map_prior) +
   ) +
   theme_map
 
+# Overrides the shared version: this variant draws no anchor overlay.
 make_prior_dist_plot <- function(median_vec, sigma, y_label, y_labels_fn, y_max) {
   
   mu_vec <- log(median_vec)

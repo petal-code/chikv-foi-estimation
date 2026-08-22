@@ -6,6 +6,7 @@ library(gganimate)
 library(gifski)
 
 source("R/constants.R")
+source("R/plotting.R")
 
 results_full <- readRDS("results/chikv_national_full.rds")
 prior_tbl    <- readRDS("results/prior_rho_idw.rds")
@@ -142,59 +143,6 @@ p_calib <- ggplot(plot_df_long) +
 # ══════════════════════════════════════════════════════════════════
 # Shared strip-plot machinery
 # ══════════════════════════════════════════════════════════════════
-
-make_region_annot <- function(df) {
-  df %>%
-    group_by(region) %>%
-    summarise(x_mid = mean(x_order), x_end = max(x_order), .groups = "drop")
-}
-
-make_uf_strip <- function(df, y_label, y_labels_fn, y_limits) {
-  region_annot <- make_region_annot(df)
-  has_prior    <- "prior_median" %in% names(df)
-  
-  p <- ggplot(df, aes(x = x_order)) +
-    geom_linerange(
-      aes(ymin = uf_lo, ymax = uf_hi, color = region),
-      alpha = 0.3, linewidth = 0.4
-    ) +
-    geom_point(
-      aes(y = uf_mean, color = region),
-      size = 0.6, alpha = 0.8
-    )
-  
-  if (has_prior) {
-    p <- p + geom_point(
-      aes(y = prior_median),
-      color = "grey50", size = 0.1, alpha = 0.4
-    )
-  }
-  
-  p +
-    geom_vline(
-      data = region_annot %>% filter(x_end < max(df$x_order)),
-      aes(xintercept = x_end + 0.5),
-      color = "grey60", linewidth = 0.4, linetype = "dashed"
-    ) +
-    geom_text(
-      data = region_annot,
-      aes(x = x_mid, y = Inf, label = region, color = region),
-      size = 3, fontface = "bold", vjust = 1.5
-    ) +
-    scale_color_manual(values = region_colors, guide = "none") +
-    scale_y_continuous(labels = y_labels_fn, limits = y_limits) +
-    scale_x_continuous(breaks = NULL) +
-    labs(
-      x = paste0("Municipality (n = ", nrow(df), ")"),
-      y = y_label
-    ) +
-    theme_bw(base_size = 11) +
-    theme(
-      panel.grid.major.x = element_blank(),
-      panel.grid.minor   = element_blank(),
-      plot.subtitle      = element_text(size = 9, color = "grey40")
-    )
-}
 
 # ══════════════════════════════════════════════════════════════════
 # Case / Hosp / Death underreporting factor — ascending within region
@@ -372,11 +320,6 @@ map_sero_df <- muni_geo %>%
     by = "co_municipio"
   )
 
-sero_breaks <- c(0, 0.25, 0.50, 0.75, 1)
-sero_labels <- c("0–25%", "25–50%", "50–75%", "75–100%")
-sero_colors <- setNames(viridis(4, option = "plasma", begin = 0.05, end = 0.95),
-                        sero_labels)
-
 map_sero_df <- map_sero_df %>%
   mutate(seroprev_bin = cut(seroprev, breaks = sero_breaks, labels = sero_labels,
                             right = FALSE, include.lowest = TRUE))
@@ -391,10 +334,7 @@ map_foi_df <- muni_geo %>%
 
 foi_limits <- range(pmax(map_foi_df$foi_mean, 1e-5), na.rm = TRUE)
 
-theme_map <- theme_void(base_size = 10) +
-  theme(
-    strip.text = element_text(face = "bold", size = 9)
-  )
+theme_map <- theme_map_facet
 
 # ══════════════════════════════════════════════════════════════════
 # Seroprevalence strip plot — final year, ascending within region

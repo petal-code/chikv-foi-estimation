@@ -5,6 +5,7 @@ library(viridis)
 library(scales)
 
 source("R/constants.R")
+source("R/plotting.R")
 
 results <- readRDS("results/chikv_results.rds")
 fitted_muni_codes <- as.integer(names(results))
@@ -212,12 +213,6 @@ cohort_sf <- muni_geo %>%
   st_centroid() %>%
   left_join(muni_info_fitted, by = "co_municipio")
 
-get_region_shades <- function(base_color, n) {
-  full_ramp <- colorRampPalette(c("white", base_color, "black"))(100)
-  idx <- round(seq(20, 70, length.out = n))
-  full_ramp[idx]
-}
-
 muni_region <- muni_info_fitted %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
@@ -230,15 +225,7 @@ muni_color_df <- muni_region %>%
   ungroup()
 muni_color_vec <- setNames(muni_color_df$muni_color, muni_color_df$Municipality)
 
-theme_map <- theme_void(base_size = 11) +
-  theme(
-    legend.position    = "right",
-    legend.key.width   = unit(0.4, "cm"),
-    legend.key.height  = unit(1.5, "cm"),
-    legend.box.spacing = unit(0.0, "cm"),
-    plot.title         = element_text(face = "bold", size = 12),
-    plot.subtitle      = element_text(size = 9, color = "grey40")
-  )
+theme_map <- theme_map_prior
 
 sero_overlay <- list(
   geom_sf(data = cohort_sf, aes(color = Municipality),
@@ -275,57 +262,6 @@ p_prior_rho_death_median <- ggplot(map_prior) +
     labels = number_format(accuracy = 0.0001), na.value = "grey85"
   ) +
   theme_map
-
-make_prior_dist_plot <- function(median_vec, sigma, y_label, y_labels_fn, y_max) {
-  
-  mu_vec <- log(median_vec)
-  lo_vec <- qlnorm(0.025, mu_vec, sigma)
-  hi_vec <- pmin(qlnorm(0.975, mu_vec, sigma), y_max)
-  
-  df <- prior_tbl %>%
-    mutate(median_val = median_vec, prior_lo = lo_vec, prior_hi = hi_vec) %>%
-    arrange(median_val) %>%
-    mutate(
-      x_order   = row_number(),
-      is_fitted = co_municipio %in% muni_info_fitted$co_municipio
-    ) %>%
-    left_join(muni_info_fitted %>% select(co_municipio, Municipality),
-              by = "co_municipio")
-  
-  ggplot(df) +
-    geom_linerange(
-      data = df %>% filter(!is_fitted),
-      aes(x = x_order, ymin = prior_lo, ymax = prior_hi),
-      color = "grey70", linewidth = 0.2, alpha = 0.2
-    ) +
-    geom_point(
-      data = df %>% filter(!is_fitted),
-      aes(x = x_order, y = median_val),
-      color = "grey50", size = 0.3, alpha = 0.3
-    ) +
-    geom_linerange(
-      data = df %>% filter(is_fitted),
-      aes(x = x_order, ymin = prior_lo, ymax = prior_hi, color = Municipality),
-      linewidth = 1, alpha = 1.0
-    ) +
-    geom_point(
-      data = df %>% filter(is_fitted),
-      aes(x = x_order, y = median_val, color = Municipality),
-      size = 3.0, shape = 21, fill = "white", stroke = 1.5
-    ) +
-    scale_y_continuous(
-      labels = y_labels_fn,
-      limits = c(0, y_max),
-      expand = expansion(mult = c(0, 0))
-    ) +
-    scale_x_continuous(breaks = NULL) +
-    scale_color_manual(values = muni_color_vec, name = NULL) +
-    labs(x = "Municipality (sorted by prior median)", y = y_label) +
-    theme_bw(base_size = 10) +
-    theme(panel.grid.minor   = element_blank(),
-          panel.grid.major.x = element_blank(),
-          legend.position    = "bottom")
-}
 
 p_prior_rho_dist <- make_prior_dist_plot(
   prior_tbl$prior_rho_median, sigma = sigma_case,
