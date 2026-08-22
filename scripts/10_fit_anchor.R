@@ -2,60 +2,7 @@ library(tidyverse)
 library(lubridate)
 library(cmdstanr)
 
-years      <- 2015:2025
-year_start <- min(years)
-T          <- length(years)
-
-age_breaks <- c(0, 5, 10, 15, 20, 25, 30, 35, 40,
-                45, 50, 55, 60, 65, 70, 75, 80, Inf)
-age_labels <- c("0–4","5–9","10–14","15–19","20–24",
-                "25–29","30–34","35–39","40–44",
-                "45–49","50–54","55–59","60–64",
-                "65–69","70–74","75–79","80+")
-A_age <- length(age_labels)
-
-hosp_valid  <- as.integer(years >= 2017)
-death_valid <- as.integer(years >= 2015)
-
-parse_age_years <- function(x) {
-  x     <- as.integer(x)
-  unit  <- x %/% 1000L
-  value <- x  %% 1000L
-  case_when(
-    unit == 4L ~ value,
-    unit == 3L ~ 0L,
-    unit == 2L ~ 0L,
-    unit == 1L ~ 0L,
-    TRUE       ~ NA_integer_
-  )
-}
-
-cohort_muni_info <- tibble(
-  co_municipio = c(310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340),
-  Municipality = c("Belo Horizonte", "Curitiba", "Fortaleza",
-                   "Manaus", "Recife", "Rio de Janeiro", "São Paulo", "Cuiabá"),
-  region_label = c("BeloHorizonte", "Curitiba", "Fortaleza",
-                   "Manaus", "Recife", "RiodeJaneiro", "SãoPaulo", "Cuiabá")
-)
-
-unified_muni_info <- tibble(
-  co_municipio = c(
-    120020, 130260, 160030, 230440, 230730, 231130,
-    260060, 260330, 261070, 261160, 291080, 291840,
-    292630, 292740, 310620, 312160, 330455, 354340,
-    354890, 354980, 355030, 355250, 410690, 530010, 510340
-  ),
-  Municipality = c(
-    "Cruzeiro do Sul", "Manaus",             "Macapá",
-    "Fortaleza",       "Juazeiro do Norte",  "Quixadá",
-    "Águas Belas",     "Cabrobo",            "Paulista",
-    "Recife",          "Feira de Santana",   "Juazeiro",
-    "Riacháo do Jacuípe", "Salvador",        "Belo Horizonte",
-    "Diamantina",      "Rio de Janeiro",     "Ribeirão Preto",
-    "São Carlos",      "São José do Rio Preto", "São Paulo",
-    "São Sebastião",   "Curitiba",           "Brasília",       "Cuiabá"
-  )
-)
+source("R/constants.R")
 
 df_raw <- readRDS("data/case/df_raw_SINAN_CHIKV_2013_2025.rds")
 

@@ -4,15 +4,7 @@ library(fields)
 library(viridis)
 library(scales)
 
-years      <- 2015:2025
-year_start <- min(years)
-T          <- length(years)
-
-cohort_muni_info <- tibble(
-  co_municipio = c(310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340),
-  Municipality = c("Belo Horizonte", "Curitiba", "Fortaleza",
-                   "Manaus", "Recife", "Rio de Janeiro", "São Paulo", "Cuiabá")
-)
+source("R/constants.R")
 
 results <- readRDS("results/chikv_results.rds")
 
@@ -219,40 +211,6 @@ cohort_sf <- muni_geo %>%
   filter(co_municipio %in% muni_info_fitted$co_municipio) %>%
   st_centroid() %>%
   left_join(muni_info_fitted, by = "co_municipio")
-
-uf_map <- tibble(
-  uf_code = c(11,12,13,14,15,16,17,
-              21,22,23,24,25,26,27,28,29,
-              31,32,33,35,
-              41,42,43,
-              50,51,52,53),
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS",
-                   "MS","MT","GO","DF")
-)
-
-region_map <- tibble(
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS",
-                   "MS","MT","GO","DF"),
-  region = c(rep("North",        7),
-             rep("Northeast",    9),
-             rep("Southeast",    4),
-             rep("South",        3),
-             rep("Central-West", 4))
-)
-
-region_colors <- c(
-  "North"        = "#2166AC",
-  "Northeast"    = "#E31A1C",
-  "Central-West" = "#33A02C",
-  "Southeast"    = "#FF7F00",
-  "South"        = "#8B4513"
-)
 
 get_region_shades <- function(base_color, n) {
   full_ramp <- colorRampPalette(c("white", base_color, "black"))(100)

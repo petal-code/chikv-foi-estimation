@@ -1,7 +1,8 @@
 library(tidyverse)
 library(sf)
 
-years <- 2015:2025
+source("R/constants.R")
+
 
 results               <- readRDS("results/chikv_results.rds")
 results_full          <- readRDS("results/chikv_national_full.rds")
@@ -56,31 +57,6 @@ muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L) %>%
   select(co_municipio, name_muni)
 
-uf_map <- tibble(
-  uf_code = c(11,12,13,14,15,16,17,
-              21,22,23,24,25,26,27,28,29,
-              31,32,33,35,
-              41,42,43,
-              50,51,52,53),
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS",
-                   "MS","MT","GO","DF")
-)
-
-region_map <- tibble(
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS",
-                   "MS","MT","GO","DF"),
-  region = c(rep("North",        7),
-             rep("Northeast",    9),
-             rep("Southeast",    4),
-             rep("South",        3),
-             rep("Central-West", 4))
-)
 
 suscept_muni_export <- sero_final_full %>%
   left_join(pop_muni_total, by = "co_municipio") %>%

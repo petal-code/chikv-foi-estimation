@@ -1,7 +1,8 @@
 library(tidyverse)
 library(scales)
 
-years <- 2015:2025
+source("R/constants.R")
+
 
 cohort_muni_codes <- c(310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340)
 

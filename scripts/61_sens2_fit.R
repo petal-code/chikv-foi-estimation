@@ -3,39 +3,9 @@ library(lubridate)
 library(cmdstanr)
 library(parallel)
 
-years      <- 2015:2025
-year_start <- min(years)
-T          <- length(years)
-
-age_breaks <- c(0, 5, 10, 15, 20, 25, 30, 35, 40,
-                45, 50, 55, 60, 65, 70, 75, 80, Inf)
-age_labels <- c("0–4","5–9","10–14","15–19","20–24",
-                "25–29","30–34","35–39","40–44",
-                "45–49","50–54","55–59","60–64",
-                "65–69","70–74","75–79","80+")
-A_age <- length(age_labels)
-
-hosp_valid  <- as.integer(years >= 2017)
-death_valid <- as.integer(years >= 2015)
-
-parse_age_years <- function(x) {
-  x     <- as.integer(x)
-  unit  <- x %/% 1000L
-  value <- x  %% 1000L
-  case_when(
-    unit == 4L ~ value,
-    unit == 3L ~ 0L,
-    unit == 2L ~ 0L,
-    unit == 1L ~ 0L,
-    TRUE       ~ NA_integer_
-  )
-}
+source("R/constants.R")
 
 results <- readRDS("results/chikv_results.rds")
-
-cohort_muni_info <- tibble(
-  co_municipio = c(310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340)
-)
 
 fitted_muni_codes <- intersect(as.integer(names(results)), cohort_muni_info$co_municipio)
 cat("8-cohort municipalities (excluded from this fit):",

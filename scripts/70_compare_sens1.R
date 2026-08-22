@@ -2,7 +2,8 @@ library(tidyverse)
 library(scales)
 library(ggpubr)
 
-years <- 2015:2025
+source("R/constants.R")
+
 
 results_full_idw     <- readRDS("results/chikv_national_full.rds")
 results_full_surveil <- readRDS("results/chikv_national_full_surveil.rds")

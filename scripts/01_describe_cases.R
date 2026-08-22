@@ -7,54 +7,9 @@ library(sf)
 library(viridis)
 library(scales)
 
+source("R/constants.R")
+
 # ── 0. Setup ───────────────────────────────────────────────────────
-region_map_df <- data.frame(
-  SG_UF_NOT = c("11","12","13","14","15","16","17",
-                "21","22","23","24","25","26","27","28","29",
-                "50","51","52","53",
-                "31","32","33","35",
-                "41","42","43"),
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MS","MT","GO","DF",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS"),
-  region = c(rep("North", 7),
-             rep("Northeast", 9),
-             rep("Central-West", 4),
-             rep("Southeast", 4),
-             rep("South", 3))
-)
-
-region_colors <- c(
-  "North"        = "#2166AC",   # 파랑
-  "Northeast"    = "#E31A1C",   #
-  "Central-West" = "#33A02C",   # 
-  "Southeast"    = "#FF7F00",   # 
-  "South"        = "#8B4513"    # 
-)
-
-region_order <- c("North", "Northeast", "Central-West", "Southeast", "South")
-
-age_breaks <- c(0, 5, 10, 15, 20, 25, 30, 35, 40,
-                45, 50, 55, 60, 65, 70, 75, 80, Inf)
-age_labels <- c("0–4","5–9","10–14","15–19","20–24",
-                "25–29","30–34","35–39","40–44",
-                "45–49","50–54","55–59","60–64",
-                "65–69","70–74","75–79","80+")
-
-parse_age_years <- function(x) {
-  x     <- as.integer(x)
-  unit  <- x %/% 1000L
-  value <- x  %% 1000L
-  case_when(
-    unit == 4L ~ value,
-    unit == 3L ~ 0L,
-    unit == 2L ~ 0L,
-    unit == 1L ~ 0L,
-    TRUE       ~ NA_integer_
-  )
-}
 
 # ── 1. Load data ───────────────────────────────────────────────────
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
@@ -204,7 +159,6 @@ p_map_count <- ggplot(map_cases) +
   ) +
   theme_map
 
-
 # ══════════════════════════════════════════════════════════════════
 # Map 2: Cumulative incidence per 100,000 per municipality
 # ══════════════════════════════════════════════════════════════════
@@ -230,7 +184,6 @@ p_map_inc <- ggplot(map_inc) +
     labels   = scales::comma_format(accuracy = 1)
   ) +
   theme_map
-
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 3: Case count by age group × geographic region
@@ -258,7 +211,6 @@ p_age_count <- ggplot(case_age_reg,
   ) +
   theme_age +
   theme(legend.position = "right")
-
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 4: Case per 100,000 by age group × geographic region
@@ -288,7 +240,6 @@ p_age_inc <- ggplot(case_inc_age_reg,
   ) +
   theme_age +
   theme(legend.position = "right")
-
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 4b: Relative incidence by age group (0–4 = 1)
@@ -349,7 +300,6 @@ p_age_rel <- ggplot() +
   theme_age +
   theme(legend.position = "right")
 
-
 # ══════════════════════════════════════════════════════════════════
 # Plot 5: Annual incidence by geographic region (2014–2025)
 # ══════════════════════════════════════════════════════════════════
@@ -384,7 +334,6 @@ p_annual_region <- ggplot(case_annual_region_count,
     plot.title         = element_text(face = "bold", size = 13),
     plot.subtitle      = element_text(size = 9, color = "grey40")
   )
-
 
 # ══════════════════════════════════════════════════════════════════
 # Save figures

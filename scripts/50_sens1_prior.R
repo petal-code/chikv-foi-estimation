@@ -4,28 +4,7 @@ library(sf)
 library(viridis)
 library(scales)
 
-years      <- 2015:2025
-year_start <- min(years)
-T          <- length(years)
-
-unified_muni_info <- tibble(
-  co_municipio = c(
-    120020, 130260, 160030, 230440, 230730, 231130,
-    260060, 260330, 261070, 261160, 291080, 291840,
-    292630, 292740, 310620, 312160, 330455, 354340,
-    354890, 354980, 355030, 355250, 410690, 530010, 510340
-  ),
-  Municipality = c(
-    "Cruzeiro do Sul", "Manaus",             "Macapá",
-    "Fortaleza",       "Juazeiro do Norte",  "Quixadá",
-    "Águas Belas",     "Cabrobo",            "Paulista",
-    "Recife",          "Feira de Santana",   "Juazeiro",
-    "Riacháo do Jacuípe", "Salvador",        "Belo Horizonte",
-    "Diamantina",      "Rio de Janeiro",     "Ribeirão Preto",
-    "São Carlos",      "São José do Rio Preto", "São Paulo",
-    "São Sebastião",   "Curitiba",           "Brasília",       "Cuiabá"
-  )
-)
+source("R/constants.R")
 
 results <- readRDS("results/chikv_results.rds")
 fitted_muni_codes <- as.integer(names(results))

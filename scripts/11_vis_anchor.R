@@ -1,40 +1,6 @@
 library(tidyverse)
 
-years      <- 2015:2025
-year_start <- min(years)
-age_breaks <- c(0, 5, 10, 15, 20, 25, 30, 35, 40,
-                45, 50, 55, 60, 65, 70, 75, 80, Inf)
-age_labels <- c("0–4","5–9","10–14","15–19","20–24",
-                "25–29","30–34","35–39","40–44",
-                "45–49","50–54","55–59","60–64",
-                "65–69","70–74","75–79","80+")
-
-cohort_muni_info <- tibble(
-  co_municipio = c(310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340),
-  Municipality = c("Belo Horizonte", "Curitiba", "Fortaleza",
-                   "Manaus", "Recife", "Rio de Janeiro", "São Paulo", "Cuiabá"),
-  region_label = c("BeloHorizonte", "Curitiba", "Fortaleza",
-                   "Manaus", "Recife", "RiodeJaneiro", "SãoPaulo", "Cuiabá")
-)
-
-unified_muni_info <- tibble(
-  co_municipio = c(
-    120020, 130260, 160030, 230440, 230730, 231130,
-    260060, 260330, 261070, 261160, 291080, 291840,
-    292630, 292740, 310620, 312160, 330455, 354340,
-    354890, 354980, 355030, 355250, 410690, 530010, 510340
-  ),
-  Municipality = c(
-    "Cruzeiro do Sul", "Manaus",             "Macapá",
-    "Fortaleza",       "Juazeiro do Norte",  "Quixadá",
-    "Águas Belas",     "Cabrobo",            "Paulista",
-    "Recife",          "Feira de Santana",   "Juazeiro",
-    "Riacháo do Jacuípe", "Salvador",        "Belo Horizonte",
-    "Diamantina",      "Rio de Janeiro",     "Ribeirão Preto",
-    "São Carlos",      "São José do Rio Preto", "São Paulo",
-    "São Sebastião",   "Curitiba",           "Brasília",       "Cuiabá"
-  )
-)
+source("R/constants.R")
 
 load("data/cohort/Brazil_CHIKV serology survey_Nov 2023.RData")
 load("data/cohort/Brazil_CHIKV serology survey_Jun 2024.RData")

@@ -5,9 +5,7 @@ library(viridis)
 library(gganimate)
 library(gifski)
 
-years      <- 2015:2025
-year_start <- min(years)
-T          <- length(years)
+source("R/constants.R")
 
 results_full_surveil <- readRDS("results/chikv_national_full_surveil.rds")
 prior_tbl             <- readRDS("results/prior_rho_surveil.rds")
@@ -26,42 +24,6 @@ cat("Sanity check passed: results_full_surveil excludes all",
 
 results_merged_surveil <- c(results, results_full_surveil)
 cat("results_merged_surveil municipalities:", length(results_merged_surveil), "\n\n")
-
-uf_map <- tibble(
-  uf_code = c(11,12,13,14,15,16,17,
-              21,22,23,24,25,26,27,28,29,
-              31,32,33,35,
-              41,42,43,
-              50,51,52,53),
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS",
-                   "MS","MT","GO","DF")
-)
-
-region_map <- tibble(
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS",
-                   "MS","MT","GO","DF"),
-  region = c(rep("North",        7),
-             rep("Northeast",    9),
-             rep("Southeast",    4),
-             rep("South",        3),
-             rep("Central-West", 4))
-)
-
-region_colors <- c(
-  "North"        = "#2166AC",
-  "Northeast"    = "#E31A1C",
-  "Central-West" = "#33A02C",
-  "Southeast"    = "#FF7F00",
-  "South"        = "#8B4513"
-)
-
-region_order <- c("North", "Northeast", "Central-West", "Southeast", "South")
 
 valid_years <- years[years >= 2017]
 

@@ -6,54 +6,9 @@ library(tidyverse)
 library(scales)
 library(patchwork)
 
+source("R/constants.R")
+
 # ── 0. Setup ───────────────────────────────────────────────────────
-region_map_df <- data.frame(
-  SG_UF_NOT = c("11","12","13","14","15","16","17",
-                "21","22","23","24","25","26","27","28","29",
-                "50","51","52","53",
-                "31","32","33","35",
-                "41","42","43"),
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MS","MT","GO","DF",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS"),
-  region = c(rep("North", 7),
-             rep("Northeast", 9),
-             rep("Central-West", 4),
-             rep("Southeast", 4),
-             rep("South", 3))
-)
-
-region_colors <- c(
-  "North"        = "#2166AC",
-  "Northeast"    = "#E31A1C",
-  "Central-West" = "#33A02C",
-  "Southeast"    = "#FF7F00",
-  "South"        = "#8B4513"
-)
-
-region_order <- c("North", "Northeast", "Central-West", "Southeast", "South")
-
-age_breaks <- c(0, 5, 10, 15, 20, 25, 30, 35, 40,
-                45, 50, 55, 60, 65, 70, 75, 80, Inf)
-age_labels <- c("0–4","5–9","10–14","15–19","20–24",
-                "25–29","30–34","35–39","40–44",
-                "45–49","50–54","55–59","60–64",
-                "65–69","70–74","75–79","80+")
-
-parse_age_years <- function(x) {
-  x     <- as.integer(x)
-  unit  <- x %/% 1000L
-  value <- x  %% 1000L
-  case_when(
-    unit == 4L ~ value,
-    unit == 3L ~ 0L,
-    unit == 2L ~ 0L,
-    unit == 1L ~ 0L,
-    TRUE       ~ NA_integer_
-  )
-}
 
 # ── 1. Load data ───────────────────────────────────────────────────
 pop_2021 <- readRDS("data/pop/pop_all_raw_datasus.rds") %>%
@@ -192,7 +147,6 @@ p_bubble <- ggplot(
     size  = guide_legend()
   )
 
-
 # ══════════════════════════════════════════════════════════════════
 # Plot 2: Age-specific hospitalization ratio by region
 # ══════════════════════════════════════════════════════════════════
@@ -246,7 +200,6 @@ p_hosp_age <- ggplot() +
   theme_age +
   theme(legend.position = "right")
 
-
 # ══════════════════════════════════════════════════════════════════
 # Plot 3: Relative hospitalization risk by age group (0–4 = 1)
 # ══════════════════════════════════════════════════════════════════
@@ -296,8 +249,6 @@ p_hosp_rel <- ggplot() +
   theme_age +
   theme(legend.position = "right")
 
-
-
 # ══════════════════════════════════════════════════════════════════
 # Save figures
 # ══════════════════════════════════════════════════════════════════
@@ -307,7 +258,6 @@ dir.create("figures", showWarnings = FALSE)
 ggsave("figures/hosp_bubble.png",   p_bubble,   width = 6, height = 4, dpi = 500)
 ggsave("figures/hosp_age_reg.png",  p_hosp_age, width = 5, height = 3, dpi = 500)
 ggsave("figures/hosp_age_rel.png", p_hosp_rel, width = 5, height = 3, dpi = 500)
-
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 4: Annual hospitalisation ratio by age group (faceted)
@@ -347,10 +297,7 @@ p_hosp_annual_age <- ggplot(hosp_annual_age,
     axis.ticks.x       = element_blank()
   )
 
-
-
 ggsave("figures/hosp_annual_age.png", p_hosp_annual_age, width = 12, height = 4, dpi = 500)
-
 
 p_hosp_annual_age_freey <- ggplot(hosp_annual_age,
                             aes(x = year, y = hosp_ratio)) +
@@ -423,7 +370,6 @@ panels <- map(target_ages, ~ make_dual_panel(.x, dual_data))
 
 p_dual <- (panels[[1]] | panels[[2]]) / (panels[[3]] | panels[[4]])
 
-
 ggsave("figures/hosp_dual_axis.png", p_dual, width = 6, height = 4, dpi = 500)
 
 make_dual_panel_lag <- function(age, data) {
@@ -473,6 +419,5 @@ make_dual_panel_lag <- function(age, data) {
 panels_lag <- map(target_ages, ~ make_dual_panel_lag(.x, dual_data))
 
 p_dual_lag <- (panels_lag[[1]] | panels_lag[[2]]) / (panels_lag[[3]] | panels_lag[[4]])
-
 
 ggsave("figures/hosp_dual_axis_lag.png", p_dual_lag, width = 6, height = 4, dpi = 500)

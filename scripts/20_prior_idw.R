@@ -4,28 +4,7 @@ library(fields)
 library(viridis)
 library(scales)
 
-years      <- 2015:2025
-year_start <- min(years)
-T          <- length(years)
-
-unified_muni_info <- tibble(
-  co_municipio = c(
-    120020, 130260, 160030, 230440, 230730, 231130,
-    260060, 260330, 261070, 261160, 291080, 291840,
-    292630, 292740, 310620, 312160, 330455, 354340,
-    354890, 354980, 355030, 355250, 410690, 530010, 510340
-  ),
-  Municipality = c(
-    "Cruzeiro do Sul", "Manaus",             "Macapá",
-    "Fortaleza",       "Juazeiro do Norte",  "Quixadá",
-    "Águas Belas",     "Cabrobo",            "Paulista",
-    "Recife",          "Feira de Santana",   "Juazeiro",
-    "Riacháo do Jacuípe", "Salvador",        "Belo Horizonte",
-    "Diamantina",      "Rio de Janeiro",     "Ribeirão Preto",
-    "São Carlos",      "São José do Rio Preto", "São Paulo",
-    "São Sebastião",   "Curitiba",           "Brasília",       "Cuiabá"
-  )
-)
+source("R/constants.R")
 
 results <- readRDS("results/chikv_results.rds")
 fitted_muni_codes <- as.integer(names(results))
@@ -232,40 +211,6 @@ cohort_sf <- muni_geo %>%
   filter(co_municipio %in% muni_info_fitted$co_municipio) %>%
   st_centroid() %>%
   left_join(muni_info_fitted, by = "co_municipio")
-
-uf_map <- tibble(
-  uf_code = c(11,12,13,14,15,16,17,
-              21,22,23,24,25,26,27,28,29,
-              31,32,33,35,
-              41,42,43,
-              50,51,52,53),
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS",
-                   "MS","MT","GO","DF")
-)
-
-region_map <- tibble(
-  abbrev_state = c("RO","AC","AM","RR","PA","AP","TO",
-                   "MA","PI","CE","RN","PB","PE","AL","SE","BA",
-                   "MG","ES","RJ","SP",
-                   "PR","SC","RS",
-                   "MS","MT","GO","DF"),
-  region = c(rep("North",        7),
-             rep("Northeast",    9),
-             rep("Southeast",    4),
-             rep("South",        3),
-             rep("Central-West", 4))
-)
-
-region_colors <- c(
-  "North"        = "#2166AC",
-  "Northeast"    = "#E31A1C",
-  "Central-West" = "#33A02C",
-  "Southeast"    = "#FF7F00",
-  "South"        = "#8B4513"
-)
 
 get_region_shades <- function(base_color, n) {
   full_ramp <- colorRampPalette(c("white", base_color, "black"))(100)
