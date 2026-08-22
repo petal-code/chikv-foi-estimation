@@ -55,7 +55,7 @@ p_ratio_death_hosp <- uf_ratio_all %>%
         panel.grid.major.x = element_blank(),
         axis.text.x        = element_text(angle = 45, hjust = 1))
 
-dir.create("figures/C2", showWarnings = FALSE)
+dir.create("figures/C2", showWarnings = FALSE, recursive = TRUE)
 
 ggsave("figures/C2/ratio_hosp_case.png",  p_ratio_hosp_case,  width = 5, height = 4, dpi = 500)
 ggsave("figures/C2/ratio_death_case.png", p_ratio_death_case, width = 5, height = 4, dpi = 500)

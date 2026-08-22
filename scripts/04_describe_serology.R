@@ -143,6 +143,7 @@ p_sero_sex <- ggplot() +
     panel.grid.major.x = element_blank()   
   )
 
+dir.create("figures", showWarnings = FALSE)
 ggsave("figures/sero_7cohorts.png", p_sero_sex, width = 8, height = 4, dpi = 500)
 
 # ══════════════════════════════════════════════════════════════════

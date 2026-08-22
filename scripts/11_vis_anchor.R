@@ -379,7 +379,7 @@ p_rep_frac_cum <- reporting_frac_cum %>%
     axis.text.x        = element_text(angle = 45, hjust = 1)
   )
 
-dir.create("figures/C2", showWarnings = FALSE)
+dir.create("figures/C2", showWarnings = FALSE, recursive = TRUE)
 
 ggsave("figures/C2/case_ppc.png",           p_case_ppc,        width = 8, height = 4,   dpi = 500)
 ggsave("figures/C2/case_age_cum.png",       p_case_age_cum,    width = 8, height = 4.5, dpi = 500)

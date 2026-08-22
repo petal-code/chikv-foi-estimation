@@ -281,7 +281,7 @@ p_prior_rho_death_dist <- make_prior_dist_plot(
   y_max = 0.1
 )
 
-dir.create("figures/C2ext", showWarnings = FALSE)
+dir.create("figures/C2ext", showWarnings = FALSE, recursive = TRUE)
 
 ggsave("figures/C2ext/prior_rho_mean.png",       p_prior_rho_median,       width = 6, height = 5, dpi = 500)
 ggsave("figures/C2ext/prior_rho_hosp_mean.png",  p_prior_rho_hosp_median,  width = 6, height = 5, dpi = 500)
