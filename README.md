@@ -59,12 +59,18 @@ Every script runs from a clean R session and assumes nothing about session state
 `run_all.R` documents the order and launches each script in its own R process,
 so the "runs from a clean session" property is preserved.
 
+From the R console:
+
+```r
+source("run_all.R")          # print the plan, run nothing
+run_stage("descriptive")     # the five descriptive scripts
+run_stage("main")            # main pipeline including refits
+run_stage("fast")            # every figure and export, no sampling
+run_stage("all")             # everything
+run_stage("20_prior_idw")    # one script, matched by name
 ```
-Rscript run_all.R          # print the plan, run nothing
-Rscript run_all.R fast     # figures and exports from saved results
-Rscript run_all.R main     # main pipeline including refits
-Rscript run_all.R all      # everything
-```
+
+The same names work from a shell: `Rscript run_all.R descriptive`.
 
 Steps are graded `fast` (re-derives figures and CSVs from saved results),
 `prior` (rewrites the prior tables the completed fits were run against) and

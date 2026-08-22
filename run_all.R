@@ -3,12 +3,18 @@
 # Each script is launched in its own R process so that the "runs from a clean
 # session" property of scripts/ is preserved. Nothing is sourced into this one.
 #
-#   Rscript run_all.R                 # print the plan, run nothing
-#   Rscript run_all.R fast            # figures and exports only — reads results/, writes nothing a fit depends on
-#   Rscript run_all.R prior           # regenerate the prior tables (see the warning below)
-#   Rscript run_all.R main            # descriptive + main pipeline, refits included
-#   Rscript run_all.R all             # everything
-#   Rscript run_all.R 20_prior_idw    # one script by name
+# From the R console:
+#
+#   source("run_all.R")               # print the plan, run nothing
+#   run_stage("descriptive")          # the five descriptive scripts
+#   run_stage("main")                 # 10 -> 11 -> 12 -> 20 -> 30 -> 31 -> 40
+#   run_stage("sens1"); run_stage("sens2"); run_stage("compare")
+#   run_stage("fast")                 # every figure and export, no sampling
+#   run_stage("all")                  # everything
+#   run_stage("20_prior_idw")         # one script, matched by name
+#   show_plan()                       # print the plan again
+#
+# The same names work from a shell, e.g. Rscript run_all.R descriptive
 #
 # Cost levels:
 #   fast   re-derives figures and CSVs from saved results; safe to repeat
@@ -62,8 +68,12 @@ select_steps <- function(what) {
   hit
 }
 
-run_steps <- function(steps) {
-  rscript <- file.path(R.home("bin"), "Rscript")
+run_stage <- function(what) {
+  steps   <- select_steps(what)
+  rscript <- file.path(R.home("bin"),
+                       if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+  if (!file.exists(rscript)) stop("Rscript not found at ", rscript)
+  cat("Running", nrow(steps), "script(s) for", shQuote(what), "\n")
   for (i in seq_len(nrow(steps))) {
     f <- file.path("scripts", steps$script[i])
     cat("\n", strrep("=", 66), "\n", f, "  [", steps$cost[i], "]\n",
@@ -74,12 +84,11 @@ run_steps <- function(steps) {
     if (status != 0) stop(f, " exited with status ", status)
     cat("-- done in ", elapsed, " min\n", sep = "")
   }
+  invisible(steps)
 }
 
-args <- commandArgs(trailingOnly = TRUE)
-
-if (length(args) == 0) {
-  cat("Execution order (nothing run — pass a stage name to execute):\n\n")
+show_plan <- function() {
+  cat("Execution order (nothing run — call run_stage(\"<name>\") to execute):\n\n")
   for (s in unique(PIPELINE$stage)) {
     cat(" ", s, "\n")
     sub <- PIPELINE[PIPELINE$stage == s, ]
@@ -88,6 +97,9 @@ if (length(args) == 0) {
                   switch(sub$cost[i], fit = "hours", prior = "rewrites a fit input", "")))
   }
   cat("\n  fast = figures/exports only | prior = rewrites a fit input | fit = re-runs sampling\n")
-} else {
-  run_steps(select_steps(args[1]))
+  cat("  e.g. run_stage(\"descriptive\")\n")
+  invisible(PIPELINE)
 }
+
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) > 0) run_stage(args[1]) else show_plan()
