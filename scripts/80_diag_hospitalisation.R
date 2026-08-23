@@ -364,6 +364,10 @@ make_dual_panel <- function(age, data) {
     )
 }
 
+# hosp_annual_age carries age_grp / year / cases / hosp_ratio on the percent
+# scale the dual panels expect.
+dual_data <- hosp_annual_age
+
 target_ages <- c("0–4", "5–9", "75–79", "80+")
 
 panels <- map(target_ages, ~ make_dual_panel(.x, dual_data))
