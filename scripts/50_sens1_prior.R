@@ -50,7 +50,20 @@ surveil_raw <- read_excel(
     median_surveil = median_surveil
   )
 
-cat("Surveillance data rows:", nrow(surveil_raw), "\n\n")
+cat("Surveillance data rows:", nrow(surveil_raw), "\n")
+
+# The index is relative and capped at 1, so it is normalised by its mean over
+# the gold-standard municipalities, not by the national maximum: a municipality
+# with typical anchor surveillance capacity gets the mean anchor UF. Dividing
+# by the maximum instead leaves every municipality below the anchor average.
+# 51_sens1_sigma.R estimates sigma against this same predictor.
+mean_gs_surveil <- surveil_raw %>%
+  filter(co_municipio %in% fitted_muni_codes) %>%
+  pull(median_surveil) %>%
+  mean(na.rm = TRUE)
+
+cat("Mean surveillance index at gold-standard municipalities:",
+    round(mean_gs_surveil, 4), "\n\n")
 
 # -- Spread mean gold-standard UF across all non-gold-standard munis,
 #    scaled by relative surveillance capacity -------------------------
@@ -62,9 +75,10 @@ muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
 prior_tbl <- muni_geo %>%
   left_join(surveil_raw, by = "co_municipio") %>%
   mutate(
-    prior_rho_median       = mean_case_uf  * median_surveil,
-    prior_rho_hosp_median  = mean_hosp_uf  * median_surveil,
-    prior_rho_death_median = mean_death_uf * median_surveil
+    surveil_rel            = median_surveil / mean_gs_surveil,
+    prior_rho_median       = mean_case_uf  * surveil_rel,
+    prior_rho_hosp_median  = mean_hosp_uf  * surveil_rel,
+    prior_rho_death_median = mean_death_uf * surveil_rel
   ) %>%
   filter(!is.na(median_surveil))
 
