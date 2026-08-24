@@ -17,9 +17,11 @@ scripts/     numbered analysis scripts, executed in order (see below)
 data/        inputs — gitignored, not reproducible except the SINAN download
 results/     fitted objects and exported tables — gitignored
 figures/     PNG/GIF output — gitignored
+manuscript/  date-stamped extracts of the numbers the draft quotes
 ```
 
-`data/`, `results/` and `figures/` are ignored, along with everything cmdstanr
+`manuscript/numbers/` is committed — it is small and it is what makes a draft
+traceable. `data/`, `results/` and `figures/` are ignored, along with everything cmdstanr
 builds beside `stan/*.stan`. `data/cohort/` holds individual-level blood-donor
 serology and must never be committed.
 
@@ -66,6 +68,7 @@ source("run_all.R")          # print the plan, run nothing
 run_stage("descriptive")     # the five descriptive scripts
 run_stage("main")            # main pipeline including refits
 run_stage("fast")            # every figure and export, no sampling
+run_stage("manuscript")      # extract every number the draft quotes
 run_stage("all")             # everything
 run_stage("20_prior_idw")    # one script, matched by name
 ```
@@ -167,6 +170,17 @@ analysis; not an equally valid alternative.
 |---|---|---|
 | `80_diag_hospitalisation.R` | SINAN, population | `figures/hosp_*.png` |
 
+### Manuscript numbers
+
+| Script | Reads | Writes |
+|---|---|---|
+| `90_manuscript_numbers.R` | every `results/*.rds` and the three CSVs | `manuscript/numbers/<date>/` |
+
+Reads saved results only — nothing is refitted. Prints a structured log and
+writes the same tables as CSV under a date-stamped directory, so a given draft
+can be traced back to one run. Every number quoted in the draft should come
+from here rather than from a one-off console command.
+
 ## Environment
 
 Windows, 64 physical cores. R with `cmdstanr` (not `rstan`). Parallelism uses
@@ -196,7 +210,12 @@ panels are a single `facet_wrap(~ year)` object, never separate plots combined w
 All figures are saved at 500 dpi and visualisation scripts do not `print()` ggplot
 objects.
 
+`90_manuscript_numbers.R` follows the same split and says so in its output:
+force of infection and seroprevalence are posterior means, matching the CSVs;
+reporting probabilities are posterior medians, because the median is what the
+extrapolation prior interpolates.
+
 ## Not yet in the repository
 
 - `00_download_sinan.R` — the SINAN download step.
-- `manuscript/` and `exploratory/`.
+- `exploratory/` — the temperature, spatial-lag and wave-front analyses.

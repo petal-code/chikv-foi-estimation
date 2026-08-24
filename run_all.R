@@ -9,6 +9,7 @@
 #   run_stage("descriptive")          # the five descriptive scripts
 #   run_stage("main")                 # 10 -> 11 -> 12 -> 20 -> 30 -> 31 -> 40
 #   run_stage("sens1"); run_stage("sens2"); run_stage("compare")
+#   run_stage("manuscript")           # extract every number the draft quotes
 #   run_stage("fast")                 # every figure and export, no sampling
 #   run_stage("all")                  # everything
 #   run_stage("20_prior_idw")         # one script, matched by name
@@ -53,7 +54,9 @@ PIPELINE <- tibble::tribble(
   "compare",     "71_compare_sens2.R",              "fast",
   "compare",     "72_compare_sens2_anchors.R",      "fast",
 
-  "diagnostic",  "80_diag_hospitalisation.R",       "fast"
+  "diagnostic",  "80_diag_hospitalisation.R",       "fast",
+
+  "manuscript",  "90_manuscript_numbers.R",         "fast"
 )
 
 # 10_fit_anchor.R must precede 20_prior_idw.R, which must precede 30_fit_national.R
