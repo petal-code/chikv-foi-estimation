@@ -103,7 +103,10 @@ aggregate_draws <- function(mat, group, offset = NULL) {
                     dimnames = list(NULL, missing_lv))
       out <- cbind(out, pad)
     }
-    out <- sweep(out, 2, offset[colnames(out)], "+")
+    # a group with no offset entry contributes nothing, not NA
+    off <- offset[colnames(out)]
+    off[is.na(off)] <- 0
+    out <- sweep(out, 2, off, "+")
   }
   out
 }

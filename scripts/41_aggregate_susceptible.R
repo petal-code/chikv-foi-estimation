@@ -24,7 +24,11 @@ muni_meta <- pop_muni_total %>%
   left_join(uf_map,     by = "uf_code") %>%
   left_join(region_map, by = "abbrev_state")
 
-stopifnot(!any(is.na(muni_meta$abbrev_state)), !any(is.na(muni_meta$region)))
+bad <- muni_meta %>% filter(is.na(abbrev_state) | is.na(region))
+if (nrow(bad) > 0)
+  stop(nrow(bad), " municipalities have no state or region and would drop out ",
+       "of the aggregated tables: ",
+       paste(head(bad$co_municipio, 10), collapse = ", "))
 cat("Municipalities in the population file:", nrow(muni_meta), "\n\n")
 
 anchor_draws <- readRDS("results/chikv_anchor_draws.rds")
@@ -151,10 +155,10 @@ aggregate_one <- function(spec) {
   susc_frac <- exp(-cum_foi)
   thresholds <- tibble(
     co_municipio      = codes,
-    p_sero_gt_25      = prob_exceeds(sero, 0.25),
-    p_sero_gt_50      = prob_exceeds(sero, 0.50),
-    p_sero_gt_75      = prob_exceeds(sero, 0.75),
-    p_susceptible_gt_50 = prob_exceeds(susc_frac, 0.50)
+    p_sero_gt_25      = unname(prob_exceeds(sero, 0.25)),
+    p_sero_gt_50      = unname(prob_exceeds(sero, 0.50)),
+    p_sero_gt_75      = unname(prob_exceeds(sero, 0.75)),
+    p_susceptible_gt_50 = unname(prob_exceeds(susc_frac, 0.50))
   ) %>%
     right_join(muni_meta %>% select(co_municipio, abbrev_state, region),
                by = "co_municipio") %>%
