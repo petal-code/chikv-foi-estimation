@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Convert the restricted HTML subset used for the manuscript text into a docx."""
+import re, sys, zipfile
+from html.parser import HTMLParser
+from xml.sax.saxutils import escape
+
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+
+def run(text, bold=False, ital=False, mono=False, color=None, preserve=False):
+    if text == "":
+        return ""
+    rpr = ""
+    if bold:  rpr += "<w:b/>"
+    if ital:  rpr += "<w:i/>"
+    if mono:  rpr += '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/><w:sz w:val="20"/>'
+    if color: rpr += '<w:color w:val="%s"/>' % color
+    rpr = "<w:rPr>%s</w:rPr>" % rpr if rpr else ""
+    sp = ' xml:space="preserve"' if preserve else ""
+    return "<w:r>%s<w:t%s>%s</w:t></w:r>" % (rpr, sp, escape(text))
+
+def para(runs, style=None, spacing=True, mono=False):
+    ppr = ""
+    if style: ppr += '<w:pStyle w:val="%s"/>' % style
+    if mono:
+        ppr += '<w:spacing w:line="240" w:lineRule="auto" w:after="0"/><w:ind w:left="480"/>'
+    elif spacing:
+        ppr += '<w:spacing w:line="480" w:lineRule="auto" w:after="120"/>'
+    ppr = "<w:pPr>%s</w:pPr>" % ppr if ppr else ""
+    return "<w:p>%s%s</w:p>" % (ppr, "".join(runs))
+
+class Conv(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.body = []
+        self.runs = []
+        self.stack = []
+        self.block = None
+        self.tbl = None
+        self.row = None
+        self.cell = None
+
+    def fmt(self):
+        return dict(
+            bold = any(t in ("b", "strong", "th") for t in self.stack),
+            ital = any(t in ("i", "em") for t in self.stack),
+            mono = any(t in ("code", "pre") for t in self.stack),
+            color = "7F0000" if "note" in self.stack else None,
+        )
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if a.get("class") == "note":
+            self.stack.append("note")
+        if tag in ("h1", "h2", "h3", "p", "pre"):
+            self.block = tag; self.runs = []
+        elif tag == "table":
+            self.tbl = []
+        elif tag == "tr":
+            self.row = []
+        elif tag in ("td", "th"):
+            self.cell = []; self.stack.append(tag); self.runs = []
+        elif tag == "hr":
+            self.body.append(para([run("")], spacing=False))
+        elif tag in ("b", "strong", "i", "em", "code"):
+            self.stack.append(tag)
+        elif tag == "br":
+            pass
+
+    def handle_endtag(self, tag):
+        if tag in ("h1", "h2", "h3"):
+            style = {"h1": "Heading1", "h2": "Heading2", "h3": "Heading3"}[tag]
+            self.body.append(para(self.runs, style=style, spacing=False))
+            self.runs = []; self.block = None
+        elif tag == "p":
+            self.body.append(para(self.runs)); self.runs = []; self.block = None
+        elif tag == "pre":
+            self.runs = []; self.block = None
+        elif tag in ("td", "th"):
+            if tag in self.stack: self.stack.remove(tag)
+            self.row.append(self.runs); self.runs = []; self.cell = None
+        elif tag == "tr":
+            self.tbl.append(self.row); self.row = None
+        elif tag == "table":
+            self.body.append(self.render_table()); self.tbl = None
+        elif tag in ("b", "strong", "i", "em", "code"):
+            if tag in self.stack: self.stack.remove(tag)
+        if tag == "p" and "note" in self.stack:
+            self.stack.remove("note")
+
+    def handle_data(self, data):
+        if self.block == "pre":
+            for line in data.split("\n"):
+                if line.strip() == "" and not self.body:
+                    continue
+                self.body.append(para([run(line, mono=True, preserve=True)], mono=True))
+            return
+        if self.block is None and self.cell is None:
+            return
+        text = re.sub(r"\s+", " ", data)
+        if text.strip() == "" and not self.runs:
+            return
+        self.runs.append(run(text, preserve=True, **self.fmt()))
+
+    def render_table(self):
+        ncol = max(len(r) for r in self.tbl)
+        total = 9360
+        w = total // ncol
+        grid = "".join('<w:gridCol w:w="%d"/>' % w for _ in range(ncol))
+        rows = []
+        for r in self.tbl:
+            cells = []
+            for c in r:
+                cells.append(
+                    '<w:tc><w:tcPr><w:tcW w:w="%d" w:type="dxa"/></w:tcPr>%s</w:tc>'
+                    % (w, para(c, spacing=False)))
+            rows.append("<w:tr>%s</w:tr>" % "".join(cells))
+        borders = "".join(
+            '<w:%s w:val="single" w:sz="4" w:color="808080"/>' % s
+            for s in ("top", "left", "bottom", "right", "insideH", "insideV"))
+        return ('<w:tbl><w:tblPr><w:tblW w:w="%d" w:type="dxa"/>'
+                '<w:tblBorders>%s</w:tblBorders></w:tblPr>'
+                '<w:tblGrid>%s</w:tblGrid>%s</w:tbl>%s'
+                % (total, borders, grid, "".join(rows), para([run("")], spacing=False)))
+
+STYLES = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles ''' + W + '''>
+<w:docDefaults><w:rPrDefault><w:rPr>
+<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>
+<w:sz w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/>
+<w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="0"/>
+<w:spacing w:before="360" w:after="160"/></w:pPr>
+<w:rPr><w:b/><w:sz w:val="30"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/>
+<w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="1"/>
+<w:spacing w:before="280" w:after="140"/></w:pPr>
+<w:rPr><w:b/><w:sz w:val="26"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/>
+<w:basedOn w:val="Normal"/><w:pPr><w:outlineLvl w:val="2"/>
+<w:spacing w:before="240" w:after="120"/></w:pPr>
+<w:rPr><w:i/><w:sz w:val="24"/></w:rPr></w:style>
+</w:styles>'''
+
+CONTENT_TYPES = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>'''
+
+RELS = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>'''
+
+DOC_RELS = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>'''
+
+def main(src, dst):
+    html = open(src, encoding="utf-8").read()
+    html = html[html.index("<body>") + 6 : html.index("</body>")]
+    c = Conv(); c.feed(html)
+    body = "".join(c.body)
+    sect = ('<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>'
+            '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>')
+    doc = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+           '<w:document %s><w:body>%s%s</w:body></w:document>' % (W, body, sect))
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", CONTENT_TYPES)
+        z.writestr("_rels/.rels", RELS)
+        z.writestr("word/document.xml", doc)
+        z.writestr("word/_rels/document.xml.rels", DOC_RELS)
+        z.writestr("word/styles.xml", STYLES)
+    print("wrote", dst)
+
+main(sys.argv[1], sys.argv[2])
