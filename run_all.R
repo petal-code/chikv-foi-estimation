@@ -7,7 +7,7 @@
 #
 #   source("run_all.R")               # print the plan, run nothing
 #   run_stage("descriptive")          # the five descriptive scripts
-#   run_stage("main")                 # 10 -> 11 -> 12 -> 20 -> 30 -> 31 -> 40
+#   run_stage("main")                 # 10 -> 11 -> 12 -> 20 -> 30 -> 31 -> 40 -> 41
 #   run_stage("sens1"); run_stage("sens2"); run_stage("compare")
 #   run_stage("manuscript")           # extract every number the draft quotes
 #   run_stage("fast")                 # every figure and export, no sampling
@@ -39,6 +39,7 @@ PIPELINE <- tibble::tribble(
   "main",        "30_fit_national.R",               "fit",
   "main",        "31_vis_national.R",               "fast",
   "main",        "40_export_susceptible.R",         "fast",
+  "main",        "41_aggregate_susceptible.R",      "fast",
 
   "sens1",       "50_sens1_prior.R",                "prior",
   "sens1",       "51_sens1_sigma.R",                "prior",

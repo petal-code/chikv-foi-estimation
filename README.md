@@ -39,6 +39,7 @@ after its `library()` calls.
 | `R/age_multipliers.R` | the national age profiles `q[a]`, `h[a]`, `d[a]` |
 | `R/stan_data.R` | `build_stan_data` for the national fit |
 | `R/fit_national.R` | `fit_single_parallel`, one municipality on a cluster worker |
+| `R/draws.R` | posterior parameter draws and draw-level aggregation |
 
 ## Inputs versus derived artefacts
 
@@ -126,10 +127,20 @@ case channel, and is read from the RDS by Stage 3 — it is not hard-coded anywh
 | `30_fit_national.R` | SINAN, population, `prior_rho_idw.rds`, `idw_sigma.rds`, `stan/national.stan` | `results/chunks/`, `results/chikv_national_full.rds`, `results/chikv_merged_results.rds` |
 | `31_vis_national.R` | `chikv_national_full.rds`, `chikv_results.rds`, `prior_rho_idw.rds`, geometry | `figures/C3/*` |
 | `40_export_susceptible.R` | `chikv_results.rds`, `chikv_national_full.rds`, population, geometry | `results/susceptible_population_municipality.csv` |
+| `41_aggregate_susceptible.R` | `chikv_anchor_draws.rds`, the three national draw files, population | `results/susceptible_population_{state,region,national}*.csv`, `results/municipality_threshold_probabilities*.csv` |
 
 Every municipality with at least one confirmed case, excluding the anchors, fitted
 independently. `makeCluster(32)`, chunked saving to `results/chunks/` so an interrupted
 run resumes. Long — plan for many hours.
+
+The fits also save the posterior draws of `lambda`, `rho`, `rho_hosp` and `rho_death`
+to `results/chikv_*_draws*.rds`, separately from the summary files so that the
+summaries keep the shape the figure scripts expect. `41_aggregate_susceptible.R`
+reads them to produce every total that is summed over municipalities — state,
+region and national susceptible population — with intervals taken from the summed
+draws rather than by adding per-municipality quantiles. It also writes the
+posterior probability that each municipality exceeds each seroprevalence bin and
+the 50% susceptibility threshold.
 
 ### Sensitivity 1 — surveillance capacity prior
 

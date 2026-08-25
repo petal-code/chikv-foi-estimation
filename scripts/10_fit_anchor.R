@@ -3,6 +3,7 @@ library(lubridate)
 library(cmdstanr)
 
 source("R/constants.R")
+source("R/draws.R")
 source("R/data_sinan.R")
 source("R/data_population.R")
 source("R/age_multipliers.R")
@@ -449,7 +450,8 @@ fit_single <- function(muni_code) {
     uf_ratio        = uf_ratio_s,
     has_sero_a      = sd_j$has_sero_a,
     has_sero_b      = sd_j$has_sero_b,
-    diag            = fit_j$diagnostic_summary()
+    diag            = fit_j$diagnostic_summary(),
+    draws           = extract_param_draws(fit_j)
   )
 }
 
@@ -535,4 +537,15 @@ results <- map(target_munis, fit_single)
 names(results) <- as.character(target_munis)
 results <- results[!sapply(results, is.null)]
 cat("Successful fits:", length(results), "/", length(target_munis), "\n\n")
+
+anchor_split <- split_draws(results)
+results      <- anchor_split$summaries
+draws_anchor <- anchor_split$draws
+
 saveRDS(results, "results/chikv_results.rds")
+cat("Anchor results saved to results/chikv_results.rds\n")
+
+saveRDS(draws_anchor, "results/chikv_anchor_draws.rds")
+cat("Parameter draws saved to results/chikv_anchor_draws.rds  (",
+    length(draws_anchor), "municipalities,", draws_n(draws_anchor), "draws each,",
+    round(file.size("results/chikv_anchor_draws.rds") / 1024^2), "MB )\n")

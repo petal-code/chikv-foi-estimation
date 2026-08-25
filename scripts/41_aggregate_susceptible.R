@@ -1,0 +1,193 @@
+# Susceptible population aggregated to state, region and national level from
+# the posterior draws, plus municipality-level threshold probabilities.
+#
+# Every total here is summed inside each draw before quantiles are taken. The
+# per-municipality CSVs cannot be used for this: adding their _lo/_hi columns
+# across municipalities is a sum of quantiles, which is not the quantile of the
+# sum. The script prints both so the difference is visible.
+#
+# Municipalities with no confirmed cases were never fitted. Their susceptible
+# population is their whole population with no uncertainty, and enters each
+# group as a fixed offset rather than as draws.
+
+library(tidyverse)
+
+source("R/constants.R")
+source("R/draws.R")
+source("R/data_population.R")
+
+pop_raw        <- readRDS(pop_path)
+pop_muni_total <- build_pop_muni_total(pop_raw)
+
+muni_meta <- pop_muni_total %>%
+  mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
+  left_join(uf_map,     by = "uf_code") %>%
+  left_join(region_map, by = "abbrev_state")
+
+stopifnot(!any(is.na(muni_meta$abbrev_state)), !any(is.na(muni_meta$region)))
+cat("Municipalities in the population file:", nrow(muni_meta), "\n\n")
+
+anchor_draws <- readRDS("results/chikv_anchor_draws.rds")
+cat("Anchor municipalities with draws:", length(anchor_draws), "\n")
+
+ANALYSES <- list(
+  main = list(
+    label   = "main",
+    file    = "results/chikv_national_draws.rds",
+    anchors = names(anchor_draws),
+    suffix  = ""
+  ),
+  surveil = list(
+    label   = "sens1 (surveillance capacity)",
+    file    = "results/chikv_national_draws_surveil.rds",
+    anchors = names(anchor_draws),
+    suffix  = "_surveil"
+  ),
+  cohort8 = list(
+    label   = "sens2 (eight capitals)",
+    file    = "results/chikv_national_draws_cohort8.rds",
+    anchors = as.character(cohort8_muni_codes),
+    suffix  = "_cohort8"
+  )
+)
+
+dir.create("results", showWarnings = FALSE)
+
+aggregate_one <- function(spec) {
+
+  cat("\n", strrep("=", 66), "\n", spec$label, "\n", strrep("=", 66), "\n", sep = "")
+
+  nat <- readRDS(spec$file)
+  anc <- anchor_draws[intersect(spec$anchors, names(anchor_draws))]
+
+  overlap <- intersect(names(nat), names(anc))
+  if (length(overlap) > 0)
+    stop(length(overlap), " municipalities appear in both the anchor and ",
+         "national draw sets")
+
+  draws_list <- c(anc, nat)
+  codes      <- as.integer(names(draws_list))
+
+  meta <- tibble(co_municipio = codes) %>%
+    left_join(muni_meta, by = "co_municipio")
+  if (any(is.na(meta$pop_total)))
+    stop(sum(is.na(meta$pop_total)), " fitted municipalities are absent from ",
+         "the population file")
+
+  n_draws <- draws_n(draws_list)
+  cat("Fitted municipalities:", length(draws_list),
+      "| draws per municipality:", n_draws, "\n")
+
+  cum_foi <- cum_foi_draws(draws_list)
+  sero    <- sero_draws(cum_foi)
+  susc    <- susceptible_draws(cum_foi, meta$pop_total)
+
+  # Municipalities never fitted: fully susceptible, deterministic.
+  unfitted <- muni_meta %>% filter(!(co_municipio %in% codes))
+  cat("Municipalities not fitted (force of infection 0):", nrow(unfitted),
+      "|", format(round(sum(unfitted$pop_total)), big.mark = ","), "people\n")
+
+  offset_state  <- tapply(unfitted$pop_total, unfitted$abbrev_state, sum)
+  offset_region <- tapply(unfitted$pop_total, unfitted$region,       sum)
+  offset_total  <- sum(unfitted$pop_total)
+
+  by_state <- summarise_draw_matrix(
+    aggregate_draws(susc, meta$abbrev_state, offset = offset_state), "state"
+  ) %>%
+    left_join(
+      muni_meta %>%
+        group_by(state = abbrev_state) %>%
+        summarise(region = first(region),
+                  n_municipalities = n(),
+                  population_2015  = sum(pop_total), .groups = "drop"),
+      by = "state"
+    ) %>%
+    mutate(susceptible_pct = 100 * mean / population_2015,
+           region = factor(region, levels = region_order)) %>%
+    arrange(region, state) %>%
+    relocate(state, region, n_municipalities, population_2015)
+
+  by_region <- summarise_draw_matrix(
+    aggregate_draws(susc, meta$region, offset = offset_region), "region"
+  ) %>%
+    left_join(
+      muni_meta %>%
+        group_by(region) %>%
+        summarise(n_municipalities = n(),
+                  population_2015  = sum(pop_total), .groups = "drop"),
+      by = "region"
+    ) %>%
+    mutate(susceptible_pct = 100 * mean / population_2015,
+           region = factor(region, levels = region_order)) %>%
+    arrange(region) %>%
+    relocate(region, n_municipalities, population_2015)
+
+  national <- summarise_draw_vector(total_draws(susc, offset = offset_total)) %>%
+    mutate(analysis         = spec$label,
+           n_municipalities = nrow(muni_meta),
+           n_fitted         = length(draws_list),
+           population_2015  = sum(muni_meta$pop_total),
+           susceptible_pct  = 100 * mean / population_2015) %>%
+    relocate(analysis, n_municipalities, n_fitted, population_2015)
+
+  # What the per-municipality CSV would have given: quantiles summed.
+  naive_lo <- sum(apply(susc, 2, quantile, 0.05)) + offset_total
+  naive_hi <- sum(apply(susc, 2, quantile, 0.95)) + offset_total
+  cat(sprintf(
+    "\nNational susceptible population\n  draw-level 90%%   : %s  [%s, %s]\n",
+    format(round(national$mean), big.mark = ","),
+    format(round(national$q5),   big.mark = ","),
+    format(round(national$q95),  big.mark = ",")))
+  cat(sprintf(
+    "  summed quantiles: %s  [%s, %s]   <- wrong, %.1fx wider\n",
+    format(round(national$mean), big.mark = ","),
+    format(round(naive_lo), big.mark = ","),
+    format(round(naive_hi), big.mark = ","),
+    (naive_hi - naive_lo) / (national$q95 - national$q5)))
+
+  # Municipality-level threshold probabilities. A categorical map built on
+  # these is honest about municipalities sitting near a bin boundary; one
+  # built by thresholding a point estimate is not.
+  susc_frac <- exp(-cum_foi)
+  thresholds <- tibble(
+    co_municipio      = codes,
+    p_sero_gt_25      = prob_exceeds(sero, 0.25),
+    p_sero_gt_50      = prob_exceeds(sero, 0.50),
+    p_sero_gt_75      = prob_exceeds(sero, 0.75),
+    p_susceptible_gt_50 = prob_exceeds(susc_frac, 0.50)
+  ) %>%
+    right_join(muni_meta %>% select(co_municipio, abbrev_state, region),
+               by = "co_municipio") %>%
+    # never fitted: seroprevalence 0, susceptible fraction 1, with certainty
+    mutate(across(starts_with("p_sero"),    ~ replace_na(.x, 0)),
+           p_susceptible_gt_50 = replace_na(p_susceptible_gt_50, 1),
+           fitted = co_municipio %in% codes) %>%
+    arrange(co_municipio)
+
+  cat("Municipalities more likely than not to be >50% susceptible:",
+      sum(thresholds$p_susceptible_gt_50 > 0.5), "\n")
+  cat("  of which the call is uncertain (probability 0.25-0.75):",
+      sum(thresholds$p_susceptible_gt_50 > 0.25 &
+          thresholds$p_susceptible_gt_50 < 0.75), "\n")
+
+  write_csv(by_state,
+            sprintf("results/susceptible_population_state%s.csv", spec$suffix))
+  write_csv(by_region,
+            sprintf("results/susceptible_population_region%s.csv", spec$suffix))
+  write_csv(thresholds,
+            sprintf("results/municipality_threshold_probabilities%s.csv", spec$suffix))
+
+  print(by_region %>% mutate(across(where(is.numeric), ~ signif(.x, 6))),
+        width = Inf)
+
+  national
+}
+
+national_all <- map_dfr(ANALYSES, aggregate_one)
+
+write_csv(national_all, "results/susceptible_population_national.csv")
+
+cat("\n", strrep("=", 66), "\nNATIONAL TOTALS\n", strrep("=", 66), "\n", sep = "")
+print(national_all %>% mutate(across(where(is.numeric), ~ signif(.x, 6))),
+      width = Inf)
+cat("\nWritten to results/susceptible_population_national.csv\n")

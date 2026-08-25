@@ -1,6 +1,10 @@
 # One municipality, fitted and summarised on a cluster worker. Everything it
 # reads is exported explicitly by the caller's clusterExport(): compiled
 # CmdStanModel objects do not serialise, so mod_national is re-attached there.
+#
+# The return value carries the parameter draws alongside the summaries. The
+# driver splits them apart before saving, so the summary file keeps the shape
+# every downstream script expects.
 
 fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT) {
   cat("Fitting municipality:", muni_code, "\n")
@@ -114,6 +118,7 @@ fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT) {
     death_obs  = death_obs_s,
     w_hosp     = stan_data_j$w_hosp,
     w_death    = stan_data_j$w_death,
-    diag       = fit_j$diagnostic_summary()
+    diag       = fit_j$diagnostic_summary(),
+    draws      = extract_param_draws(fit_j)
   )
 }

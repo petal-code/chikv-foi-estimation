@@ -120,10 +120,16 @@ Quantities summed over age groups or municipalities were summed within each
 posterior draw before summarisation, since the sum of per-component quantiles is
 not the quantile of the summed quantity.
 
-The saved per-municipality outputs are posterior summaries rather than full draw
-matrices, which is sufficient for every municipality-level result and for
-national point estimates but not for a national credible interval. A national
-interval requires the draws to be retained at fit time.
+The fits therefore retain the posterior draws of the model parameters
+themselves. Every reported quantity — seroprevalence, susceptible population,
+and any state, regional or national total — is recomputed from those draws, so
+credible intervals on aggregates are quantiles of the summed quantity rather
+than sums of per-municipality quantiles. The latter overstates the width of an
+aggregate interval, increasingly so as more municipalities are summed.
+
+Municipalities that were never fitted contribute their whole population to any
+aggregate with no uncertainty, and enter each total as a fixed offset rather
+than as draws.
 
 ## S9. Point estimates
 
@@ -135,6 +141,11 @@ Reporting probabilities are reported as posterior medians wherever they feed the
 extrapolation, because the interpolated quantity is the median of a log-normal
 prior and `exp(μ)` is that median. The two conventions describe different
 quantities and are not an inconsistency.
+
+Where municipalities are classified against a seroprevalence or susceptibility
+threshold, the posterior probability of exceeding that threshold is reported
+alongside the classification, so that municipalities lying close to a boundary
+are not presented as confidently assigned.
 
 ## S10. Municipalities not fitted
 

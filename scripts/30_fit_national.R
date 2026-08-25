@@ -4,6 +4,7 @@ library(cmdstanr)
 library(parallel)
 
 source("R/constants.R")
+source("R/draws.R")
 source("R/data_sinan.R")
 source("R/data_population.R")
 source("R/age_multipliers.R")
@@ -103,10 +104,12 @@ clusterExport(cl, varlist = c(
   "q_vec", "h_vec", "d_vec",
   "sigma_case", "sigma_hosp", "sigma_death",
   "w_hosp_national", "w_death_national",
-  "N_CORES_PER_FIT", "parse_idx2_nat"
+  "N_CORES_PER_FIT", "parse_idx2_nat",
+  "extract_param_draws", "DRAW_PARAMS"
 ))
 
 results_full <- list()
+draws_full   <- list()
 
 for (chunk_idx in seq_len(n_chunks)) {
   
@@ -136,7 +139,9 @@ for (chunk_idx in seq_len(n_chunks)) {
   cat(sprintf("  Saved chunk %d (%d fits)\n",
               chunk_idx, length(chunk_results)))
   
-  results_full <- c(results_full, chunk_results)
+  chunk_split <- split_draws(chunk_results)
+  results_full <- c(results_full, chunk_split$summaries)
+  draws_full   <- c(draws_full, chunk_split$draws)
 }
 
 stopCluster(cl)
@@ -145,7 +150,13 @@ cat("\nSuccessful fits:", length(results_full), "/",
     length(target_munis_full), "\n\n")
 
 saveRDS(results_full, "results/chikv_national_full.rds")
+
 cat("Full results saved to results/chikv_national_full.rds\n")
+
+saveRDS(draws_full, "results/chikv_national_draws.rds")
+cat("Parameter draws saved to results/chikv_national_draws.rds  (",
+    length(draws_full), "municipalities,", draws_n(draws_full), "draws each,",
+    round(file.size("results/chikv_national_draws.rds") / 1024^2), "MB )\n")
 
 results_merged <- c(results, results_full)
 

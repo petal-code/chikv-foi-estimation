@@ -1,0 +1,135 @@
+# Posterior draws of the model parameters, and correct draw-level aggregation.
+#
+# The fits save the parameter draws themselves rather than derived quantities,
+# because every quantity the analysis reports is a deterministic function of
+# lambda, rho, rho_hosp and rho_death. Anything summed over age groups,
+# municipalities, states or regions must be summed inside each draw before
+# quantiles are taken: a sum of quantiles is not the quantile of a sum.
+#
+# Draws are stored per municipality as a plain numeric matrix, n_draws rows by
+# (T lambda + T rho + rho_hosp + rho_death) columns, with the Stan variable
+# names as column names. No posterior/cmdstanr class survives the save, so
+# downstream scripts need neither package to read them.
+
+DRAW_PARAMS <- c("lambda", "rho", "rho_hosp", "rho_death")
+
+# Called inside the fit helpers, on a worker.
+extract_param_draws <- function(fit) {
+  m <- fit$draws(DRAW_PARAMS, format = "matrix")
+  matrix(as.numeric(m), nrow = nrow(m),
+         dimnames = list(NULL, colnames(m)))
+}
+
+# Split a fitted results list into summaries and draws, so that the summary
+# file stays the size every existing script expects.
+split_draws <- function(results_list) {
+  draws <- lapply(results_list, function(res) res$draws)
+  summaries <- lapply(results_list, function(res) { res$draws <- NULL; res })
+  draws <- draws[!vapply(draws, is.null, logical(1))]
+  list(summaries = summaries, draws = draws)
+}
+
+draws_n <- function(draws_list) {
+  n <- unique(vapply(draws_list, nrow, integer(1)))
+  if (length(n) != 1)
+    stop("municipalities have differing draw counts: ",
+         paste(n, collapse = ", "))
+  n
+}
+
+# ── Derived quantities, one column per municipality ─────────────────
+
+param_cols <- function(m, param) {
+  grep(paste0("^", param, "(\\[|$)"), colnames(m), value = TRUE)
+}
+
+# Cumulative force of infection over the whole study period.
+cum_foi_draws <- function(draws_list, muni_codes = names(draws_list)) {
+  n <- draws_n(draws_list)
+  out <- vapply(muni_codes, function(mc) {
+    m <- draws_list[[mc]]
+    rowSums(m[, param_cols(m, "lambda"), drop = FALSE])
+  }, numeric(n))
+  colnames(out) <- muni_codes
+  out
+}
+
+# Mean annual force of infection.
+mean_foi_draws <- function(draws_list, muni_codes = names(draws_list)) {
+  n <- draws_n(draws_list)
+  out <- vapply(muni_codes, function(mc) {
+    m <- draws_list[[mc]]
+    rowMeans(m[, param_cols(m, "lambda"), drop = FALSE])
+  }, numeric(n))
+  colnames(out) <- muni_codes
+  out
+}
+
+# Mean case reporting probability over years.
+mean_rho_draws <- function(draws_list, muni_codes = names(draws_list)) {
+  n <- draws_n(draws_list)
+  out <- vapply(muni_codes, function(mc) {
+    m <- draws_list[[mc]]
+    rowMeans(m[, param_cols(m, "rho"), drop = FALSE])
+  }, numeric(n))
+  colnames(out) <- muni_codes
+  out
+}
+
+sero_draws <- function(cum_foi) 1 - exp(-cum_foi)
+
+# pop must be aligned to colnames(cum_foi).
+susceptible_draws <- function(cum_foi, pop) {
+  stopifnot(length(pop) == ncol(cum_foi))
+  sweep(exp(-cum_foi), 2, pop, "*")
+}
+
+# ── Aggregation ─────────────────────────────────────────────────────
+
+# Sum columns within each group, inside every draw. `offset` adds a fixed
+# per-group constant — used for municipalities that were never fitted, whose
+# susceptible population is their whole population with no uncertainty.
+aggregate_draws <- function(mat, group, offset = NULL) {
+  stopifnot(ncol(mat) == length(group))
+  g   <- factor(group)
+  out <- vapply(levels(g),
+                function(lv) rowSums(mat[, g == lv, drop = FALSE]),
+                numeric(nrow(mat)))
+  out <- matrix(out, nrow = nrow(mat), dimnames = list(NULL, levels(g)))
+  if (!is.null(offset)) {
+    missing_lv <- setdiff(names(offset), colnames(out))
+    if (length(missing_lv)) {
+      pad <- matrix(0, nrow(out), length(missing_lv),
+                    dimnames = list(NULL, missing_lv))
+      out <- cbind(out, pad)
+    }
+    out <- sweep(out, 2, offset[colnames(out)], "+")
+  }
+  out
+}
+
+total_draws <- function(mat, offset = 0) rowSums(mat) + offset
+
+# ── Summarising ─────────────────────────────────────────────────────
+
+summarise_draw_vector <- function(x) {
+  tibble::tibble(
+    mean   = mean(x),
+    median = stats::median(x),
+    q2.5   = unname(stats::quantile(x, 0.025)),
+    q5     = unname(stats::quantile(x, 0.05)),
+    q95    = unname(stats::quantile(x, 0.95)),
+    q97.5  = unname(stats::quantile(x, 0.975))
+  )
+}
+
+summarise_draw_matrix <- function(mat, name = "group") {
+  res <- lapply(colnames(mat), function(cn) summarise_draw_vector(mat[, cn]))
+  out <- dplyr::bind_rows(res)
+  out[[name]] <- colnames(mat)
+  dplyr::relocate(out, dplyr::all_of(name))
+}
+
+# Posterior probability that each column exceeds a threshold. This is what a
+# categorical map should use instead of thresholding a point estimate.
+prob_exceeds <- function(mat, threshold) colMeans(mat > threshold)
