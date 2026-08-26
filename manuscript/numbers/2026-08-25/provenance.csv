@@ -1,0 +1,14 @@
+file,modified
+results/chikv_results.rds,2026-08-25 18:42
+results/chikv_national_full.rds,2026-08-25 19:37
+results/chikv_national_full_surveil.rds,2026-08-25 20:33
+results/chikv_national_full_cohort8.rds,2026-08-25 21:22
+results/prior_rho_idw.rds,2026-08-22 15:39
+results/prior_rho_surveil.rds,2026-08-22 20:08
+results/prior_rho_idw_cohort8.rds,2026-08-22 17:29
+results/idw_sigma.rds,2026-08-22 15:39
+results/surveil_sigma.rds,2026-08-22 20:08
+results/idw_sigma_cohort8.rds,2026-08-22 17:29
+results/susceptible_population_municipality.csv,2026-08-25 23:02
+results/susceptible_population_municipality_surveil.csv,2026-08-25 23:18
+results/susceptible_population_municipality_cohort8.csv,2026-08-25 23:18
