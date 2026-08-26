@@ -41,6 +41,7 @@ PIPELINE <- tibble::tribble(
   "main",        "31_vis_national.R",               "fast",
   "main",        "40_export_susceptible.R",         "fast",
   "main",        "41_aggregate_susceptible.R",      "fast",
+  "main",        "42_figure_main.R",                "fast",
 
   "sens1",       "50_sens1_prior.R",                "prior",
   "sens1",       "51_sens1_sigma.R",                "prior",
@@ -50,6 +51,7 @@ PIPELINE <- tibble::tribble(
 
   "sens2",       "60_sens2_prior.R",                "prior",
   "sens2",       "61_sens2_fit.R",                  "fit",
+  "sens2",       "63_sens2_vis.R",                  "fast",
   "sens2",       "62_sens2_export.R",               "fast",
 
   "compare",     "70_compare_sens1.R",              "fast",

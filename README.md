@@ -128,6 +128,7 @@ case channel, and is read from the RDS by Stage 3 — it is not hard-coded anywh
 | `31_vis_national.R` | `chikv_national_full.rds`, `chikv_results.rds`, `prior_rho_idw.rds`, geometry | `figures/C3/*` |
 | `40_export_susceptible.R` | `chikv_results.rds`, `chikv_national_full.rds`, population, geometry | `results/susceptible_population_municipality.csv` |
 | `41_aggregate_susceptible.R` | `chikv_anchor_draws.rds`, the three national draw files, population | `results/susceptible_population_{state,region,national}*.csv`, `results/municipality_threshold_probabilities*.csv` |
+| `42_figure_main.R` | the municipality, state and threshold CSVs, geometry | `figures/main/figure_main_susceptible.png` and its three panels |
 
 Every municipality with at least one confirmed case, excluding the anchors, fitted
 independently. `makeCluster(32)`, chunked saving to `results/chunks/` so an interrupted
@@ -161,6 +162,7 @@ to the anchor mean index.
 |---|---|---|
 | `60_sens2_prior.R` | `chikv_results.rds`, geometry | `results/prior_rho_idw_cohort8.rds`, `results/idw_sigma_cohort8.rds`, `figures/C2ext_cohort8/*` |
 | `61_sens2_fit.R` | SINAN, population, `prior_rho_idw_cohort8.rds`, `idw_sigma_cohort8.rds`, `stan/national.stan` | `results/chunks_cohort8/`, `results/chikv_national_full_cohort8.rds` |
+| `63_sens2_vis.R` | `chikv_national_full_cohort8.rds`, `prior_rho_idw_cohort8.rds`, geometry | `figures/C3_cohort8/*` |
 | `62_sens2_export.R` | `chikv_results.rds`, `chikv_national_full_cohort8.rds`, population, geometry | `results/susceptible_population_municipality_cohort8.csv` |
 
 Anchor set restricted to `310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340`.
