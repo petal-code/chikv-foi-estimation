@@ -6,7 +6,11 @@
 # driver splits them apart before saving, so the summary file keeps the shape
 # every downstream script expects.
 
-fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT) {
+# adapt_delta = NULL leaves CmdStan's own default in place, so the existing
+# fit scripts are unchanged; the refit script raises it for municipalities
+# whose chains did not mix.
+fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT,
+                                adapt_delta = NULL, iter_warmup = 500) {
   cat("Fitting municipality:", muni_code, "\n")
   
   stan_data_j <- tryCatch(
@@ -28,8 +32,9 @@ fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT) {
       seed            = 42,
       chains          = 4,
       parallel_chains = n_cores,
-      iter_warmup     = 500,
+      iter_warmup     = iter_warmup,
       iter_sampling   = 500,
+      adapt_delta     = adapt_delta,
       refresh         = 0,
       show_messages   = FALSE
     ),

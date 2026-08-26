@@ -37,6 +37,7 @@ PIPELINE <- tibble::tribble(
   "main",        "12_vis_anchor_ratios.R",          "fast",
   "main",        "20_prior_idw.R",                  "prior",
   "main",        "30_fit_national.R",               "fit",
+  "main",        "32_refit_unconverged.R",          "fit",
   "main",        "31_vis_national.R",               "fast",
   "main",        "40_export_susceptible.R",         "fast",
   "main",        "41_aggregate_susceptible.R",      "fast",
