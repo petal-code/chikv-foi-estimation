@@ -154,9 +154,14 @@ saveRDS(results_full, "results/chikv_national_full.rds")
 cat("Full results saved to results/chikv_national_full.rds\n")
 
 saveRDS(draws_full, "results/chikv_national_draws.rds")
-cat("Parameter draws saved to results/chikv_national_draws.rds  (",
-    length(draws_full), "municipalities,", draws_n(draws_full), "draws each,",
-    round(file.size("results/chikv_national_draws.rds") / 1024^2), "MB )\n")
+cat("Parameter draws saved to results/chikv_national_draws.rds\n")
+cat("  ", length(draws_full), "municipalities,",
+    round(file.size("results/chikv_national_draws.rds") / 1024^2), "MB\n")
+cat("   draws per municipality:", draws_count_summary(draws_full), "\n")
+short <- draws_counts(draws_full)
+if (length(unique(short)) > 1)
+  cat("   ", sum(short < max(short)), "municipalities lost at least one chain;",
+      "41_aggregate_susceptible.R resamples them to a common count\n")
 
 results_merged <- c(results, results_full)
 

@@ -70,6 +70,16 @@ aggregate_one <- function(spec) {
          "national draw sets")
 
   draws_list <- c(anc, nat)
+
+  # Fits that lost a chain come back with fewer draws. Resample everything to a
+  # common count before anything is summed across municipalities.
+  cat("Draws per municipality:", draws_count_summary(draws_list), "\n")
+  n_short <- sum(draws_counts(draws_list) < max(draws_counts(draws_list)))
+  if (n_short > 0)
+    cat("  ", n_short, "municipalities lost at least one chain; resampling to",
+        max(draws_counts(draws_list)), "draws\n")
+  draws_list <- harmonise_draws(draws_list)
+
   codes      <- as.integer(names(draws_list))
 
   meta <- tibble(co_municipio = codes) %>%

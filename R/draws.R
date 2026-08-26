@@ -29,12 +29,43 @@ split_draws <- function(results_list) {
   list(summaries = summaries, draws = draws)
 }
 
+draws_counts <- function(draws_list) vapply(draws_list, nrow, integer(1))
+
+# Municipalities do not all end with the same number of draws: across several
+# thousand independent fits some lose a chain, and cmdstanr returns the chains
+# that finished. Report the spread rather than assuming it away.
+draws_count_summary <- function(draws_list) {
+  tab <- table(draws_counts(draws_list))
+  paste(sprintf("%s draws x %d municipalities", names(tab), as.integer(tab)),
+        collapse = ", ")
+}
+
 draws_n <- function(draws_list) {
-  n <- unique(vapply(draws_list, nrow, integer(1)))
+  n <- unique(draws_counts(draws_list))
   if (length(n) != 1)
-    stop("municipalities have differing draw counts: ",
-         paste(n, collapse = ", "))
+    stop("municipalities have differing draw counts (",
+         draws_count_summary(draws_list),
+         "). Call harmonise_draws() before aggregating.")
   n
+}
+
+# Resample every municipality to a common number of draws. The municipalities
+# are fitted independently, so their posteriors are independent and any pairing
+# of one municipality's draw with another's is a valid sample from the joint
+# posterior; drawing row indices independently per municipality is therefore
+# exactly right, not an approximation. Municipalities short of the target are
+# resampled with replacement, which is a bootstrap from their own posterior and
+# adds Monte Carlo noise without biasing the result.
+harmonise_draws <- function(draws_list, n_target = NULL, seed = 42) {
+  n <- draws_counts(draws_list)
+  if (is.null(n_target)) n_target <- max(n)
+  if (length(unique(n)) == 1 && n[1] == n_target) return(draws_list)
+  set.seed(seed)
+  lapply(draws_list, function(m) {
+    if (nrow(m) == n_target) return(m)
+    idx <- sample.int(nrow(m), n_target, replace = nrow(m) < n_target)
+    m[idx, , drop = FALSE]
+  })
 }
 
 # ── Derived quantities, one column per municipality ─────────────────
