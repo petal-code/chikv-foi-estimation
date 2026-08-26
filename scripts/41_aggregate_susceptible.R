@@ -136,28 +136,42 @@ aggregate_one <- function(spec) {
     arrange(region) %>%
     relocate(region, n_municipalities, population_2015)
 
+  # Summing per-municipality quantiles is not a credible interval: it is the
+  # value the total would take if every municipality landed on the same
+  # quantile of its own posterior at once. That is exactly the comonotonic
+  # case, in which quantiles are additive. The two calculations therefore
+  # bracket the truth rather than one being right and the other wrong:
+  # draw-level assumes the municipalities are independent, summed quantiles
+  # assumes they move in perfect lockstep. They are not independent — they
+  # share the anchor fits, the interpolation and the national age profiles —
+  # so the honest interval is wider than the draw-level one.
+  comono_lo <- sum(apply(susc, 2, quantile, 0.05)) + offset_total
+  comono_hi <- sum(apply(susc, 2, quantile, 0.95)) + offset_total
+
   national <- summarise_draw_vector(total_draws(susc, offset = offset_total)) %>%
     mutate(analysis         = spec$label,
            n_municipalities = nrow(muni_meta),
            n_fitted         = length(draws_list),
            population_2015  = sum(muni_meta$pop_total),
-           susceptible_pct  = 100 * mean / population_2015) %>%
+           susceptible_pct  = 100 * mean / population_2015,
+           q5_comonotonic   = comono_lo,
+           q95_comonotonic  = comono_hi) %>%
     relocate(analysis, n_municipalities, n_fitted, population_2015)
 
-  # What the per-municipality CSV would have given: quantiles summed.
-  naive_lo <- sum(apply(susc, 2, quantile, 0.05)) + offset_total
-  naive_hi <- sum(apply(susc, 2, quantile, 0.95)) + offset_total
   cat(sprintf(
-    "\nNational susceptible population\n  draw-level 90%%   : %s  [%s, %s]\n",
-    format(round(national$mean), big.mark = ","),
-    format(round(national$q5),   big.mark = ","),
-    format(round(national$q95),  big.mark = ",")))
+    "\nNational susceptible population — mean %s\n",
+    format(round(national$mean), big.mark = ",")))
   cat(sprintf(
-    "  summed quantiles: %s  [%s, %s]   <- wrong, %.1fx wider\n",
-    format(round(national$mean), big.mark = ","),
-    format(round(naive_lo), big.mark = ","),
-    format(round(naive_hi), big.mark = ","),
-    (naive_hi - naive_lo) / (national$q95 - national$q5)))
+    "  90%% interval, municipalities independent   : [%s, %s]\n",
+    format(round(national$q5),  big.mark = ","),
+    format(round(national$q95), big.mark = ",")))
+  cat(sprintf(
+    "  90%% interval, municipalities comonotonic   : [%s, %s]   (%.1fx wider)\n",
+    format(round(comono_lo), big.mark = ","),
+    format(round(comono_hi), big.mark = ","),
+    (comono_hi - comono_lo) / (national$q95 - national$q5)))
+  cat("  the two bracket the truth; the model shares priors across\n")
+  cat("  municipalities, so neither extreme holds exactly\n")
 
   # Municipality-level threshold probabilities. A categorical map built on
   # these is honest about municipalities sitting near a bin boundary; one
