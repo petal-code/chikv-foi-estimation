@@ -105,9 +105,26 @@ aggregate_one <- function(spec) {
   offset_region <- tapply(unfitted$pop_total, unfitted$region,       sum)
   offset_total  <- sum(unfitted$pop_total)
 
+  # Both correlation extremes per group, so the choice can be made on the
+  # numbers rather than asserted. The inflation factor is not constant: it
+  # grows with how many comparably sized municipalities a group contains, so
+  # summed quantiles would make error bars encode municipality count rather
+  # than uncertainty.
+  comonotonic_by <- function(group, offset) {
+    lo <- tapply(apply(susc, 2, quantile, 0.025), group, sum)
+    hi <- tapply(apply(susc, 2, quantile, 0.975), group, sum)
+    lv <- union(names(lo), names(offset))
+    off <- offset[lv]; off[is.na(off)] <- 0
+    tibble(group = lv,
+           q2.5_comonotonic  = ifelse(is.na(lo[lv]), 0, lo[lv]) + off,
+           q97.5_comonotonic = ifelse(is.na(hi[lv]), 0, hi[lv]) + off)
+  }
+
   by_state <- summarise_draw_matrix(
     aggregate_draws(susc, meta$abbrev_state, offset = offset_state), "state"
   ) %>%
+    left_join(comonotonic_by(meta$abbrev_state, offset_state) %>%
+                rename(state = group), by = "state") %>%
     left_join(
       muni_meta %>%
         group_by(state = abbrev_state) %>%
@@ -124,6 +141,8 @@ aggregate_one <- function(spec) {
   by_region <- summarise_draw_matrix(
     aggregate_draws(susc, meta$region, offset = offset_region), "region"
   ) %>%
+    left_join(comonotonic_by(meta$region, offset_region) %>%
+                rename(region = group), by = "region") %>%
     left_join(
       muni_meta %>%
         group_by(region) %>%
@@ -204,6 +223,18 @@ aggregate_one <- function(spec) {
             sprintf("results/susceptible_population_region%s.csv", spec$suffix))
   write_csv(thresholds,
             sprintf("results/municipality_threshold_probabilities%s.csv", spec$suffix))
+
+  cat("\nInterval width, comonotonic / independent, by state.\n")
+  cat("A constant factor would mean the choice only rescales the error bars;\n")
+  cat("a varying one means it also reorders which states look uncertain.\n")
+  infl <- by_state %>%
+    transmute(state, region, n_municipalities,
+              independent = q97.5 - q2.5,
+              comonotonic = q97.5_comonotonic - q2.5_comonotonic,
+              factor      = comonotonic / independent) %>%
+    arrange(desc(factor))
+  print(infl %>% mutate(across(where(is.numeric), ~ signif(.x, 4))), n = Inf)
+  cat("range of the factor:", signif(range(infl$factor), 4), "\n")
 
   print(by_region %>% mutate(across(where(is.numeric), ~ signif(.x, 6))),
         width = Inf)
