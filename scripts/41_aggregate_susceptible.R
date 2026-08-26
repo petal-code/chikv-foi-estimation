@@ -105,27 +105,33 @@ aggregate_one <- function(spec) {
   offset_region <- tapply(unfitted$pop_total, unfitted$region,       sum)
   offset_total  <- sum(unfitted$pop_total)
 
-  # Both correlation extremes per group, so the choice can be made on the
-  # numbers rather than asserted. The inflation factor is not constant: it
-  # grows with how many comparably sized municipalities a group contains, so
-  # summed quantiles would make error bars encode municipality count rather
-  # than uncertainty.
-  comonotonic_by <- function(group, offset) {
+  # Reported interval for a state or region: the municipality-level 95%
+  # bounds summed within the group. Municipalities in the same state draw
+  # their reporting-probability prior from nearly the same anchors with
+  # nearly the same interpolation weights, so an error in that interpolation
+  # displaces all of them in the same direction. Summing the bounds is exact
+  # under that perfect dependence, and closer to the truth within a state
+  # than treating the municipalities as independent.
+  #
+  # The draw-level interval is retained alongside it as the independent
+  # extreme; the two bracket the truth and means are identical either way,
+  # since expectation is linear.
+  summed_bounds_by <- function(group, offset) {
     lo <- tapply(apply(susc, 2, quantile, 0.025), group, sum)
     hi <- tapply(apply(susc, 2, quantile, 0.975), group, sum)
     lv <- union(names(lo), names(offset))
     # tapply returns a 1-d array; as.numeric drops the dim attribute that would
     # otherwise make these matrix columns and break write_csv
     pick <- function(x) { v <- as.numeric(x[lv]); v[is.na(v)] <- 0; v }
-    tibble(group             = lv,
-           q2.5_comonotonic  = pick(lo) + pick(offset),
-           q97.5_comonotonic = pick(hi) + pick(offset))
+    tibble(group        = lv,
+           q2.5_summed  = pick(lo) + pick(offset),
+           q97.5_summed = pick(hi) + pick(offset))
   }
 
   by_state <- summarise_draw_matrix(
     aggregate_draws(susc, meta$abbrev_state, offset = offset_state), "state"
   ) %>%
-    left_join(comonotonic_by(meta$abbrev_state, offset_state) %>%
+    left_join(summed_bounds_by(meta$abbrev_state, offset_state) %>%
                 rename(state = group), by = "state") %>%
     left_join(
       muni_meta %>%
@@ -135,15 +141,18 @@ aggregate_one <- function(spec) {
                   population_2015  = sum(pop_total), .groups = "drop"),
       by = "state"
     ) %>%
+    rename(q2.5_independent  = q2.5,  q5_independent  = q5,
+           q95_independent  = q95,  q97.5_independent = q97.5) %>%
     mutate(susceptible_pct = 100 * mean / population_2015,
            region = factor(region, levels = region_order)) %>%
     arrange(region, state) %>%
-    relocate(state, region, n_municipalities, population_2015)
+    relocate(state, region, n_municipalities, population_2015,
+             mean, median, q2.5_summed, q97.5_summed)
 
   by_region <- summarise_draw_matrix(
     aggregate_draws(susc, meta$region, offset = offset_region), "region"
   ) %>%
-    left_join(comonotonic_by(meta$region, offset_region) %>%
+    left_join(summed_bounds_by(meta$region, offset_region) %>%
                 rename(region = group), by = "region") %>%
     left_join(
       muni_meta %>%
@@ -152,47 +161,46 @@ aggregate_one <- function(spec) {
                   population_2015  = sum(pop_total), .groups = "drop"),
       by = "region"
     ) %>%
+    rename(q2.5_independent  = q2.5,  q5_independent  = q5,
+           q95_independent  = q95,  q97.5_independent = q97.5) %>%
     mutate(susceptible_pct = 100 * mean / population_2015,
            region = factor(region, levels = region_order)) %>%
     arrange(region) %>%
-    relocate(region, n_municipalities, population_2015)
+    relocate(region, n_municipalities, population_2015,
+             mean, median, q2.5_summed, q97.5_summed)
 
-  # Summing per-municipality quantiles is not a credible interval: it is the
-  # value the total would take if every municipality landed on the same
-  # quantile of its own posterior at once. That is exactly the comonotonic
-  # case, in which quantiles are additive. The two calculations therefore
-  # bracket the truth rather than one being right and the other wrong:
-  # draw-level assumes the municipalities are independent, summed quantiles
-  # assumes they move in perfect lockstep. They are not independent — they
-  # share the anchor fits, the interpolation and the national age profiles —
-  # so the honest interval is wider than the draw-level one.
-  comono_lo <- sum(apply(susc, 2, quantile, 0.05)) + offset_total
-  comono_hi <- sum(apply(susc, 2, quantile, 0.95)) + offset_total
+  # Same convention as the state and region tables: the reported interval
+  # sums the municipality bounds, which is exact when the municipalities move
+  # together and is the closer approximation here, since they share the anchor
+  # fits, the interpolation and the national age profiles. The draw-level
+  # interval, which assumes them independent, is kept as the other extreme.
+  summed_lo <- sum(apply(susc, 2, quantile, 0.025)) + offset_total
+  summed_hi <- sum(apply(susc, 2, quantile, 0.975)) + offset_total
 
   national <- summarise_draw_vector(total_draws(susc, offset = offset_total)) %>%
+    rename(q2.5_independent  = q2.5,  q5_independent  = q5,
+           q95_independent   = q95,   q97.5_independent = q97.5) %>%
     mutate(analysis         = spec$label,
            n_municipalities = nrow(muni_meta),
            n_fitted         = length(draws_list),
            population_2015  = sum(muni_meta$pop_total),
            susceptible_pct  = 100 * mean / population_2015,
-           q5_comonotonic   = comono_lo,
-           q95_comonotonic  = comono_hi) %>%
-    relocate(analysis, n_municipalities, n_fitted, population_2015)
+           q2.5_summed      = summed_lo,
+           q97.5_summed     = summed_hi) %>%
+    relocate(analysis, n_municipalities, n_fitted, population_2015,
+             mean, median, q2.5_summed, q97.5_summed)
 
   cat(sprintf(
     "\nNational susceptible population — mean %s\n",
     format(round(national$mean), big.mark = ",")))
   cat(sprintf(
-    "  90%% interval, municipalities independent   : [%s, %s]\n",
-    format(round(national$q5),  big.mark = ","),
-    format(round(national$q95), big.mark = ",")))
+    "  95%% interval, municipality bounds summed  : [%s, %s]   <- reported\n",
+    format(round(summed_lo), big.mark = ","),
+    format(round(summed_hi), big.mark = ",")))
   cat(sprintf(
-    "  90%% interval, municipalities comonotonic   : [%s, %s]   (%.1fx wider)\n",
-    format(round(comono_lo), big.mark = ","),
-    format(round(comono_hi), big.mark = ","),
-    (comono_hi - comono_lo) / (national$q95 - national$q5)))
-  cat("  the two bracket the truth; the model shares priors across\n")
-  cat("  municipalities, so neither extreme holds exactly\n")
+    "  95%% interval, municipalities independent  : [%s, %s]\n",
+    format(round(national$q2.5_independent),  big.mark = ","),
+    format(round(national$q97.5_independent), big.mark = ",")))
 
   # Municipality-level threshold probabilities. A categorical map built on
   # these is honest about municipalities sitting near a bin boundary; one
@@ -219,17 +227,18 @@ aggregate_one <- function(spec) {
       sum(thresholds$p_susceptible_gt_50 > 0.25 &
           thresholds$p_susceptible_gt_50 < 0.75), "\n")
 
-  cat("\nInterval width, comonotonic / independent, by state.\n")
-  cat("A constant factor would mean the choice only rescales the error bars;\n")
-  cat("a varying one means it also reorders which states look uncertain.\n")
+  cat("\nInterval width by state: reported (summed) against the independent\n")
+  cat("extreme. The ratio rises with the number of municipalities sharing the\n")
+  cat("same interpolated prior, which is what the reported interval is meant\n")
+  cat("to capture. A single-municipality state (DF) must give a ratio of 1.\n")
   infl <- by_state %>%
     transmute(state, region, n_municipalities,
-              independent = q97.5 - q2.5,
-              comonotonic = q97.5_comonotonic - q2.5_comonotonic,
-              factor      = comonotonic / independent) %>%
-    arrange(desc(factor))
+              summed      = q97.5_summed - q2.5_summed,
+              independent = q97.5_independent - q2.5_independent,
+              ratio       = summed / independent) %>%
+    arrange(desc(ratio))
   print(infl %>% mutate(across(where(is.numeric), ~ signif(.x, 4))), n = Inf)
-  cat("range of the factor:", signif(range(infl$factor), 4), "\n")
+  cat("range of the ratio:", signif(range(infl$ratio), 4), "\n")
 
   write_csv(by_state,
             sprintf("results/susceptible_population_state%s.csv", spec$suffix))

@@ -126,22 +126,28 @@ and any state, regional or national total — is recomputed from those draws, so
 credible intervals on aggregates are quantiles of the summed quantity rather
 than sums of per-municipality quantiles.
 
-Means are unaffected by this choice: expectation is linear, so the sum of
-per-municipality posterior means equals the posterior mean of the sum exactly.
-Intervals are not. Summing per-municipality quantiles gives the value the total
-would take if every municipality landed on the same quantile of its own
-posterior simultaneously, which is the comonotonic case in which quantiles are
-additive. The two calculations therefore bracket the truth rather than one
-being correct and the other incorrect: the draw-level interval is what holds if
-municipalities are independent, the summed-quantile interval is what holds if
-they move in perfect lockstep.
+Means are unaffected by how the aggregation is done: expectation is linear, so
+the sum of per-municipality posterior means equals the posterior mean of the
+sum exactly. Intervals are not, and the two natural calculations correspond to
+the two extremes of dependence between municipalities. Taking quantiles of the
+summed draws is exact when the municipalities are independent. Summing the
+per-municipality quantiles is exact when they move together, since quantiles
+are additive for perfectly dependent quantities.
 
-The municipalities are fitted separately, but they are not independent in the
-relevant sense: they share the anchor fits, the interpolation, and the national
-age profiles, so an error in any of those displaces all of them together. The
-draw-level interval consequently understates the uncertainty on a national or
-regional total, and the difference between the three extrapolation methods is
-the more informative measure of how well the total is determined.
+Municipalities are fitted separately but are not independent in the relevant
+sense. Those within a state draw their reporting-probability prior from
+nearly the same anchor municipalities with nearly the same interpolation
+weights, so an error in that interpolation displaces all of them in the same
+direction rather than cancelling across them. **Reported intervals for states,
+regions and the national total therefore sum the municipality-level bounds.**
+Intervals computed under independence are retained in the exported tables for
+comparison; they are between 1.0 and 9.8 times narrower depending on how many
+municipalities a state contains, the ratio being 1.0 for the Federal District,
+which contains one.
+
+The difference between the three extrapolation methods is a further, empirical
+measure of how well the national total is determined, since each method
+replaces the interpolation that all municipalities share.
 
 Municipalities that were never fitted contribute their whole population to any
 aggregate with no uncertainty, and enter each total as a fixed offset rather
