@@ -114,10 +114,12 @@ aggregate_one <- function(spec) {
     lo <- tapply(apply(susc, 2, quantile, 0.025), group, sum)
     hi <- tapply(apply(susc, 2, quantile, 0.975), group, sum)
     lv <- union(names(lo), names(offset))
-    off <- offset[lv]; off[is.na(off)] <- 0
-    tibble(group = lv,
-           q2.5_comonotonic  = ifelse(is.na(lo[lv]), 0, lo[lv]) + off,
-           q97.5_comonotonic = ifelse(is.na(hi[lv]), 0, hi[lv]) + off)
+    # tapply returns a 1-d array; as.numeric drops the dim attribute that would
+    # otherwise make these matrix columns and break write_csv
+    pick <- function(x) { v <- as.numeric(x[lv]); v[is.na(v)] <- 0; v }
+    tibble(group             = lv,
+           q2.5_comonotonic  = pick(lo) + pick(offset),
+           q97.5_comonotonic = pick(hi) + pick(offset))
   }
 
   by_state <- summarise_draw_matrix(
@@ -217,13 +219,6 @@ aggregate_one <- function(spec) {
       sum(thresholds$p_susceptible_gt_50 > 0.25 &
           thresholds$p_susceptible_gt_50 < 0.75), "\n")
 
-  write_csv(by_state,
-            sprintf("results/susceptible_population_state%s.csv", spec$suffix))
-  write_csv(by_region,
-            sprintf("results/susceptible_population_region%s.csv", spec$suffix))
-  write_csv(thresholds,
-            sprintf("results/municipality_threshold_probabilities%s.csv", spec$suffix))
-
   cat("\nInterval width, comonotonic / independent, by state.\n")
   cat("A constant factor would mean the choice only rescales the error bars;\n")
   cat("a varying one means it also reorders which states look uncertain.\n")
@@ -235,6 +230,14 @@ aggregate_one <- function(spec) {
     arrange(desc(factor))
   print(infl %>% mutate(across(where(is.numeric), ~ signif(.x, 4))), n = Inf)
   cat("range of the factor:", signif(range(infl$factor), 4), "\n")
+
+  write_csv(by_state,
+            sprintf("results/susceptible_population_state%s.csv", spec$suffix))
+  write_csv(by_region,
+            sprintf("results/susceptible_population_region%s.csv", spec$suffix))
+  write_csv(thresholds,
+            sprintf("results/municipality_threshold_probabilities%s.csv", spec$suffix))
+
 
   print(by_region %>% mutate(across(where(is.numeric), ~ signif(.x, 6))),
         width = Inf)
