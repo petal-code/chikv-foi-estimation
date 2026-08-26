@@ -14,15 +14,15 @@ cat("Municipalities in both fits:", length(common_munis), "\n\n")
 extract_uf <- function(results_list, muni_codes) {
   case_uf <- map_dfr(muni_codes, function(mc) {
     res <- results_list[[mc]]
-    tibble(co_municipio = as.integer(mc), case_uf = mean(res$rho$median))
+    tibble(co_municipio = as.integer(mc), case_uf = mean(res$rho$mean))
   })
   hosp_uf <- map_dfr(muni_codes, function(mc) {
     res <- results_list[[mc]]
-    tibble(co_municipio = as.integer(mc), hosp_uf = res$rho_hosp$median)
+    tibble(co_municipio = as.integer(mc), hosp_uf = res$rho_hosp$mean)
   })
   death_uf <- map_dfr(muni_codes, function(mc) {
     res <- results_list[[mc]]
-    tibble(co_municipio = as.integer(mc), death_uf = res$rho_death$median)
+    tibble(co_municipio = as.integer(mc), death_uf = res$rho_death$mean)
   })
   case_uf %>%
     left_join(hosp_uf,  by = "co_municipio") %>%
@@ -97,7 +97,7 @@ ggsave("figures/C3_compare/death_uf_idw_vs_surveil.png", p_death_compare,
 sero_idw <- map_dfr(results_full_idw, function(res) {
   res$lambda %>%
     arrange(year) %>%
-    mutate(cum_foi = cumsum(median)) %>%
+    mutate(cum_foi = cumsum(mean)) %>%
     filter(year == max(years)) %>%
     transmute(co_municipio, sero_final = 1 - exp(-cum_foi))
 })
@@ -105,19 +105,19 @@ sero_idw <- map_dfr(results_full_idw, function(res) {
 sero_surveil <- map_dfr(results_full_surveil, function(res) {
   res$lambda %>%
     arrange(year) %>%
-    mutate(cum_foi = cumsum(median)) %>%
+    mutate(cum_foi = cumsum(mean)) %>%
     filter(year == max(years)) %>%
     transmute(co_municipio, sero_final = 1 - exp(-cum_foi))
 })
 
 foi_idw <- map_dfr(results_full_idw, function(res) {
   tibble(co_municipio = res$lambda$co_municipio[1],
-         foi_mean = mean(res$lambda$median))
+         foi_mean = mean(res$lambda$mean))
 })
 
 foi_surveil <- map_dfr(results_full_surveil, function(res) {
   tibble(co_municipio = res$lambda$co_municipio[1],
-         foi_mean = mean(res$lambda$median))
+         foi_mean = mean(res$lambda$mean))
 })
 
 sero_compare <- sero_idw %>%
