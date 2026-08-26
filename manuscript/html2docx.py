@@ -47,11 +47,22 @@ class Conv(HTMLParser):
             color = "7F0000" if "note" in self.stack else None,
         )
 
+    def flush(self):
+        # An unclosed <p> used to drop everything before the next block. Emit
+        # what is pending instead of discarding it.
+        if self.runs and self.block in ("h1", "h2", "h3", "p"):
+            style = {"h1": "Heading1", "h2": "Heading2",
+                     "h3": "Heading3"}.get(self.block)
+            self.body.append(para(self.runs, style=style,
+                                  spacing=style is None))
+        self.runs = []
+
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if a.get("class") == "note":
             self.stack.append("note")
         if tag in ("h1", "h2", "h3", "p", "pre"):
+            if self.cell is None: self.flush()
             self.block = tag; self.runs = []
         elif tag == "table":
             self.tbl = []
