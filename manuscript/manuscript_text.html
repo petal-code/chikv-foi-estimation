@@ -31,53 +31,55 @@ age-structured serocatalytic model to reported cases, hospitalizations, deaths,
 and measured seroprevalence, separately for each municipality, over 2015 to 2025
 and in 17 five-year age groups. Because the annual force of infection and the
 probability that an infection is reported are not separately identifiable from
-case counts alone, we first fitted the model to the [16] municipalities where
+case counts alone, we first fitted the model to the 16 municipalities where
 seroprevalence has been measured directly: the eight state capitals sampled in
-this study and [8] additional municipalities with published serosurveys
-(Supplementary Figure S5B). Across these municipalities, the estimated
-probability that an infection was reported as a confirmed case ranged from
-[0.00X] to [0.0XX] (median [0.0XX]), that it was reported as a hospitalization
-from [0.000X] to [0.00X], and that it was reported as a death from [0.0000X] to
-[0.000X].</p>
+this study and eight further municipalities with published serosurveys
+(Supplementary Figure S5B). Across these municipalities the estimated
+probability that an infection was reported as a confirmed case spanned
+fourteen-fold, from 0.012 in Salvador to 0.170 in Ribeirao Preto (mean 0.073),
+while the probability of being reported as a hospitalization ranged from
+0.00043 to 0.029 and as a death from 0.00014 to 0.0037.</p>
 
 <p>For municipalities without measured seroprevalence, reporting probabilities
-were extrapolated from these municipalities by inverse distance weighting and
-supplied to the model as informative priors. The width of these priors was
-estimated by leave-one-out cross-validation across the municipalities with
-measured seroprevalence rather than assumed, and was wide (log-scale standard
-deviation [2.01] for case reporting), reflecting how poorly the reporting
-probability of an unobserved municipality can be predicted. We fitted every
-municipality with at least one confirmed chikungunya case ([3,806] in addition
-to those above, [3,822] in total). Municipalities with no confirmed cases over
-the period ([1,748]) were not fitted and were treated as having a force of
-infection of zero, that is, as fully susceptible.</p>
+were extrapolated from these sixteen by inverse distance weighting and supplied
+to the model as informative priors. The width of those priors was estimated by
+leave-one-out cross-validation across the same municipalities rather than
+assumed, and is wide (log-scale standard deviation 2.01 for case reporting),
+reflecting how poorly the reporting probability of an unobserved municipality
+can be predicted. We fitted every municipality with at least one confirmed
+chikungunya case, 3,806 in addition to the sixteen above and 3,822 in total. The
+remaining 1,748 municipalities recorded no confirmed case over the period, were
+not fitted, and were treated as having a force of infection of zero.</p>
 
-<p>We estimated that [150.8] million people ([XX.X]% of the population, 95% CrI
-[XXX.X–XXX.X] million) remained susceptible to CHIKV infection in Brazil as of
-2025. Estimated seroprevalence varied by more than an order of magnitude between
-municipalities, with a median municipal seroprevalence of [20.7]% and [XXX]
-municipalities estimated to have exceeded 50% (Figure 4A, 4C). The largest
-susceptible populations were in [São Paulo] ([XX.X] million), [Minas Gerais]
-([XX.X] million), and [Rio de Janeiro] ([XX.X] million), while the highest
-seroprevalences were concentrated in the Northeast and Central-West regions
-(Figure 4B), consistent with the spatial distribution of reported cases
-(Figure 1A) and of transmission suitability (Figure 3A).</p>
+<p>We estimated that 152.0 million people, 74.7% of the 2015 population
+(95% CrI 123.7-173.7 million), remained susceptible to CHIKV infection in Brazil
+as of 2025, corresponding to a national seroprevalence of 25.3%. Susceptibility
+was lowest in the Northeast, where an estimated 61.2% of the population remained
+susceptible, and highest in the South at 91.9%, with the North at 73.8%, the
+Central-West at 71.7% and the Southeast at 78.3% (Figure 4B). Among the 3,822
+municipalities with at least one confirmed case, estimated seroprevalence at the
+end of 2025 had a median of 30.5% and spanned essentially the full range
+(Figure 4A, 4C). We estimated that 5,003 of 5,570 municipalities were more
+likely than not to have more than half of their population still susceptible,
+although for 655 of these the posterior probability lay between 0.25 and 0.75
+and the classification should not be read as definitive.</p>
 
 <p>Because the extrapolation is the least data-constrained step of this
 analysis, we repeated it in two ways. Substituting a published index of
 municipal surveillance capacity for geographic distance gave a national
-susceptible population of [160.3] million, and restricting the municipalities
-with measured seroprevalence to the eight capitals sampled in this study gave
-[174.2] million (Supplementary Figures S6 and S7; Supplementary Table S13). The
-national total is therefore sensitive to the choice of extrapolation, but the
-spatial pattern is not: municipal seroprevalence estimates were highly
-rank-correlated across the three approaches (Spearman's rho [0.945] and [0.947]
-against the main analysis). The eight-capital variant should be read as a
-diagnostic rather than an alternative estimate, since those capitals sit at the
-top of the national surveillance-capacity distribution and the variant therefore
-overstates reporting and understates seroprevalence by construction.</p>
-
-<hr>
+susceptible population of 161.2 million (95% CrI 139.2-177.9 million), and
+restricting the municipalities with measured seroprevalence to the eight
+capitals sampled in this study gave 174.5 million (160.8-184.6 million)
+(Supplementary Figures S6 and S7; Supplementary Table S13). The three estimates
+differ by up to 22.5 million but their credible intervals overlap, so the
+national total is not sharply determined by the data. The spatial pattern is
+better determined: municipal seroprevalence estimates were highly
+rank-correlated across the three approaches (Spearman's rho 0.93 for the
+surveillance-capacity variant and 0.95 for the eight-capital variant, against
+the main analysis). The eight-capital variant should be read as a diagnostic
+rather than an alternative estimate, since those capitals sit at the top of the
+national surveillance-capacity distribution and the variant therefore overstates
+reporting and understates seroprevalence by construction.</p>
 
 <h1>FIGURE 4 CAPTION</h1>
 
@@ -88,8 +90,9 @@ Estimated CHIKV seroprevalence at the end of 2025 at the municipal level
 cases were assigned a force of infection of zero and appear in the lowest
 category. <b>B)</b> Estimated CHIKV susceptible population by state (n=27),
 colored by geographic region. Bars are posterior means and error bars are 95%
-credible intervals, obtained by summing the susceptible population across
-municipalities within each posterior draw. <b>C)</b> Estimated population
+credible intervals, obtained by summing the municipality-level bounds within
+each state; municipalities in the same state share nearly the same interpolated
+reporting-probability prior, so their errors do not cancel against one another. <b>C)</b> Estimated population
 seroprevalence at the end of 2025 for each municipality with at least one
 confirmed chikungunya case (n=3,822), ordered by estimated seroprevalence within
 each geographic region. Points are posterior means and vertical bars are 95%
@@ -252,12 +255,22 @@ susceptible population were computed from the cumulative force of infection:</p>
 S_i   = N_i \exp\bigl( -\textstyle\sum_t \lambda_{i,t} \bigr)
 </pre>
 
-<p>Point estimates are posterior means. Totals over municipalities, including
-the state, regional, and national susceptible populations, were summed within
-each posterior draw before credible intervals were taken, since the sum of
-per-municipality quantiles is not the quantile of the summed quantity.
-Municipalities that were not fitted contribute their whole population to such
-totals with no uncertainty.</p>
+<p>Point estimates are posterior means, and totals over municipalities are sums
+of those means, which is exact because expectation is linear. National and
+regional figures are reported as a share of population rather than as a median
+across municipalities: a third of municipalities recorded no confirmed case and
+were assigned a seroprevalence of zero by assumption rather than by estimation,
+so a median across municipalities is sensitive to how many such municipalities
+are counted. Medians across municipalities are reported only when describing
+that distribution, and then over the municipalities actually fitted.</p>
+
+<p>Credible intervals on state, regional and national totals were obtained by
+summing the municipality-level bounds within each group. Municipalities in the
+same group draw their reporting-probability prior from nearly the same anchor
+municipalities with nearly the same interpolation weights, so an error in that
+interpolation displaces them together rather than cancelling across them.
+Municipalities that were not fitted contribute their whole population with no
+uncertainty.</p>
 
 <h3>Sensitivity analyses</h3>
 
@@ -281,7 +294,13 @@ extrapolation accuracy can be assessed where seroprevalence is known.</p>
 <p>Models were fitted in Stan through <code>cmdstanr</code>, with four chains of
 500 warmup and 500 sampling iterations per municipality. Convergence was
 assessed by the potential scale reduction factor and by divergent transition
-counts.</p>
+counts. Municipalities that did not reach a potential scale reduction factor
+below 1.05 were refitted at a higher target acceptance rate (0.99) and with
+1,000 warmup iterations, which changes how the posterior is explored but not
+the posterior itself. After refitting, every municipality in the main analysis
+had a potential scale reduction factor of 1.07 or below and only one exceeded
+1.05; refitting changed the national susceptible population by less than
+0.01%.</p>
 
 <hr>
 
@@ -367,6 +386,26 @@ recomputed from them. Municipalities that were never fitted contribute their
 whole population to any total with no uncertainty and enter as a fixed
 offset.</p>
 
+<h2>Convergence and the geometry of the posterior</h2>
+
+<p>Sampling difficulty in this model rises with the amount of case data, not
+with its scarcity. Among municipalities with fewer than ten confirmed cases,
+1.6% failed to reach a potential scale reduction factor below 1.01 under the
+default sampler settings; among those with more than a thousand cases, 56.3%
+did. The reason is structural. The force of infection and the reporting
+probability are identified only through their product, which the case counts
+pin down ever more tightly as counts grow, while the prior alone separates
+them. The posterior is therefore a ridge that becomes thinner, not shorter,
+as data accumulate, and a thin curved ridge is what a default step size
+explores poorly.
+
+<p>The anchor municipalities are the exception that confirms the mechanism.
+They are among the largest in the country, yet their potential scale reduction
+factors reach only 1.059, because their serological data resolve the degeneracy
+directly rather than leaving it to the prior. The same feature that makes
+serology necessary for estimation also makes it visible in the sampling
+diagnostics.</p>
+
 <h2>Point estimates</h2>
 
 <p>Force of infection, seroprevalence, and susceptible population are reported
@@ -391,11 +430,15 @@ than from an absence of transmission, and the two should not be read alike.</p>
 
 <h1 class="note">NOTES FOR THE AUTHOR — not for submission</h1>
 
-<p class="note"><b>Placeholders.</b> Every value in square brackets comes from
+<p class="note"><b>Provenance.</b> Every number above comes from the
+2026-08-26 extract in <code>manuscript/numbers/</code>, produced by
 <code>scripts/90_manuscript_numbers.R</code> and
-<code>scripts/41_aggregate_susceptible.R</code>. The credible intervals on
-national and state totals do not exist until the fits are re-run with draw
-saving enabled.</p>
+<code>scripts/41_aggregate_susceptible.R</code>. Re-run both after any refit and
+check these values before submission.</p>
+
+<p class="note"><b>State-level figures.</b> The Results text quotes regional
+totals only. Per-state susceptible populations are in
+<code>results/susceptible_population_state.csv</code> if the text needs them.</p>
 
 <p class="note"><b>Case definition.</b> The Methods of the surrounding paper
 state that no cases defined by clinical-epidemiological criteria alone were
