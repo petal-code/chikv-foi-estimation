@@ -6,6 +6,25 @@
 
 pop_path <- "data/pop/pop_all_raw_datasus.rds"
 
+# DataSUS carries one "municipio ignorado" placeholder per state, coded as the
+# two-digit state code followed by four zeros (110000, 120000, ... 520000; the
+# Federal District has none). No real IBGE code ends in four zeros. They carry
+# no population and are not municipalities, but left in they inflate every
+# municipality count by 26 and turn 5,570 into 5,596.
+#
+# The filter is guarded rather than blind: if a placeholder ever carries
+# population, dropping it would silently lose people, so that stops the run.
+drop_placeholder_munis <- function(df) {
+  is_placeholder <- df$co_municipio %% 10000L == 0L
+  if (!any(is_placeholder)) return(df)
+  carried <- df[is_placeholder, ]
+  pop_col <- intersect(c("pop_total", "pop"), names(carried))
+  if (length(pop_col) && sum(carried[[pop_col[1]]], na.rm = TRUE) > 0)
+    stop("state-level placeholder municipality codes carry population: ",
+         paste(carried$co_municipio[carried[[pop_col[1]]] > 0], collapse = ", "))
+  df[!is_placeholder, ]
+}
+
 # DataSUS age-group labels carry the band in text; this is the lower bound.
 datasus_age_years <- function(age_group) {
   case_when(
@@ -47,13 +66,16 @@ build_pop_muni_age <- function(pop_raw) {
                     include.lowest = TRUE)
     ) %>%
     group_by(co_municipio, age_grp) %>%
-    summarise(pop = sum(pop, na.rm = TRUE), .groups = "drop")
+    summarise(pop = sum(pop, na.rm = TRUE), .groups = "drop") %>%
+    drop_placeholder_munis()
 }
 
 # 2015 population by age group, nationally — the denominator for q[a].
 build_pop_national_age <- function(pop_raw) {
   pop_raw %>%
     filter(year == 2015, age_group != "Total") %>%
+    mutate(co_municipio = as.integer(code_muni)) %>%
+    drop_placeholder_munis() %>%
     mutate(age_yrs = datasus_age_years(age_group)) %>%
     filter(!is.na(age_yrs)) %>%
     mutate(
@@ -73,5 +95,6 @@ build_pop_muni_total <- function(pop_raw) {
     filter(year == 2015, age_group != "Total") %>%
     mutate(co_municipio = as.integer(code_muni)) %>%
     group_by(co_municipio) %>%
-    summarise(pop_total = sum(pop, na.rm = TRUE), .groups = "drop")
+    summarise(pop_total = sum(pop, na.rm = TRUE), .groups = "drop") %>%
+    drop_placeholder_munis()
 }
