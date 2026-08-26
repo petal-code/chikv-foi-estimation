@@ -15,6 +15,13 @@ con <- file(log_file, open = "wt", encoding = "UTF-8")
 sink(con, split = TRUE)
 on.exit({ sink(); close(con) }, add = TRUE)
 
+# Identifier columns are numeric but must never be rounded for display:
+# signif(355030, 4) is 355000, which is also signif(354980, 4).
+ID_COLS <- c("co_municipio", "n_municipalities", "n_fitted", "n_anchors",
+             "n_with_anchors", "n_muni", "n", "n_cases", "n_hosp",
+             "n_death", "n_rhat_over_101", "n_divergent_gt0",
+             "population_2015")
+
 rule <- function(title) cat("\n", strrep("=", 72), "\n", title, "\n",
                             strrep("=", 72), "\n", sep = "")
 save_tbl <- function(x, name) {
@@ -98,7 +105,7 @@ anchors <- map_dfr(results, function(res) {
   )
 }) %>% arrange(Municipality)
 
-print(anchors %>% mutate(across(where(is.numeric), ~ signif(.x, 4))), n = Inf)
+print(anchors %>% mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 4))), n = Inf)
 save_tbl(anchors, "stage1_anchors")
 
 cat("\nPoint estimates: rho is the posterior median, because that is what the\n")
@@ -123,7 +130,7 @@ rule("STAGE 1 — REPORTING PROBABILITY RATIOS (draw-level)")
 # Ratios are paired within the same posterior draw; the ratio of two
 # independently summarised posteriors is not the posterior of the ratio.
 uf_ratio <- map_dfr(results, ~ .x$uf_ratio) %>% arrange(Municipality)
-print(uf_ratio %>% mutate(across(where(is.numeric), ~ signif(.x, 4))), n = Inf)
+print(uf_ratio %>% mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 4))), n = Inf)
 save_tbl(uf_ratio, "stage1_reporting_ratios")
 
 cat("\nAcross anchors, median of the draw-level means:\n")
@@ -148,7 +155,7 @@ priors <- bind_rows(
   prior_range(prior_surveil, "sens1 (surveillance index, 16 anchors)"),
   prior_range(prior_cohort8, "sens2 (distance IDW, 8 anchors)")
 )
-print(priors %>% mutate(across(where(is.numeric), ~ signif(.x, 4))), width = Inf)
+print(priors %>% mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 4))), width = Inf)
 save_tbl(priors, "stage2_prior_ranges")
 
 # Within-municipality year-to-year variance of the case reporting probability,
@@ -193,22 +200,27 @@ cat("Lower is better. sens2 is computed over 8 municipalities that are all\n")
 cat("large capitals, so its apparent advantage is restricted range, not\n")
 cat("better generalisation.\n\n")
 print(loo %>% select(analysis, n_anchors, loo_case, loo_hosp, loo_death) %>%
-        mutate(across(where(is.numeric), ~ signif(.x, 4))), width = Inf)
+        mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 4))), width = Inf)
 
 cat("\nPrior sigma actually passed to Stage 3 (between + within for case):\n")
 print(loo %>% select(analysis, sigma_case, sigma_hosp, sigma_death) %>%
-        mutate(across(where(is.numeric), ~ signif(.x, 4))), width = Inf)
+        mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 4))), width = Inf)
 save_tbl(loo, "stage2_loo_and_sigma")
 
 # ══════════════════════════════════════════════════════════════════
 rule("STAGE 3 — NATIONAL FITS")
+
+n_anchors_used <- function(label) {
+  if (grepl("sens2|cohort8|eight", label)) length(cohort8_muni_codes)
+  else length(anchor_codes)
+}
 
 fit_summary <- function(full, label) {
   rhat <- map_dbl(full, ~ max(.x$lambda$rhat, na.rm = TRUE))
   tibble(
     analysis        = label,
     n_fitted        = length(full),
-    n_with_anchors  = length(full) + length(anchor_codes),
+    n_with_anchors  = length(full) + n_anchors_used(label),
     max_rhat        = max(rhat, na.rm = TRUE),
     n_rhat_over_101 = sum(rhat > 1.01, na.rm = TRUE),
     n_divergent_gt0 = sum(map_dbl(full, ~ sum(.x$diag$num_divergent)) > 0)
@@ -240,7 +252,7 @@ headline <- function(csv, full, label) {
   tibble(
     analysis              = label,
     n_municipalities      = nrow(csv),
-    n_fitted              = length(full) + length(anchor_codes),
+    n_fitted              = length(full) + n_anchors_used(label),
     population_2015       = sum(csv$population_2015),
     sero_median_all       = median(csv$seroprevalence_final),
     sero_median_fitted    = median(fitted$seroprevalence_final),
@@ -253,10 +265,42 @@ estimates <- bind_rows(
   headline(csv_surveil, full_surveil, "sens1 (surveillance index, 16 anchors)"),
   headline(csv_cohort8, full_cohort8, "sens2 (distance IDW, 8 anchors)")
 )
-print(estimates %>% mutate(across(where(is.numeric), ~ signif(.x, 6))), width = Inf)
+print(estimates %>% mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 6))), width = Inf)
 save_tbl(estimates, "headline_estimates")
 
-cat("\nDifference from the main analysis:\n")
+# The per-municipality CSV stores pop * exp(-mean(cumulative FOI)). The
+# quantity wanted is mean(pop * exp(-cumulative FOI)), and exp is convex, so
+# the CSV is biased low by Jensen's inequality. 41_aggregate_susceptible.R
+# computes it from the draws; those are the numbers to quote.
+nat_path <- "results/susceptible_population_national.csv"
+if (!file.exists(nat_path))
+  stop("run 41_aggregate_susceptible.R first: ", nat_path, " is missing")
+national <- read_csv(nat_path, show_col_types = FALSE)
+# the two tables are aligned by row, both built main -> sens1 -> sens2
+stopifnot(nrow(national) == nrow(estimates))
+
+cat("\nNational susceptible population — quote these, not the CSV sums:\n")
+print(national %>%
+        select(analysis, mean, q2.5_summed, q97.5_summed,
+               q2.5_independent, q97.5_independent, susceptible_pct) %>%
+        mutate(across(where(is.numeric), ~ signif(.x, 6))), width = Inf)
+save_tbl(national, "national_susceptible")
+
+cat("\nGap against the per-municipality CSV sums (Jensen's inequality):\n")
+for (i in seq_len(nrow(estimates))) {
+  d <- national$mean[i] - estimates$susceptible_total[i]
+  cat(sprintf("  %-40s %+10.0f  (%+.2f%%)\n", estimates$analysis[i], d,
+              100 * d / estimates$susceptible_total[i]))
+}
+
+cat("\nDifference from the main analysis, on the draw-based totals:\n")
+for (i in 2:3) {
+  d <- national$mean[i] - national$mean[1]
+  cat(sprintf("  %-40s %+12.0f  (%+.1f%%)\n", estimates$analysis[i], d,
+              100 * d / national$mean[1]))
+}
+
+cat("\nDifference from the main analysis, on the CSV sums:\n")
 for (i in 2:3) {
   d <- estimates$susceptible_total[i] - estimates$susceptible_total[1]
   cat(sprintf("  %-40s %+12.0f  (%+.1f%%)\n", estimates$analysis[i], d,
@@ -277,7 +321,7 @@ by_region <- csv_main %>%
   ) %>%
   mutate(region = factor(region, levels = region_order)) %>%
   arrange(region)
-print(by_region %>% mutate(across(where(is.numeric), ~ signif(.x, 6))), width = Inf)
+print(by_region %>% mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 6))), width = Inf)
 save_tbl(by_region, "headline_by_region")
 
 # ══════════════════════════════════════════════════════════════════
@@ -288,7 +332,10 @@ agree <- function(a, b, label) {
     a %>% select(co_municipio, x = seroprevalence_final),
     b %>% select(co_municipio, y = seroprevalence_final),
     by = "co_municipio"
-  ) %>% filter(x > 0 | y > 0)
+  ) %>%
+    # a seroprevalence of exactly zero means the municipality was never
+    # fitted under that method, not that it was never infected
+    filter(x > 0, y > 0)
   tibble(
     comparison   = label,
     n            = nrow(j),
@@ -302,7 +349,7 @@ agreement <- bind_rows(
   agree(csv_main, csv_cohort8, "main vs sens2 (final seroprevalence)"),
   agree(csv_surveil, csv_cohort8, "sens1 vs sens2 (final seroprevalence)")
 )
-print(agreement %>% mutate(across(where(is.numeric), ~ signif(.x, 4))), width = Inf)
+print(agreement %>% mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 4))), width = Inf)
 save_tbl(agreement, "method_agreement")
 
 cat("\nRanks agree far more closely than levels: the spatial pattern is robust\n")
@@ -314,13 +361,14 @@ rule("CAVEATS TO CARRY INTO THE TEXT")
 n_missing_index <- length(setdiff(prior_main$co_municipio, prior_surveil$co_municipio))
 n_dropped_fit   <- length(full_main) - length(full_surveil)
 
-cat("1. No national interval is computed here. The saved results hold per-\n")
-cat("   municipality summaries, not draws, and a sum of quantiles is not the\n")
-cat("   quantile of a sum. Any national interval needs the draws re-extracted\n")
-cat("   at fit time.\n\n")
+cat("1. Totals summed over municipalities come from 41_aggregate_susceptible.R,\n")
+cat("   which works from the posterior draws. The per-municipality CSV sums\n")
+cat("   printed above are biased low because the CSV stores a susceptible\n")
+cat("   population computed from the mean cumulative force of infection rather\n")
+cat("   than the mean of the susceptible population itself.\n\n")
 
-cat("2. The surveillance index is missing for", n_missing_index, "municipalities.\n")
-cat("  ", n_dropped_fit, "of them have confirmed cases, so sensitivity 1 leaves them\n")
+cat("2. The surveillance index is missing for", n_missing_index, "municipalities, of which\n")
+cat("  ", n_dropped_fit, "have confirmed cases, so sensitivity 1 leaves them\n")
 cat("   unfitted and the export records them as force of infection 0, i.e. fully\n")
 cat("   susceptible. Negligible for the national total, but the label is wrong.\n\n")
 
@@ -328,9 +376,11 @@ cat("3. Sensitivity 2 is a diagnostic of extrapolation accuracy, not a bound.\n"
 cat("   The eight capitals sit at the top of the surveillance distribution, so it\n")
 cat("   overstates reporting and understates seroprevalence by construction.\n\n")
 
-cat("4. The export denominator is the population file (", nrow(csv_main),
-    " municipalities),\n   not the geometry file (", nrow(prior_main),
-    "). Municipalities absent from the geometry\n   carry no name.\n", sep = "")
+cat("4. Convergence at national scale is not uniform: ",
+    fits$n_rhat_over_101[1], " of ", fits$n_fitted[1],
+    " main-analysis municipalities\n   have an R-hat above 1.01 and ",
+    fits$n_divergent_gt0[1], " have at least one divergent transition.\n",
+    "   Report this rather than quoting the maximum alone.\n", sep = "")
 
 cat("\n")
 rule("END")
