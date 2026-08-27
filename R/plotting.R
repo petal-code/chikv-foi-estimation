@@ -57,7 +57,11 @@ make_uf_strip <- function(df, y_label, y_labels_fn, y_limits) {
       size = 3, fontface = "bold", vjust = 1.5
     ) +
     scale_color_manual(values = region_colors, guide = "none") +
-    scale_y_continuous(labels = y_labels_fn, limits = y_limits) +
+    scale_y_continuous(labels = y_labels_fn) +
+    # the view is clipped rather than the data filtered: limits= on the scale
+    # drops out-of-range values before drawing, which silently removed the
+    # credible interval of any municipality reaching past the axis
+    coord_cartesian(ylim = y_limits) +
     scale_x_continuous(breaks = NULL) +
     labs(
       x = paste0("Municipality (n = ", nrow(df), ")"),
