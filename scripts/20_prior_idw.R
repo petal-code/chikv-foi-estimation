@@ -265,19 +265,19 @@ p_prior_rho_death_median <- ggplot(map_prior) +
 
 p_prior_rho_dist <- make_prior_dist_plot(
   prior_tbl$prior_rho_median, sigma = sigma_case,
-  y_label = "Case underreporting factor", y_labels_fn = number_format(accuracy = 0.001),
+  y_label = "Case reporting probability", y_labels_fn = number_format(accuracy = 0.001),
   y_max = 1
 )
 
 p_prior_rho_hosp_dist <- make_prior_dist_plot(
   prior_tbl$prior_rho_hosp_median, sigma = sigma_hosp,
-  y_label = "Hospitalization underreporting factor", y_labels_fn = number_format(accuracy = 0.001),
+  y_label = "Hospitalization reporting probability", y_labels_fn = number_format(accuracy = 0.001),
   y_max = 0.1
 )
 
 p_prior_rho_death_dist <- make_prior_dist_plot(
   prior_tbl$prior_rho_death_median, sigma = sigma_death,
-  y_label = "Death underreporting factor", y_labels_fn = number_format(accuracy = 0.0001),
+  y_label = "Death reporting probability", y_labels_fn = number_format(accuracy = 0.0001),
   y_max = 0.1
 )
 

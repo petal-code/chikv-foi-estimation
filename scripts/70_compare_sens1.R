@@ -40,13 +40,13 @@ compare_df <- uf_idw %>%
     by = "co_municipio"
   )
 
-cat("Case UF — IDW vs surveillance:\n")
+cat("Case reporting probability — IDW vs surveillance:\n")
 print(cor.test(compare_df$case_idw, compare_df$case_surveil, method = "spearman"))
 
-cat("\nHosp UF — IDW vs surveillance:\n")
+cat("\nHospitalization reporting probability — IDW vs surveillance:\n")
 print(cor.test(compare_df$hosp_idw, compare_df$hosp_surveil, method = "spearman"))
 
-cat("\nDeath UF — IDW vs surveillance:\n")
+cat("\nDeath reporting probability — IDW vs surveillance:\n")
 print(cor.test(compare_df$death_idw, compare_df$death_surveil, method = "spearman"))
 
 theme_scatter <- theme_bw(base_size = 11) +
@@ -59,8 +59,8 @@ p_case_compare <- ggplot(compare_df, aes(x = case_idw, y = case_surveil)) +
   stat_cor(method = "spearman", label.x.npc = "left", label.y.npc = "top") +
   scale_x_continuous(labels = number_format(accuracy = 0.01)) +
   scale_y_continuous(labels = number_format(accuracy = 0.01)) +
-  labs(x = "Case UF (distance-based IDW)",
-       y = "Case UF (surveillance-based)") +
+  labs(x = "Case reporting probability (distance-based IDW)",
+       y = "Case reporting probability (surveillance-based)") +
   theme_scatter
 
 p_hosp_compare <- ggplot(compare_df, aes(x = hosp_idw, y = hosp_surveil)) +
@@ -70,8 +70,8 @@ p_hosp_compare <- ggplot(compare_df, aes(x = hosp_idw, y = hosp_surveil)) +
   stat_cor(method = "spearman", label.x.npc = "left", label.y.npc = "top") +
   scale_x_continuous(labels = number_format(accuracy = 0.001)) +
   scale_y_continuous(labels = number_format(accuracy = 0.001)) +
-  labs(x = "Hosp UF (distance-based IDW)",
-       y = "Hosp UF (surveillance-based)") +
+  labs(x = "Hospitalization reporting probability (distance-based IDW)",
+       y = "Hospitalization reporting probability (surveillance-based)") +
   theme_scatter
 
 p_death_compare <- ggplot(compare_df, aes(x = death_idw, y = death_surveil)) +
@@ -81,8 +81,8 @@ p_death_compare <- ggplot(compare_df, aes(x = death_idw, y = death_surveil)) +
   stat_cor(method = "spearman", label.x.npc = "left", label.y.npc = "top") +
   scale_x_continuous(labels = number_format(accuracy = 0.0001)) +
   scale_y_continuous(labels = number_format(accuracy = 0.0001)) +
-  labs(x = "Death UF (distance-based IDW)",
-       y = "Death UF (surveillance-based)") +
+  labs(x = "Death reporting probability (distance-based IDW)",
+       y = "Death reporting probability (surveillance-based)") +
   theme_scatter
 
 dir.create("figures/C3_compare", showWarnings = FALSE, recursive = TRUE)

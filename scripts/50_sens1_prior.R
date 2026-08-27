@@ -17,7 +17,7 @@ muni_info_fitted <- unified_muni_info %>%
 cat("Gold-standard municipalities:", nrow(muni_info_fitted), "\n")
 print(muni_info_fitted %>% select(co_municipio, Municipality))
 
-# -- Average observed UF across gold-standard municipalities ---------
+# -- Average observed reporting probability across the anchors -------
 case_uf_gs <- map_dfr(fitted_muni_codes, function(mc) {
   res <- results[[as.character(mc)]]
   tibble(co_municipio = mc, uf_median = mean(res$rho$median))
@@ -37,9 +37,9 @@ mean_case_uf  <- mean(case_uf_gs$uf_median)
 mean_hosp_uf  <- mean(hosp_uf_gs$uf_median)
 mean_death_uf <- mean(death_uf_gs$uf_median)
 
-cat("\nMean case UF (gold-standard):",  round(mean_case_uf, 4),  "\n")
-cat("Mean hosp UF (gold-standard):",    round(mean_hosp_uf, 4),  "\n")
-cat("Mean death UF (gold-standard):",   round(mean_death_uf, 4), "\n\n")
+cat("\nMean case reporting probability (anchors):",  round(mean_case_uf, 4),  "\n")
+cat("Mean hosp reporting probability (anchors):",    round(mean_hosp_uf, 4),  "\n")
+cat("Mean death reporting probability (anchors):",   round(mean_death_uf, 4), "\n\n")
 
 # -- Surveillance capacity index --------------------------------------
 surveil_raw <- read_excel(
@@ -65,7 +65,7 @@ mean_gs_surveil <- surveil_raw %>%
 cat("Mean surveillance index at gold-standard municipalities:",
     round(mean_gs_surveil, 4), "\n\n")
 
-# -- Spread mean gold-standard UF across all non-gold-standard munis,
+# -- Spread the mean anchor reporting probability across the rest,
 #    scaled by relative surveillance capacity -------------------------
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L) %>%
@@ -160,19 +160,19 @@ make_prior_dist_plot <- function(median_vec, sigma, y_label, y_labels_fn, y_max)
 
 p_prior_rho_dist <- make_prior_dist_plot(
   prior_tbl$prior_rho_median, sigma = 1,
-  y_label = "Case underreporting factor", y_labels_fn = number_format(accuracy = 0.001),
+  y_label = "Case reporting probability", y_labels_fn = number_format(accuracy = 0.001),
   y_max = 1
 )
 
 p_prior_rho_hosp_dist <- make_prior_dist_plot(
   prior_tbl$prior_rho_hosp_median, sigma = 0.1,
-  y_label = "Hospitalization underreporting factor", y_labels_fn = number_format(accuracy = 0.001),
+  y_label = "Hospitalization reporting probability", y_labels_fn = number_format(accuracy = 0.001),
   y_max = 0.1
 )
 
 p_prior_rho_death_dist <- make_prior_dist_plot(
   prior_tbl$prior_rho_death_median, sigma = 0.1,
-  y_label = "Death underreporting factor", y_labels_fn = number_format(accuracy = 0.0001),
+  y_label = "Death reporting probability", y_labels_fn = number_format(accuracy = 0.0001),
   y_max = 0.1
 )
 

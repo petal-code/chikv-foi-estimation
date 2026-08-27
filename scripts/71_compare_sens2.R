@@ -63,13 +63,13 @@ compare_df <- uf_16 %>%
     by = "co_municipio"
   )
 
-cat("Case UF — 16-municipality vs 8-municipality extrapolation:\n")
+cat("Case reporting probability — 16 vs 8 anchor extrapolation:\n")
 print(cor.test(compare_df$case_16, compare_df$case_8, method = "spearman"))
 
-cat("\nHosp UF — 16-municipality vs 8-municipality extrapolation:\n")
+cat("\nHospitalization reporting probability — 16 vs 8 anchor extrapolation:\n")
 print(cor.test(compare_df$hosp_16, compare_df$hosp_8, method = "spearman"))
 
-cat("\nDeath UF — 16-municipality vs 8-municipality extrapolation:\n")
+cat("\nDeath reporting probability — 16 vs 8 anchor extrapolation:\n")
 print(cor.test(compare_df$death_16, compare_df$death_8, method = "spearman"))
 
 theme_scatter <- theme_bw(base_size = 11) +
@@ -86,8 +86,8 @@ p_case_compare <- ggplot(compare_df, aes(x = case_16, y = case_8)) +
   stat_cor(method = "spearman", label.x.npc = "left", label.y.npc = "top") +
   scale_x_continuous(labels = number_format(accuracy = 0.01)) +
   scale_y_continuous(labels = number_format(accuracy = 0.01)) +
-  labs(x = "Case UF (16-municipality extrapolation)",
-       y = "Case UF (8-cohort extrapolation)") +
+  labs(x = "Case reporting probability (16-municipality extrapolation)",
+       y = "Case reporting probability (8-cohort extrapolation)") +
   theme_scatter
 
 p_hosp_compare <- ggplot(compare_df, aes(x = hosp_16, y = hosp_8)) +
@@ -101,8 +101,8 @@ p_hosp_compare <- ggplot(compare_df, aes(x = hosp_16, y = hosp_8)) +
   stat_cor(method = "spearman", label.x.npc = "left", label.y.npc = "top") +
   scale_x_continuous(labels = number_format(accuracy = 0.001)) +
   scale_y_continuous(labels = number_format(accuracy = 0.001)) +
-  labs(x = "Hosp UF (16-municipality extrapolation)",
-       y = "Hosp UF (8-cohort extrapolation)") +
+  labs(x = "Hospitalization reporting probability (16-municipality extrapolation)",
+       y = "Hospitalization reporting probability (8-cohort extrapolation)") +
   theme_scatter
 
 p_death_compare <- ggplot(compare_df, aes(x = death_16, y = death_8)) +
@@ -116,8 +116,8 @@ p_death_compare <- ggplot(compare_df, aes(x = death_16, y = death_8)) +
   stat_cor(method = "spearman", label.x.npc = "left", label.y.npc = "top") +
   scale_x_continuous(labels = number_format(accuracy = 0.0001)) +
   scale_y_continuous(labels = number_format(accuracy = 0.0001)) +
-  labs(x = "Death UF (16-municipality extrapolation)",
-       y = "Death UF (8-cohort extrapolation)") +
+  labs(x = "Death reporting probability (16-municipality extrapolation)",
+       y = "Death reporting probability (8-cohort extrapolation)") +
   theme_scatter
 
 dir.create("figures/C3_compare_cohort8", showWarnings = FALSE, recursive = TRUE)

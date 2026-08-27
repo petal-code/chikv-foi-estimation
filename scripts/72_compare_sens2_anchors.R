@@ -82,7 +82,7 @@ p_sero_other8 <- ggplot(sero_compare_other8,
   )
 
 # ══════════════════════════════════════════════════════════════════
-# Case / Hosp / Death UF (with CI)
+# Case / Hosp / Death reporting probability (with CI)
 # ══════════════════════════════════════════════════════════════════
 
 extract_uf_paired <- function(res_direct, res_extrap, mc) {
@@ -150,7 +150,7 @@ p_uf_other8 <- ggplot(uf_compare_long,
   geom_pointrange(position = position_dodge(width = 0.4), size = 0.6) +
   scale_color_manual(values = source_colors, name = NULL) +
   facet_wrap(~ type, scales = "free_y") +
-  labs(x = NULL, y = "Underreporting factor") +
+  labs(x = NULL, y = "Reporting probability") +
   theme_bw(base_size = 11) +
   theme(
     panel.grid.minor   = element_blank(),

@@ -201,7 +201,7 @@ p_rho <- rho_all %>%
   scale_y_continuous(limits = c(0, NA),
                      labels = scales::number_format(accuracy = 0.01)) +
   facet_wrap(~ Municipality, ncol = 4, scales = "free_y") +
-  labs(x = NULL, y = "Case underreporting factor") +
+  labs(x = NULL, y = "Case reporting probability") +
   theme_strip
 
 p_rho_hosp <- rho_hosp_all %>%
@@ -209,7 +209,7 @@ p_rho_hosp <- rho_hosp_all %>%
   geom_pointrange(color = color_hosp, size = 0.6) +
   scale_y_continuous(limits = c(0, NA),
                      labels = scales::number_format(accuracy = 0.001)) +
-  labs(x = NULL, y = "Hospitalization underreporting factor") +
+  labs(x = NULL, y = "Hospitalization reporting probability") +
   theme_bw(base_size = 11) +
   theme(panel.grid.minor   = element_blank(),
         panel.grid.major.x = element_blank(),
@@ -220,7 +220,7 @@ p_rho_death <- rho_death_all %>%
   geom_pointrange(color = color_death, size = 0.6) +
   scale_y_continuous(limits = c(0, NA),
                      labels = scales::number_format(accuracy = 0.0001)) +
-  labs(x = NULL, y = "Death underreporting factor") +
+  labs(x = NULL, y = "Death reporting probability") +
   theme_bw(base_size = 11) +
   theme(panel.grid.minor   = element_blank(),
         panel.grid.major.x = element_blank(),

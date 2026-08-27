@@ -150,7 +150,7 @@ p_calib <- ggplot(plot_df_long) +
 # ══════════════════════════════════════════════════════════════════
 
 # ══════════════════════════════════════════════════════════════════
-# Case / Hosp / Death underreporting factor — ascending within region
+# Case / Hosp / Death reporting probability — ascending within region
 # ══════════════════════════════════════════════════════════════════
 
 prior_case  <- prior_tbl %>% select(co_municipio, prior_median = prior_rho_median)
@@ -212,17 +212,17 @@ death_uf <- map_dfr(results_full, function(res) {
   mutate(x_order = row_number())
 
 p_uf_case <- make_uf_strip(
-  case_uf, "Case underreporting factor",
+  case_uf, "Case reporting probability",
   number_format(accuracy = 0.01), c(0, NA)
 )
 
 p_uf_hosp <- make_uf_strip(
-  hosp_uf, "Hospitalization underreporting factor",
+  hosp_uf, "Hospitalization reporting probability",
   number_format(accuracy = 0.001), c(0, 0.075)
 )
 
 p_uf_death <- make_uf_strip(
-  death_uf, "Death underreporting factor",
+  death_uf, "Death reporting probability",
   number_format(accuracy = 0.0001), c(0, NA)
 )
 
