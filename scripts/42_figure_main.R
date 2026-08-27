@@ -51,16 +51,25 @@ p_map <- ggplot(map_df) +
   geom_sf(aes(fill = sero_bin), color = NA) +
   scale_fill_manual(values = sero_colors, name = "Seroprevalence",
                     na.value = "grey90", drop = FALSE) +
-  guides(fill = guide_legend(nrow = 1, title.position = "top",
-                             keywidth = unit(1.1, "cm"),
-                             keyheight = unit(0.35, "cm"))) +
+  # The legend sits inside the map, in the empty south-west of the bounding
+  # box: Brazil's western territory reaches that longitude only near the
+  # equator, so the lower-left corner of the panel is free. Ordered high to
+  # low, reading like a scale bar.
+  guides(fill = guide_legend(ncol = 1, reverse = TRUE,
+                             title.position = "top",
+                             keywidth  = unit(0.45, "cm"),
+                             keyheight = unit(0.45, "cm"))) +
   theme_void(base_size = 11) +
   theme(
-    legend.position   = "bottom",
-    legend.title      = element_text(size = 10),
-    legend.text       = element_text(size = 9),
-    legend.margin     = margin(t = -4),
-    plot.margin       = margin(2, 2, 2, 2)
+    legend.position        = "inside",
+    legend.position.inside = c(0.02, 0.03),
+    legend.justification   = c(0, 0),
+    legend.direction       = "vertical",
+    legend.background      = element_blank(),
+    legend.key             = element_blank(),
+    legend.title           = element_text(size = 10),
+    legend.text            = element_text(size = 9),
+    plot.margin            = margin(2, 2, 2, 2)
   )
 
 # ── B. Susceptible population by state ──────────────────────────────
@@ -95,8 +104,7 @@ p_state <- ggplot(state_df, aes(x = x_order)) +
   scale_y_continuous(labels = label_number(scale = 1e-6, suffix = "M",
                                            accuracy = 1),
                      expand = expansion(mult = c(0, 0.14))) +
-  labs(x = paste0("State (n = ", nrow(state_df), ")"),
-       y = "Susceptible population") +
+  labs(x = "State", y = "Susceptible population") +
   theme_bw(base_size = 11) +
   theme(
     panel.grid.major.x = element_blank(),

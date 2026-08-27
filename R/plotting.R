@@ -62,7 +62,9 @@ make_uf_strip <- function(df, y_label, y_labels_fn, y_limits) {
     # drops out-of-range values before drawing, which silently removed the
     # credible interval of any municipality reaching past the axis
     coord_cartesian(ylim = y_limits) +
-    scale_x_continuous(breaks = NULL) +
+    # no proportional padding: the default 5% each side is ~190 blank
+    # municipalities at this n. One unit keeps the end point-ranges whole.
+    scale_x_continuous(breaks = NULL, expand = expansion(mult = 0, add = 1)) +
     labs(
       x = paste0("Municipality (n = ", nrow(df), ")"),
       y = y_label
