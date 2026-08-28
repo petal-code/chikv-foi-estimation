@@ -138,14 +138,12 @@ sero_layers <- list(
 )
 
 # ── 6. Shared theme ────────────────────────────────────────────────
-theme_map <- theme_void(base_size = 11) +
+theme_map <- theme_void(base_size = fig_base_size) +
   theme(
     legend.position    = "right",
     legend.key.width   = unit(0.4, "cm"),
     legend.key.height  = unit(1.5, "cm"),
-    legend.box.spacing = unit(0.0, "cm"),
-    plot.title         = element_text(face = "bold", size = 11),
-    plot.subtitle      = element_text(size = 11, color = "grey40")
+    legend.box.spacing = unit(0.0, "cm")
   )
 
 # ══════════════════════════════════════════════════════════════════
@@ -166,7 +164,6 @@ p_pop_total <- ggplot(map_pop) +
   ) +
   theme_map
 
-
 # ══════════════════════════════════════════════════════════════════
 # Map 2: Mean age — with sero sites
 # ══════════════════════════════════════════════════════════════════
@@ -183,7 +180,6 @@ p_mean_age <- ggplot(map_pop) +
     oob      = scales::squish
   ) +
   theme_map
-
 
 # ══════════════════════════════════════════════════════════════════
 # Plot: Age distribution by geographic region
@@ -277,7 +273,7 @@ p_age_region <- ggplot() +
     x        = "Age group",
     y        = "Proportion of population"
   ) +
-  theme_bw(base_size = 11) +
+  theme_bw(base_size = fig_base_size) +
   theme(
     axis.text.x      = element_text(angle = 45, hjust = 1),
     legend.position  = "right",
@@ -285,9 +281,8 @@ p_age_region <- ggplot() +
     panel.grid.major.x = element_blank()
   )
 
-
 dir.create("figures", showWarnings = FALSE)
 
 ggsave("figures/pop_map_total.png",     p_pop_total,   width = 6, height = 4, dpi = 500)
 ggsave("figures/pop_map_mean_age.png",  p_mean_age,    width = 6, height = 4, dpi = 500)
-ggsave("figures/pop_age_region.png",    p_age_region,  width = 5, height = 3, dpi = 500)
+ggsave("figures/pop_age_region.png",    p_age_region,  width = 7, height = 4, dpi = 500)

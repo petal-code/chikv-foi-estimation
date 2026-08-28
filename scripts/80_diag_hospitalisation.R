@@ -81,14 +81,13 @@ df <- df_raw %>%
   mutate(region = factor(region, levels = region_order))
 
 # ── 2. Shared themes ───────────────────────────────────────────────
-theme_age <- theme_minimal(base_size = 11) +
+theme_age <- theme_minimal(base_size = fig_base_size) +
   theme(
     panel.grid.major.x = element_blank(),
     panel.grid.minor   = element_blank(),
-    axis.text.x        = element_text(angle = 45, hjust = 1, size = 8),
-    strip.text         = element_text(face = "bold", size = 9),
-    plot.title         = element_text(face = "bold", size = 13),
-    plot.subtitle      = element_text(size = 9, color = "grey40")
+    axis.text.x        = element_text(angle = 45, hjust = 1),
+    strip.text         = element_text(face = "bold"),
+    plot.title         = element_text(face = "bold")
   )
 
 # ══════════════════════════════════════════════════════════════════
@@ -135,11 +134,10 @@ p_bubble <- ggplot(
     labels = scales::label_number(scale_cut = cut_short_scale())
   ) +
   scale_color_manual(values = region_colors, name = "Region") +
-  theme_minimal(base_size = 11) +
+  theme_minimal(base_size = fig_base_size) +
   theme(
     panel.grid.minor = element_blank(),
-    plot.title       = element_text(face = "bold", size = 11),
-    plot.subtitle    = element_text(size = 11, color = "grey40"),
+    plot.title       = element_text(face = "bold"),
     legend.position  = "right"
   )+
   guides(
@@ -256,8 +254,8 @@ p_hosp_rel <- ggplot() +
 dir.create("figures", showWarnings = FALSE)
 
 ggsave("figures/hosp_bubble.png",   p_bubble,   width = 6, height = 4, dpi = 500)
-ggsave("figures/hosp_age_reg.png",  p_hosp_age, width = 5, height = 3, dpi = 500)
-ggsave("figures/hosp_age_rel.png", p_hosp_rel, width = 5, height = 3, dpi = 500)
+ggsave("figures/hosp_age_reg.png",  p_hosp_age, width = 7, height = 4, dpi = 500)
+ggsave("figures/hosp_age_rel.png", p_hosp_rel, width = 7, height = 4, dpi = 500)
 
 # ══════════════════════════════════════════════════════════════════
 # Plot 4: Annual hospitalisation ratio by age group (faceted)
@@ -289,7 +287,7 @@ p_hosp_annual_age <- ggplot(hosp_annual_age,
     x        = "Year since 2015",
     y        = "Case hospitalization ratio (%)"
   ) +
-  theme_minimal(base_size = 11) +
+  theme_minimal(base_size = fig_base_size) +
   theme(
     panel.grid.minor   = element_blank(),
     panel.grid.major.x = element_blank(),
@@ -313,7 +311,7 @@ p_hosp_annual_age_freey <- ggplot(hosp_annual_age,
     x = "Year since 2015",
     y = "Case hospitalization ratio (%)"
   ) +
-  theme_minimal(base_size = 11) +
+  theme_minimal(base_size = fig_base_size) +
   theme(
     panel.grid.minor   = element_blank(),
     panel.grid.major.x = element_blank(),
@@ -351,16 +349,16 @@ make_dual_panel <- function(age, data) {
     ) +
     scale_x_continuous(breaks = c(2015, 2018, 2021, 2025)) +
     labs(title = age, x = NULL) +
-    theme_minimal(base_size = 10) +
+    theme_minimal(base_size = fig_base_size) +
     theme(
       panel.grid.minor   = element_blank(),
       panel.grid.major.x = element_blank(),
-      axis.text.x        = element_text(angle = 45, hjust = 1, size = 8),
-      axis.title.y.left  = element_text(color = "#2166AC", size = 9),
+      axis.text.x        = element_text(angle = 45, hjust = 1),
+      axis.title.y.left  = element_text(color = "#2166AC"),
       axis.text.y.left   = element_text(color = "#2166AC"),
-      axis.title.y.right = element_text(color = "#D6604D", size = 9),
+      axis.title.y.right = element_text(color = "#D6604D"),
       axis.text.y.right  = element_text(color = "#D6604D"),
-      plot.title         = element_text(face = "bold", size = 11, hjust = 0.5)
+      plot.title         = element_text(face = "bold", hjust = 0.5)
     )
 }
 
@@ -407,16 +405,16 @@ make_dual_panel_lag <- function(age, data) {
     ) +
     scale_x_continuous(breaks = c(2015, 2018, 2021, 2025)) +
     labs(title = age, x = NULL) +
-    theme_minimal(base_size = 10) +
+    theme_minimal(base_size = fig_base_size) +
     theme(
       panel.grid.minor   = element_blank(),
       panel.grid.major.x = element_blank(),
-      axis.text.x        = element_text(angle = 45, hjust = 1, size = 8),
-      axis.title.y.left  = element_text(color = "#2166AC", size = 9),
+      axis.text.x        = element_text(angle = 45, hjust = 1),
+      axis.title.y.left  = element_text(color = "#2166AC"),
       axis.text.y.left   = element_text(color = "#2166AC"),
-      axis.title.y.right = element_text(color = "#D6604D", size = 9),
+      axis.title.y.right = element_text(color = "#D6604D"),
       axis.text.y.right  = element_text(color = "#D6604D"),
-      plot.title         = element_text(face = "bold", size = 11, hjust = 0.5)
+      plot.title         = element_text(face = "bold", hjust = 0.5)
     )
 }
 

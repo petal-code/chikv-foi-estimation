@@ -3,7 +3,6 @@ library(scales)
 
 source("R/constants.R")
 
-
 cohort_muni_codes <- c(310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340)
 
 results              <- readRDS("results/chikv_results.rds")
@@ -73,7 +72,7 @@ p_sero_other8 <- ggplot(sero_compare_other8,
   scale_color_manual(values = source_colors, name = NULL) +
   scale_y_continuous(labels = percent_format(accuracy = 1), limits = c(0, NA)) +
   labs(x = NULL, y = paste0("Seroprevalence, ", max(years))) +
-  theme_bw(base_size = 11) +
+  theme_bw(base_size = fig_base_size) +
   theme(
     panel.grid.minor   = element_blank(),
     panel.grid.major.x = element_blank(),
@@ -151,7 +150,7 @@ p_uf_other8 <- ggplot(uf_compare_long,
   scale_color_manual(values = source_colors, name = NULL) +
   facet_wrap(~ type, scales = "free_y") +
   labs(x = NULL, y = "Reporting probability") +
-  theme_bw(base_size = 11) +
+  theme_bw(base_size = fig_base_size) +
   theme(
     panel.grid.minor   = element_blank(),
     panel.grid.major.x = element_blank(),

@@ -153,7 +153,7 @@ make_prior_dist_plot <- function(median_vec, sigma, y_label, y_labels_fn, y_max)
     ) +
     scale_x_continuous(breaks = NULL) +
     labs(x = "Municipality (sorted by prior median)", y = y_label) +
-    theme_bw(base_size = 10) +
+    theme_bw(base_size = fig_base_size) +
     theme(panel.grid.minor   = element_blank(),
           panel.grid.major.x = element_blank())
 }

@@ -61,6 +61,10 @@ uf_map        <- uf_table[, c("uf_code", "abbrev_state")]
 region_map    <- uf_table[, c("abbrev_state", "region")]
 region_map_df <- as.data.frame(uf_table[, c("SG_UF_NOT", "abbrev_state", "region")])
 
+# Base text size for every figure. Panels that need smaller text need a
+# larger canvas instead.
+fig_base_size <- 11
+
 region_order <- c("North", "Northeast", "Central-West", "Southeast", "South")
 
 region_colors <- c(

@@ -112,24 +112,20 @@ df <- df %>%
   mutate(region = factor(region, levels = region_order))
 
 # ── 2. Shared themes ───────────────────────────────────────────────
-theme_map <- theme_void(base_size = 11) +
+theme_map <- theme_void(base_size = fig_base_size) +
   theme(
     legend.position    = "right",
     legend.key.width   = unit(0.4, "cm"),
     legend.key.height  = unit(1.5, "cm"),
-    legend.box.spacing = unit(0.0, "cm"),
-    plot.title         = element_text(face = "bold", size = 13),
-    plot.subtitle      = element_text(size = 9, color = "grey40")
+    legend.box.spacing = unit(0.0, "cm")
   )
 
-theme_age <- theme_minimal(base_size = 11) +
+theme_age <- theme_minimal(base_size = fig_base_size) +
   theme(
     panel.grid.major.x = element_blank(),
     panel.grid.minor   = element_blank(),
-    axis.text.x        = element_text(angle = 45, hjust = 1, size = 8),
-    strip.text         = element_text(face = "bold", size = 9),
-    plot.title         = element_text(face = "bold", size = 13),
-    plot.subtitle      = element_text(size = 9, color = "grey40")
+    axis.text.x        = element_text(angle = 45, hjust = 1),
+    strip.text         = element_text(face = "bold")
   )
 
 # ══════════════════════════════════════════════════════════════════
@@ -325,14 +321,12 @@ p_annual_region <- ggplot(case_annual_region_count,
     x = NULL,
     y = "Case count"
   ) +
-  theme_minimal(base_size = 11) +
+  theme_minimal(base_size = fig_base_size) +
   theme(
     panel.grid.minor   = element_blank(),
     panel.grid.major.x = element_blank(),
     axis.text.x        = element_text(angle = 45, hjust = 1),
-    legend.position    = "right",
-    plot.title         = element_text(face = "bold", size = 13),
-    plot.subtitle      = element_text(size = 9, color = "grey40")
+    legend.position    = "right"
   )
 
 # ══════════════════════════════════════════════════════════════════
@@ -343,7 +337,7 @@ dir.create("figures", showWarnings = FALSE)
 
 ggsave("figures/case_map_count.png",     p_map_count,     width = 6, height = 4, dpi = 500)
 ggsave("figures/case_map_inc.png",       p_map_inc,       width = 6, height = 4, dpi = 500)
-ggsave("figures/case_age_count.png",     p_age_count,     width = 5, height = 3, dpi = 500)
-ggsave("figures/case_age_inc.png",       p_age_inc,       width = 5, height = 3, dpi = 500)
-ggsave("figures/case_age_rel.png",       p_age_rel,       width = 5, height = 3, dpi = 500)
-ggsave("figures/case_annual_region.png", p_annual_region, width = 5, height = 3, dpi = 500)
+ggsave("figures/case_age_count.png",     p_age_count,     width = 7, height = 4, dpi = 500)
+ggsave("figures/case_age_inc.png",       p_age_inc,       width = 7, height = 4, dpi = 500)
+ggsave("figures/case_age_rel.png",       p_age_rel,       width = 7, height = 4, dpi = 500)
+ggsave("figures/case_annual_region.png", p_annual_region, width = 7, height = 4, dpi = 500)

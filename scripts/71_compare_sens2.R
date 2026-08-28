@@ -4,7 +4,6 @@ library(ggpubr)
 
 source("R/constants.R")
 
-
 results_full_16 <- readRDS("results/chikv_national_full.rds")
 results_full_8  <- readRDS("results/chikv_national_full_cohort8.rds")
 
@@ -72,7 +71,7 @@ print(cor.test(compare_df$hosp_16, compare_df$hosp_8, method = "spearman"))
 cat("\nDeath reporting probability — 16 vs 8 anchor extrapolation:\n")
 print(cor.test(compare_df$death_16, compare_df$death_8, method = "spearman"))
 
-theme_scatter <- theme_bw(base_size = 11) +
+theme_scatter <- theme_bw(base_size = fig_base_size) +
   theme(panel.grid.minor = element_blank())
 
 p_case_compare <- ggplot(compare_df, aes(x = case_16, y = case_8)) +

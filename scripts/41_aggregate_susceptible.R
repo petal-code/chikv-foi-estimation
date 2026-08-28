@@ -247,7 +247,6 @@ aggregate_one <- function(spec) {
   write_csv(thresholds,
             sprintf("results/municipality_threshold_probabilities%s.csv", spec$suffix))
 
-
   print(by_region %>% mutate(across(where(is.numeric), ~ signif(.x, 6))),
         width = Inf)
 

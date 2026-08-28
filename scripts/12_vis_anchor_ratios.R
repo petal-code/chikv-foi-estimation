@@ -39,7 +39,7 @@ make_ratio_plot <- function(mean_col, lo_col, hi_col, y_label, point_color) {
     geom_pointrange(color = point_color, size = 0.6) +
     scale_y_log10(labels = label_number(accuracy = 1, big.mark = ",")) +
     labs(x = NULL, y = y_label) +
-    theme_bw(base_size = 11) +
+    theme_bw(base_size = fig_base_size) +
     theme(panel.grid.minor   = element_blank(),
           panel.grid.major.x = element_blank(),
           axis.text.x        = element_text(angle = 45, hjust = 1))
@@ -59,9 +59,9 @@ p_ratio_hosp_death <- make_ratio_plot(
 
 dir.create("figures/C2", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/C2/ratio_case_hosp.png",  p_ratio_case_hosp,  width = 5, height = 4, dpi = 500)
-ggsave("figures/C2/ratio_case_death.png", p_ratio_case_death, width = 5, height = 4, dpi = 500)
-ggsave("figures/C2/ratio_hosp_death.png", p_ratio_hosp_death, width = 5, height = 4, dpi = 500)
+ggsave("figures/C2/ratio_case_hosp.png",  p_ratio_case_hosp,  width = 7, height = 4.5, dpi = 500)
+ggsave("figures/C2/ratio_case_death.png", p_ratio_case_death, width = 7, height = 4.5, dpi = 500)
+ggsave("figures/C2/ratio_hosp_death.png", p_ratio_hosp_death, width = 7, height = 4.5, dpi = 500)
 
 cat("Median across anchors of the draw-level mean ratio:\n")
 cat("  case / hosp :", signif(median(uf_ratio_all$ratio_case_hosp_mean),  4), "\n")

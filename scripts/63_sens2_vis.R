@@ -134,7 +134,7 @@ p_calib <- ggplot(plot_df_long) +
     x = "Observed (per 100,000, annual average)",
     y = "Model mean (per 100,000, annual average)"
   ) +
-  theme_bw(base_size = 11) +
+  theme_bw(base_size = fig_base_size) +
   theme(
     panel.grid.minor = element_blank(),
     strip.background = element_blank(),
@@ -459,7 +459,7 @@ p_sero_anim <- ggplot(map_sero_df) +
   theme_map +
   theme(
     legend.position = "right",
-    plot.title      = element_text(hjust = 0.5, face = "bold", size = 13)
+    plot.title      = element_text(hjust = 0.5, face = "bold")
   ) +
   transition_manual(year)
 
@@ -480,7 +480,7 @@ p_foi_anim <- ggplot(map_foi_df) +
   theme_map +
   theme(
     legend.position = "right",
-    plot.title      = element_text(hjust = 0.5, face = "bold", size = 13)
+    plot.title      = element_text(hjust = 0.5, face = "bold")
   ) +
   transition_manual(year)
 

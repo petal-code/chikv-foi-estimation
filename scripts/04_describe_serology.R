@@ -6,7 +6,6 @@
 library(tidyverse)
 library(broom)
 
-
 # ══════════════════════════════════════════════════════════════════
 # 1. Region lookup
 # ══════════════════════════════════════════════════════════════════
@@ -134,7 +133,7 @@ p_sero_sex <- ggplot() +
   ) +
   facet_grid(survey_year ~ region_label) +
   labs(x = "Age (years)", y = "Seroprevalence") +
-  theme_bw(base_size = 11) +
+  theme_bw(base_size = fig_base_size) +
   theme(
     legend.position    = "bottom",
     legend.key.size    = unit(0.5, "cm"),  
@@ -144,7 +143,7 @@ p_sero_sex <- ggplot() +
   )
 
 dir.create("figures", showWarnings = FALSE)
-ggsave("figures/sero_7cohorts.png", p_sero_sex, width = 8, height = 4, dpi = 500)
+ggsave("figures/sero_7cohorts.png", p_sero_sex, width = 11, height = 6, dpi = 500)
 
 # ══════════════════════════════════════════════════════════════════
 # 5. Sex heterogeneity: chi-square, region-stratified

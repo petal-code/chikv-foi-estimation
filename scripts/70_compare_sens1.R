@@ -4,7 +4,6 @@ library(ggpubr)
 
 source("R/constants.R")
 
-
 results_full_idw     <- readRDS("results/chikv_national_full.rds")
 results_full_surveil <- readRDS("results/chikv_national_full_surveil.rds")
 
@@ -49,7 +48,7 @@ print(cor.test(compare_df$hosp_idw, compare_df$hosp_surveil, method = "spearman"
 cat("\nDeath reporting probability — IDW vs surveillance:\n")
 print(cor.test(compare_df$death_idw, compare_df$death_surveil, method = "spearman"))
 
-theme_scatter <- theme_bw(base_size = 11) +
+theme_scatter <- theme_bw(base_size = fig_base_size) +
   theme(panel.grid.minor = element_blank())
 
 p_case_compare <- ggplot(compare_df, aes(x = case_idw, y = case_surveil)) +

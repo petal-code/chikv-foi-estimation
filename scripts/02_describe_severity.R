@@ -65,13 +65,11 @@ compute_rate <- function(df, outcome_col, ...) {
     mutate(rate = n_event / n_cases * 100)
 }
 
-theme_age <- theme_minimal(base_size = 11) +
+theme_age <- theme_minimal(base_size = fig_base_size) +
   theme(
     panel.grid.major.x = element_blank(),
-    axis.text.x        = element_text(angle = 45, hjust = 1, size = 8),
-    strip.text         = element_text(face = "bold", size = 9),
-    plot.title          = element_text(face = "bold", size = 13),
-    plot.subtitle       = element_text(size = 9, color = "grey40")
+    axis.text.x        = element_text(angle = 45, hjust = 1),
+    strip.text         = element_text(face = "bold")
   )
 
 region_colors <- c(
@@ -166,10 +164,9 @@ p_hosp_relative  <- plot_relative(nat_hosp_rel, reg_hosp_rel, "Relative hospital
 p_death_absolute <- plot_absolute(nat_death, reg_death, "Case fatality rate (%)")
 p_death_relative <- plot_relative(nat_death_rel, reg_death_rel, "Relative fatality risk")
 
-
 dir.create("figures", showWarnings = FALSE)
 
-ggsave("figures/severe_hosp_absolute.png",  p_hosp_absolute,  width = 5, height = 3, dpi = 500)
-ggsave("figures/severe_hosp_relative.png",  p_hosp_relative,  width = 5, height = 3, dpi = 500)
-ggsave("figures/severe_death_absolute.png", p_death_absolute, width = 5, height = 3, dpi = 500)
-ggsave("figures/severe_death_relative.png", p_death_relative, width = 5, height = 3, dpi = 500)
+ggsave("figures/severe_hosp_absolute.png",  p_hosp_absolute,  width = 7, height = 4, dpi = 500)
+ggsave("figures/severe_hosp_relative.png",  p_hosp_relative,  width = 7, height = 4, dpi = 500)
+ggsave("figures/severe_death_absolute.png", p_death_absolute, width = 7, height = 4, dpi = 500)
+ggsave("figures/severe_death_relative.png", p_death_relative, width = 7, height = 4, dpi = 500)

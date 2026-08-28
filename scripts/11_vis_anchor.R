@@ -128,11 +128,11 @@ color_hosp  <- "#6A3D9A"
 color_death <- "#000000"
 color_sero  <- "#1B9E77"
 
-theme_strip <- theme_bw(base_size = 9) +
+theme_strip <- theme_bw(base_size = fig_base_size) +
   theme(panel.grid.major.x = element_blank(),
         panel.grid.minor   = element_blank(),
         strip.background   = element_blank(),
-        strip.text         = element_text(face = "bold", hjust = 0, size = 7))
+        strip.text         = element_text(face = "bold", hjust = 0))
 
 p_case_ppc <- ggplot() +
   geom_ribbon(data = cases_pred_all,
@@ -210,7 +210,7 @@ p_rho_hosp <- rho_hosp_all %>%
   scale_y_continuous(limits = c(0, NA),
                      labels = scales::number_format(accuracy = 0.001)) +
   labs(x = NULL, y = "Hospitalization reporting probability") +
-  theme_bw(base_size = 11) +
+  theme_bw(base_size = fig_base_size) +
   theme(panel.grid.minor   = element_blank(),
         panel.grid.major.x = element_blank(),
         axis.text.x        = element_text(angle = 45, hjust = 1))
@@ -221,7 +221,7 @@ p_rho_death <- rho_death_all %>%
   scale_y_continuous(limits = c(0, NA),
                      labels = scales::number_format(accuracy = 0.0001)) +
   labs(x = NULL, y = "Death reporting probability") +
-  theme_bw(base_size = 11) +
+  theme_bw(base_size = fig_base_size) +
   theme(panel.grid.minor   = element_blank(),
         panel.grid.major.x = element_blank(),
         axis.text.x        = element_text(angle = 45, hjust = 1))
@@ -294,11 +294,11 @@ p_sero_a_age <- ggplot() +
                      labels = scales::percent_format(accuracy = 1)) +
   facet_wrap(~ Municipality, ncol = 4) +
   labs(x = "Age group", y = "Seroprevalence") +
-  theme_bw(base_size = 10) +
+  theme_bw(base_size = fig_base_size) +
   theme(panel.grid.minor   = element_blank(),
         strip.background   = element_blank(),
         strip.text         = element_text(face = "bold", hjust = 0),
-        axis.text.x        = element_text(angle = 45, hjust = 1, size = 10),
+        axis.text.x        = element_text(angle = 45, hjust = 1),
         legend.position    = "bottom")
 
 p_case_age_cum <- ggplot() +
@@ -315,7 +315,7 @@ p_case_age_cum <- ggplot() +
   facet_wrap(~ Municipality, ncol = 4, scales = "free_y") +
   labs(x = "Age group", y = "Cumulative cases (2015–2025)") +
   theme_strip +
-  theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 8))
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
 p_hosp_age_cum <- ggplot() +
   geom_col(data = hosp_obs_age_all,
@@ -331,7 +331,7 @@ p_hosp_age_cum <- ggplot() +
   facet_wrap(~ Municipality, ncol = 4, scales = "free_y") +
   labs(x = "Age group", y = "Cumulative hospitalizations (2017–2025)") +
   theme_strip +
-  theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 8))
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
 p_death_age_cum <- ggplot() +
   geom_col(data = death_obs_age_all,
@@ -347,7 +347,7 @@ p_death_age_cum <- ggplot() +
   facet_wrap(~ Municipality, ncol = 4, scales = "free_y") +
   labs(x = "Age group", y = "Cumulative deaths (2015–2025)") +
   theme_strip +
-  theme(axis.text.x = element_text(angle = 90, hjust = 1, size = 8))
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
 reporting_frac_cum <- map_dfr(results, function(res) {
   total_true_median <- sum(res$true_inf$median)
@@ -372,7 +372,7 @@ p_rep_frac_cum <- reporting_frac_cum %>%
     labels = scales::number_format(accuracy = 0.01)
   ) +
   labs(x = NULL, y = "[Total cases] / [Total true infections]") +
-  theme_bw(base_size = 11) +
+  theme_bw(base_size = fig_base_size) +
   theme(
     panel.grid.minor   = element_blank(),
     panel.grid.major.x = element_blank(),
@@ -381,16 +381,16 @@ p_rep_frac_cum <- reporting_frac_cum %>%
 
 dir.create("figures/C2", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/C2/case_ppc.png",           p_case_ppc,        width = 8, height = 4,   dpi = 500)
-ggsave("figures/C2/case_age_cum.png",       p_case_age_cum,    width = 8, height = 4.5, dpi = 500)
-ggsave("figures/C2/hosp_ppc.png",           p_hosp_ppc,        width = 8, height = 4,   dpi = 500)
-ggsave("figures/C2/hosp_age_cum.png",       p_hosp_age_cum,    width = 8, height = 4.5, dpi = 500)
-ggsave("figures/C2/death_ppc.png",          p_death_ppc,       width = 8, height = 4,   dpi = 500)
-ggsave("figures/C2/death_age_cum.png",      p_death_age_cum,   width = 8, height = 4.5, dpi = 500)
-ggsave("figures/C2/sero_pop.png",           p_sero_pop,        width = 8, height = 4,   dpi = 500)
-ggsave("figures/C2/sero_a_age.png",         p_sero_a_age,      width = 8, height = 4,   dpi = 500)
-ggsave("figures/C2/foi.png",                p_foi,             width = 8, height = 4,   dpi = 500)
-ggsave("figures/C2/rho.png",                p_rho,             width = 8, height = 4,   dpi = 500)
-ggsave("figures/C2/rho_hosp.png",           p_rho_hosp,        width = 5, height = 4,   dpi = 500)
-ggsave("figures/C2/rho_death.png",          p_rho_death,       width = 5, height = 4,   dpi = 500)
-ggsave("figures/C2/reporting_frac_cum.png", p_rep_frac_cum,    width = 5, height = 4,   dpi = 500)
+ggsave("figures/C2/case_ppc.png",           p_case_ppc,        width = 11, height = 8,   dpi = 500)
+ggsave("figures/C2/case_age_cum.png",       p_case_age_cum,    width = 11, height = 8, dpi = 500)
+ggsave("figures/C2/hosp_ppc.png",           p_hosp_ppc,        width = 11, height = 8,   dpi = 500)
+ggsave("figures/C2/hosp_age_cum.png",       p_hosp_age_cum,    width = 11, height = 8, dpi = 500)
+ggsave("figures/C2/death_ppc.png",          p_death_ppc,       width = 11, height = 8,   dpi = 500)
+ggsave("figures/C2/death_age_cum.png",      p_death_age_cum,   width = 11, height = 8, dpi = 500)
+ggsave("figures/C2/sero_pop.png",           p_sero_pop,        width = 11, height = 8,   dpi = 500)
+ggsave("figures/C2/sero_a_age.png",         p_sero_a_age,      width = 11, height = 8,   dpi = 500)
+ggsave("figures/C2/foi.png",                p_foi,             width = 11, height = 8,   dpi = 500)
+ggsave("figures/C2/rho.png",                p_rho,             width = 11, height = 8,   dpi = 500)
+ggsave("figures/C2/rho_hosp.png",           p_rho_hosp,        width = 7, height = 4.5,   dpi = 500)
+ggsave("figures/C2/rho_death.png",          p_rho_death,       width = 7, height = 4.5,   dpi = 500)
+ggsave("figures/C2/reporting_frac_cum.png", p_rep_frac_cum,    width = 7, height = 4.5,   dpi = 500)

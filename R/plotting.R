@@ -2,20 +2,18 @@
 # functions read region_colors from there at call time.
 
 # Map theme for the prior-surface maps (20 / 50 / 60).
-theme_map_prior <- theme_void(base_size = 11) +
+theme_map_prior <- theme_void(base_size = fig_base_size) +
   theme(
     legend.position    = "right",
     legend.key.width   = unit(0.4, "cm"),
     legend.key.height  = unit(1.5, "cm"),
-    legend.box.spacing = unit(0.0, "cm"),
-    plot.title         = element_text(face = "bold", size = 12),
-    plot.subtitle      = element_text(size = 9, color = "grey40")
+    legend.box.spacing = unit(0.0, "cm")
   )
 
 # Map theme for the faceted annual maps (31 / 53).
-theme_map_facet <- theme_void(base_size = 10) +
+theme_map_facet <- theme_void(base_size = fig_base_size) +
   theme(
-    strip.text = element_text(face = "bold", size = 9)
+    strip.text = element_text(face = "bold")
   )
 
 make_region_annot <- function(df) {
@@ -69,11 +67,10 @@ make_uf_strip <- function(df, y_label, y_labels_fn, y_limits) {
       x = paste0("Municipality (n = ", nrow(df), ")"),
       y = y_label
     ) +
-    theme_bw(base_size = 11) +
+    theme_bw(base_size = fig_base_size) +
     theme(
       panel.grid.major.x = element_blank(),
-      panel.grid.minor   = element_blank(),
-      plot.subtitle      = element_text(size = 9, color = "grey40")
+      panel.grid.minor   = element_blank()
     )
 }
 
@@ -136,7 +133,7 @@ make_prior_dist_plot <- function(median_vec, sigma, y_label, y_labels_fn, y_max)
     scale_x_continuous(breaks = NULL) +
     scale_color_manual(values = muni_color_vec, name = NULL) +
     labs(x = "Municipality (sorted by prior median)", y = y_label) +
-    theme_bw(base_size = 10) +
+    theme_bw(base_size = fig_base_size) +
     theme(panel.grid.minor   = element_blank(),
           panel.grid.major.x = element_blank(),
           legend.position    = "bottom")

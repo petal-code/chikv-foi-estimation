@@ -110,12 +110,11 @@ p_coverage <- ggplot() +
     guide  = guide_legend(override.aes = list(color = NA))
   ) +
   coord_sf(expand = FALSE) +
-  theme_void(base_size = 11) +
+  theme_void(base_size = fig_base_size) +
   theme(
-    plot.title      = element_text(face = "bold", size = 13, hjust = 0.5),
     legend.position = "right",
-    legend.title    = element_text(size = 9, face = "bold"),
-    legend.text     = element_text(size = 8),
+    legend.title    = element_text(face = "bold"),
+    legend.text     = element_text(),
     plot.background = element_rect(fill = "white", color = NA)
   )
 
