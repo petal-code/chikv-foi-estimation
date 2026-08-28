@@ -8,13 +8,13 @@ pre { margin-left: 24pt; }
 .note { color: #7f0000; }
 </style></head><body>
 
-<h1>CHIKV susceptible population — manuscript text</h1>
+<h1>CHIKV susceptible population: manuscript text</h1>
 
 <p><i>Text for the two [Youngsuk] slots in "Seroprevalence of chikungunya virus
 infection in Brazil between 2023 and 2025", plus the Figure 4 caption and the
-Supplementary Methods block. Equations are given as LaTeX source. Values in
-square brackets are placeholders to be filled from the current extract in
-<code>manuscript/numbers/</code>; they are not typed from memory.</i></p>
+Supplementary Methods block. Equations are given as LaTeX source. Every value is
+taken from the dated extract in <code>manuscript/numbers/</code>; none is typed
+from memory.</i></p>
 
 <hr>
 
@@ -26,60 +26,87 @@ between the Index P paragraph and the population-at-risk paragraph.</i></p>
 
 <h2>Municipal-level CHIKV seroprevalence and remaining susceptible population</h2>
 
-<p>To estimate the municipal-level CHIKV population serostatus, we fitted an
-age-structured serocatalytic model to reported cases, hospitalizations, deaths,
-and measured seroprevalence, separately for each municipality, over 2015 to 2025
-and in 17 five-year age groups. Because the annual force of infection and the
-probability that an infection is reported are not separately identifiable from
-case counts alone, we first fitted the model to the 16 municipalities where
-seroprevalence has been measured directly: the eight state capitals sampled in
-this study and eight further municipalities with published serosurveys
-(Supplementary Figure S5B). Across these municipalities the estimated
+<p>Serological surveys measure how much of a population has already been
+infected, but they are costly and have been fielded in only a small number of
+Brazilian cities, including the eight capitals sampled here. Susceptibility in
+the remaining municipalities has to be inferred from routine surveillance
+instead. We fitted an age-structured serocatalytic model, which reconstructs the
+accumulation of immunity from the annual rate at which susceptible people become
+infected, to reported cases, hospitalizations, deaths, and measured
+seroprevalence for each municipality over 2015 to 2025 in 17 five-year age
+groups. Case counts alone cannot separate the two quantities that generate them.
+A higher annual force of infection, meaning the per-capita rate at which
+susceptible people acquire infection, combined with a lower probability that an
+infection is reported, predicts exactly the same number of notifications as the
+reverse. Serological data resolve this ambiguity by observing cumulative
+infection directly. We therefore fitted first to the 16 municipalities where
+seroprevalence has been measured: the eight capitals sampled in this study and
+eight further municipalities with published serosurveys (Supplementary
+Figure S5B).</p>
+
+<p>Reporting was far from uniform across these 16 municipalities. The estimated
 probability that an infection was reported as a confirmed case spanned
-fourteen-fold, from 0.012 in Salvador to 0.170 in Ribeirao Preto (mean 0.073),
-while the probability of being reported as a hospitalization ranged from
-0.00043 to 0.029 and as a death from 0.00014 to 0.0037.</p>
+fourteen-fold, from 0.012 in Salvador to 0.170 in Ribeirão Preto, with a mean of
+0.073. Roughly one infection in six entered the notification system in the
+best-reporting municipality against one in eighty in the worst. Reporting as a
+hospitalization ranged from 0.00043 to 0.029, and as a death from 0.00014 to
+0.0037. This spread is the quantity that any extrapolation to unsampled
+municipalities has to reproduce, and its width sets a floor on how precisely
+susceptibility elsewhere can be known.</p>
 
 <p>For municipalities without measured seroprevalence, reporting probabilities
-were extrapolated from these sixteen by inverse distance weighting and supplied
-to the model as informative priors. The width of those priors was estimated by
-leave-one-out cross-validation across the same municipalities rather than
-assumed, and is wide (log-scale standard deviation 2.01 for case reporting),
-reflecting how poorly the reporting probability of an unobserved municipality
-can be predicted. We fitted every municipality with at least one confirmed
-chikungunya case, 3,806 in addition to the sixteen above and 3,822 in total. The
-remaining 1,748 municipalities recorded no confirmed case over the period, were
-not fitted, and were treated as having a force of infection of zero.</p>
+were interpolated from these 16 by inverse distance weighting and supplied to
+the model as informative priors. The width of those priors was estimated rather
+than assumed, by holding out each municipality with measured seroprevalence in
+turn and re-predicting it from the remainder. The resulting scale is wide, with
+a log-scale standard deviation of 2.01 for case reporting, which is a direct
+statement of how poorly the reporting probability of an unsampled municipality
+can be predicted from its neighbors. We fitted every municipality with at least
+one confirmed chikungunya case, 3,806 in addition to the 16 above and 3,822 in
+total. The remaining 1,748 municipalities recorded no confirmed case over the
+period, were not fitted, and were treated as having a force of infection of
+zero.</p>
 
-<p>We estimated that 152.0 million people, 74.7% of the 2015 population
-(95% CrI 123.7-173.7 million), remained susceptible to CHIKV infection in Brazil
-as of 2025, corresponding to a national seroprevalence of 25.3%. Susceptibility
-was lowest in the Northeast, where an estimated 61.2% of the population remained
-susceptible, and highest in the South at 91.9%, with the North at 73.8%, the
-Central-West at 71.7% and the Southeast at 78.3% (Figure 4B). Among the 3,822
-municipalities with at least one confirmed case, estimated seroprevalence at the
-end of 2025 had a median of 30.5% and spanned essentially the full range
-(Figure 4A, 4C). We estimated that 5,003 of 5,570 municipalities were more
-likely than not to have more than half of their population still susceptible,
-although for 655 of these the posterior probability lay between 0.25 and 0.75
-and the classification should not be read as definitive.</p>
+<p>Uncertainty is reported throughout as 95% credible intervals (CrI). We
+estimated that 152.0 million people (95% CrI 123.7 to 173.7 million), 74.7% of
+the 2015 population, remained susceptible to CHIKV infection in Brazil at the
+end of 2025, corresponding to a national seroprevalence of 25.3%. Susceptibility
+was lowest in the Northeast, at 61.2%, the region that has carried most of the
+recorded transmission since the virus established itself in Brazil, and highest
+in the South at 91.9%, with the North at 73.8%, the Central-West at 71.7%, and
+the Southeast at 78.3% (Figure 4B). Among the 3,822 municipalities with at least
+one confirmed case, estimated seroprevalence at the end of 2025 had a median of
+30.5% and covered almost the entire range from near zero to near complete
+(Figure 4A, 4C). We estimated that 5,003 of the 5,570 municipalities were more
+likely than not to retain more than half of their population as susceptible,
+although for 655 of these the posterior probability fell between 0.25 and 0.75,
+so the classification should not be read as settled.</p>
 
-<p>Because the extrapolation is the least data-constrained step of this
-analysis, we repeated it in two ways. Substituting a published index of
+<p>Extrapolating the reporting probability is the least data-constrained step in
+this analysis, so we repeated it in two ways. Substituting a published index of
 municipal surveillance capacity for geographic distance gave a national
-susceptible population of 161.2 million (95% CrI 139.2-177.9 million), and
-restricting the municipalities with measured seroprevalence to the eight
-capitals sampled in this study gave 174.5 million (160.8-184.6 million)
-(Supplementary Figures S6 and S7; Supplementary Table S13). The three estimates
-differ by up to 22.5 million but their credible intervals overlap, so the
-national total is not sharply determined by the data. The spatial pattern is
-better determined: municipal seroprevalence estimates were highly
-rank-correlated across the three approaches (Spearman's rho 0.93 for the
-surveillance-capacity variant and 0.95 for the eight-capital variant, against
-the main analysis). The eight-capital variant should be read as a diagnostic
-rather than an alternative estimate, since those capitals sit at the top of the
-national surveillance-capacity distribution and the variant therefore overstates
-reporting and understates seroprevalence by construction.</p>
+susceptible population of 161.2 million (139.2 to 177.9 million). Restricting
+the municipalities with measured seroprevalence to the eight capitals sampled in
+this study gave 174.5 million (160.8 to 184.6 million) (Supplementary Figures S6
+and S7; Supplementary Table S13). The three estimates differ by as much as 22.5
+million and their credible intervals overlap, so the national total is best read
+as a range rather than a point. The spatial pattern is far better determined
+than the total: municipal seroprevalence estimates were highly rank-correlated
+across the three approaches, with a Spearman's rank correlation of 0.93 against
+the surveillance-capacity variant and 0.95 against the eight-capital variant.
+The eight-capital variant is a diagnostic rather than a competing estimate,
+because those capitals sit at the top of the national surveillance-capacity
+distribution; restricting the anchor set to them overstates reporting and
+understates seroprevalence by construction, which is the direction its result
+takes.</p>
+
+<p>These estimates locate the susceptible population at the administrative level
+at which vaccination and vector-control programs are organized in Brazil,
+which is what deployment of the recently licensed chikungunya vaccines requires
+<span class="note">[ref needed]</span>. They also qualify a common reading of
+surveillance data. A municipality with few recorded cases may have escaped
+transmission, or may report poorly, and the two explanations are separable only
+with an external constraint on reporting of the kind applied here.</p>
 
 <h1>FIGURE 4 CAPTION</h1>
 
@@ -91,19 +118,20 @@ cases were assigned a force of infection of zero and appear in the lowest
 category. <b>B)</b> Estimated CHIKV susceptible population by state (n=27),
 colored by geographic region. Bars are posterior means and error bars are 95%
 credible intervals, obtained by summing the municipality-level bounds within
-each state; municipalities in the same state share nearly the same interpolated
-reporting-probability prior, so their errors do not cancel against one another. <b>C)</b> Estimated population
-seroprevalence at the end of 2025 for each municipality with at least one
-confirmed chikungunya case (n=3,822), ordered by estimated seroprevalence within
-each geographic region. Points are posterior means and vertical bars are 95%
-credible intervals. Panels A and C cover different sets of municipalities: A
-includes all Brazilian municipalities, whereas C includes only those for which
-the model was fitted. AC=Acre. AL=Alagoas. AM=Amazonas. AP=Amapá. BA=Bahia.
-CE=Ceará. ES=Espírito Santo. DF=Distrito Federal (Federal District). GO=Goiás.
-MA=Maranhão. MG=Minas Gerais. MS=Mato Grosso do Sul. MT=Mato Grosso. PA=Pará.
-PB=Paraíba. PE=Pernambuco. PI=Piauí. PR=Paraná. RJ=Rio de Janeiro. RN=Rio Grande
-do Norte. RO=Rondônia. RR=Roraima. RS=Rio Grande do Sul. SC=Santa Catarina.
-SE=Sergipe. SP=São Paulo. TO=Tocantins. CrI, credible interval.</p>
+each state. Municipalities in the same state draw nearly the same interpolated
+reporting-probability prior, so their errors do not cancel against one another.
+<b>C)</b> Estimated population seroprevalence at the end of 2025 for each
+municipality with at least one confirmed chikungunya case (n=3,822), ordered by
+estimated seroprevalence within each geographic region. Points are posterior
+means and vertical bars are 95% credible intervals. Panels A and C cover
+different sets of municipalities: A includes all Brazilian municipalities,
+whereas C includes only those for which the model was fitted. AC=Acre.
+AL=Alagoas. AM=Amazonas. AP=Amapá. BA=Bahia. CE=Ceará. ES=Espírito Santo.
+DF=Distrito Federal (Federal District). GO=Goiás. MA=Maranhão. MG=Minas Gerais.
+MS=Mato Grosso do Sul. MT=Mato Grosso. PA=Pará. PB=Paraíba. PE=Pernambuco.
+PI=Piauí. PR=Paraná. RJ=Rio de Janeiro. RN=Rio Grande do Norte. RO=Rondônia.
+RR=Roraima. RS=Rio Grande do Sul. SC=Santa Catarina. SE=Sergipe. SP=São Paulo.
+TO=Tocantins. CrI, credible interval.</p>
 
 <hr>
 
@@ -117,27 +145,33 @@ population".</i></p>
 
 <h3>Case, hospitalization, and death data used for model fitting</h3>
 
-<p>For this analysis, chikungunya notifications reported to SINAN between 2013
-and 2025 were retrieved through the <code>microdatasus</code> interface. A
-notification was treated as a confirmed case when the final classification field
-indicated chikungunya and the confirmation criterion was either laboratory or
-clinical-epidemiological. <span class="note">This definition is deliberately
-broader than the laboratory-only definition used in the descriptive analyses
-above, because the reporting probability estimated by the model is defined
-relative to the full notified burden; narrowing the numerator would shift every
-estimated reporting probability upward without changing the underlying
-transmission.</span> Age was decoded from the unit-prefixed age field, in which
-the leading digit denotes hours, days, months, or years; records in hours, days,
-or months were assigned age zero. Ages were grouped into 17 five-year bands,
-open-ended at 80 years. Hospitalizations entered the likelihood from 2017 and
-deaths from 2015. Municipal population by age group was obtained from DataSUS,
-and the 2015 population of each age group was used as the fixed initial
-susceptible population, with no births, deaths, aging, or migration.</p>
+<p>Chikungunya notifications reported between 2013 and 2025 to the Sistema de
+Informação de Agravos de Notificação (SINAN), Brazil's national notifiable
+disease information system, were retrieved through the <code>microdatasus</code>
+interface. A notification was treated as a confirmed case when the final
+classification field indicated chikungunya and the confirmation criterion was
+either laboratory or clinical-epidemiological. <span class="note">This
+definition is deliberately broader than the laboratory-only definition used in
+the descriptive analyses above, because the reporting probability estimated by
+the model is defined relative to the full notified burden; narrowing the
+numerator would shift every estimated reporting probability upward without
+changing the underlying transmission.</span> Age was decoded from the
+unit-prefixed age field, in which the leading digit denotes hours, days, months,
+or years; records in hours, days, or months were assigned age zero. Ages were
+grouped into 17 five-year bands, open-ended at 80 years. Hospitalizations
+entered the likelihood from 2017 and deaths from 2015, the first years for which
+each field is completed consistently. Municipal population by age group was
+obtained from the Brazilian Ministry of Health data repository (DataSUS), and
+the 2015 population of each age group was used as the fixed initial susceptible
+population, with no births, deaths, aging, or migration.</p>
 
 <h3>Serocatalytic model</h3>
 
-<p>Writing <i>a</i> for age group and <i>t</i> for year, the susceptible
-population is depleted by the annual force of infection:</p>
+<p>A serocatalytic model represents immunity as the cumulative consequence of
+past infection, so that seroprevalence in a given year follows from the history
+of infection rates rather than being fitted independently each year. Writing
+<i>a</i> for age group and <i>t</i> for year, the susceptible population is
+depleted by the annual force of infection:</p>
 
 <pre>
 S_{a,1} = N_a
@@ -160,34 +194,37 @@ age-specific relative risk profile:</p>
 respectively, the age-specific incidence of non-hospitalized reported cases per
 head of population, the hospitalized fraction among reported cases, and the
 fatal fraction among reported cases. Each was computed once from national
-aggregates, normalized to a maximum of one, and applied to every municipality,
-so that the reporting probabilities carry the level and the profiles carry only
-the age shape.</p>
+aggregates, normalized to a maximum of one, and applied to every municipality.
+This division of labor is deliberate: the reporting probabilities carry the
+level of ascertainment, which varies between municipalities, while the profiles
+carry only the age shape, which the data cannot resolve municipality by
+municipality.</p>
 
 <h3>Model fitting to municipalities with measured seroprevalence</h3>
 
-<p>A municipality was included in this first stage if it hosted a serosurvey in
-the present study, unconditionally, or if it had a published serosurvey and also
+<p>A municipality entered this first stage if it hosted a serosurvey in the
+present study, unconditionally, or if it had a published serosurvey and also
 recorded at least one hospitalization, at least one death, and at least one year
-of case data before the survey year. Reported cases and hospitalizations were
-given negative binomial likelihoods with an outcome-specific overdispersion
-parameter; deaths were given a Poisson likelihood, since an overdispersion
-parameter is not identifiable from counts this sparse. Serological observations
-entered as binomial draws on the predicted seroprevalence, with published
-age-banded results compared against the model prediction averaged over single
-years of age within the band. All four rate parameters are bounded to the unit
-interval and were otherwise given uniform priors; the overdispersion parameters
-were given half-normal(0, 10) priors.</p>
+of case data before the survey year. The second condition excludes
+municipalities in which the severe-outcome channels carry no information at all.
+Reported cases and hospitalizations were given negative binomial likelihoods
+with an outcome-specific overdispersion parameter. Deaths were given a Poisson
+likelihood, since an overdispersion parameter is not identifiable from counts
+this sparse. Serological observations entered as binomial draws on the predicted
+seroprevalence, with published age-banded results compared against the model
+prediction averaged over single years of age within the band. All four rate
+parameters are bounded to the unit interval and were otherwise given uniform
+priors; the overdispersion parameters were given half-normal(0, 10) priors.</p>
 
 <h3>Extrapolation to municipalities without measured seroprevalence</h3>
 
-<p>The annual force of infection and the reporting probability are not
-separately identifiable from reported case counts alone, because rescaling one
-can be absorbed by the other. Municipalities without measured seroprevalence
-therefore require an external constraint on the reporting probability, which we
-supplied as an informative prior interpolated from the municipalities fitted
-above. Municipal centroids were projected to EPSG:5880 and the prior location
-was obtained by inverse distance weighting:</p>
+<p>Reported case counts alone do not separate the annual force of infection from
+the reporting probability, because rescaling one can be absorbed by the other.
+Municipalities without measured seroprevalence therefore require an external
+constraint on the reporting probability, which we supplied as an informative
+prior interpolated from the municipalities fitted above. Municipal centroids
+were projected to the Brazil Polyconic coordinate system (EPSG:5880) and the
+prior location was obtained by inverse distance weighting:</p>
 
 <pre>
 d_{ij} = \max\bigl( \lVert x_i - x_j \rVert,\; 100\ \text{m} \bigr)
@@ -200,13 +237,14 @@ probability of municipality <i>j</i>. Because the median of a lognormal
 distribution is <code>\exp(\mu)</code>, the interpolated value was used directly
 as the location parameter with no variance correction.</p>
 
-<p>The prior scale was estimated rather than assumed. A between-municipality
-component was obtained by leave-one-out cross-validation: each municipality with
-measured seroprevalence was held out in turn, its reporting probability
-re-interpolated from the remainder, and the prediction error recorded. For the
-time-varying case reporting probability a within-municipality component was
-added, capturing year-to-year variation that no spatial interpolation can
-predict:</p>
+<p>The prior scale was estimated rather than assumed, so that the reported
+uncertainty reflects measured predictive error instead of a modeling choice. A
+between-municipality component was obtained by leave-one-out cross-validation:
+each municipality with measured seroprevalence was held out in turn, its
+reporting probability re-interpolated from the remainder, and the prediction
+error recorded. For the time-varying case reporting probability a
+within-municipality component was added, capturing year-to-year variation that
+no spatial interpolation can predict:</p>
 
 <pre>
 \sigma_{\text{between}} = \mathrm{SD}_j\bigl[ \log( \rho_j / \hat{\rho}_{-j} ) \bigr]
@@ -222,10 +260,10 @@ no within-municipality component.</p>
 <p>Every municipality with at least one confirmed case, excluding those already
 fitted above, was fitted independently under these priors. Municipalities with
 no confirmed cases were not fitted and were assigned a force of infection of
-zero. Two simplifications were adopted at this scale. All three outcomes were
-given Poisson likelihoods, and the case channel was taken as the sum of the
-three reporting pathways, on the assumption that hospitalized and fatal
-infections are also reported as cases:</p>
+zero. Two simplifications were adopted to make several thousand independent fits
+tractable. All three outcomes were given Poisson likelihoods, and the case
+channel was taken as the sum of the three reporting pathways, on the assumption
+that hospitalized and fatal infections are also reported as cases:</p>
 
 <pre>
 \mu^{\text{case}}_{a,t} = \bigl( \rho_t q_a + \rho^{\text{hosp}} h_a + \rho^{\text{death}} d_a \bigr)\, \lambda_t\, S_{a,t}
@@ -239,11 +277,12 @@ infections are also reported as cases:</p>
 </pre>
 
 <p>with analogous lognormal priors for <code>\rho^{\text{hosp}}</code> and
-<code>\rho^{\text{death}}</code>. Because hospitalizations and deaths are orders
-of magnitude rarer than reported cases, their log-likelihood contributions were
+<code>\rho^{\text{death}}</code>. Hospitalizations and deaths are orders of
+magnitude rarer than reported cases, so their log-likelihood contributions were
 weighted by the national ratios of total cases to total hospitalizations and to
-total deaths. These weights were computed once from national totals and applied
-identically to every municipality.</p>
+total deaths. Without this weighting the case channel would determine the
+posterior almost entirely. The weights were computed once from national totals
+and applied identically to every municipality.</p>
 
 <h3>Seroprevalence and susceptible population</h3>
 
@@ -258,25 +297,27 @@ S_i   = N_i \exp\bigl( -\textstyle\sum_t \lambda_{i,t} \bigr)
 <p>Point estimates are posterior means, and totals over municipalities are sums
 of those means, which is exact because expectation is linear. National and
 regional figures are reported as a share of population rather than as a median
-across municipalities: a third of municipalities recorded no confirmed case and
+across municipalities. A third of municipalities recorded no confirmed case and
 were assigned a seroprevalence of zero by assumption rather than by estimation,
 so a median across municipalities is sensitive to how many such municipalities
 are counted. Medians across municipalities are reported only when describing
-that distribution, and then over the municipalities actually fitted.</p>
+that distribution, and then only over the municipalities actually fitted.</p>
 
-<p>Credible intervals on state, regional and national totals were obtained by
-summing the municipality-level bounds within each group. Municipalities in the
-same group draw their reporting-probability prior from nearly the same anchor
-municipalities with nearly the same interpolation weights, so an error in that
-interpolation displaces them together rather than cancelling across them.
-Municipalities that were not fitted contribute their whole population with no
-uncertainty.</p>
+<p>Credible intervals on state, regional, and national totals were obtained by
+summing the municipality-level bounds within each group. This choice reflects
+how the uncertainty arises. Municipalities in the same group draw their
+reporting-probability prior from nearly the same anchor municipalities with
+nearly the same interpolation weights, so an error in that interpolation
+displaces them together rather than cancelling across them. Municipalities that
+were not fitted contribute their whole population with no uncertainty.</p>
 
 <h3>Sensitivity analyses</h3>
 
 <p>Two alternatives to the extrapolation were examined. In the first, the prior
 location was constructed from a published index of relative municipal
-surveillance capacity instead of from distance:</p>
+surveillance capacity instead of from distance, testing whether an explicit
+measure of ascertainment predicts reporting better than geographic proximity
+does:</p>
 
 <pre>
 \tilde{\rho}_i = \bar{\rho}_{\text{anchor}} \times \bigl( I_i / \bar{I}_{\text{anchor}} \bigr)
@@ -285,9 +326,10 @@ surveillance capacity instead of from distance:</p>
 <p>normalized by the mean index across the municipalities with measured
 seroprevalence, with the prior scale derived by the same leave-one-out
 procedure. In the second, the set of municipalities with measured seroprevalence
-was restricted to the eight capitals sampled in this study, so that the
-remaining published-serosurvey municipalities become predictions and
-extrapolation accuracy can be assessed where seroprevalence is known.</p>
+was restricted to the eight capitals sampled in this study. The remaining
+published-serosurvey municipalities then become predictions, which allows
+extrapolation accuracy to be assessed at sites where seroprevalence is
+known.</p>
 
 <h3>Implementation</h3>
 
@@ -296,11 +338,10 @@ extrapolation accuracy can be assessed where seroprevalence is known.</p>
 assessed by the potential scale reduction factor and by divergent transition
 counts. Municipalities that did not reach a potential scale reduction factor
 below 1.05 were refitted at a higher target acceptance rate (0.99) and with
-1,000 warmup iterations, which changes how the posterior is explored but not
-the posterior itself. After refitting, every municipality in the main analysis
-had a potential scale reduction factor of 1.07 or below and only one exceeded
-1.05; refitting changed the national susceptible population by less than
-0.01%.</p>
+1,000 warmup iterations, which changes how the posterior is explored but not the
+posterior itself. After refitting, every municipality in the main analysis had a
+potential scale reduction factor of 1.07 or below and only one exceeded 1.05.
+Refitting changed the national susceptible population by less than 0.01%.</p>
 
 <hr>
 
@@ -311,20 +352,25 @@ had a potential scale reduction factor of 1.07 or below and only one exceeded
 <p>For a fixed reported count, multiplying the force of infection by a constant
 and dividing the reporting probability by the same constant leaves the expected
 reported count essentially unchanged. Reported case data alone therefore
-identify the product of the two, not the factors separately. Serological data
-break this degeneracy by observing the cumulative depletion of susceptibles
-directly, which is why the first stage of the model is fitted only to
-municipalities where seroprevalence has been measured, and why municipalities
-without serology must borrow a reporting probability from them.</p>
+identify the product of the two quantities, not the factors separately. A
+municipality reporting a thousand cases is equally consistent with widespread
+transmission that is poorly ascertained and with limited transmission that is
+well ascertained, and these two readings imply very different remaining
+susceptibility. Serological data break the degeneracy by observing the
+cumulative depletion of susceptibles directly. This is why the first stage of
+the model is fitted only to municipalities where seroprevalence has been
+measured, and why municipalities without serology must borrow a reporting
+probability from them.</p>
 
 <h2>Estimating the prior scale by leave-one-out cross-validation</h2>
 
 <p>The prior scale was not assumed. Each municipality with measured
 seroprevalence was held out in turn, its reporting probability re-predicted from
 the remainder by the extrapolation method under test, and the prediction error
-recorded on the log scale. The standard deviation of these errors is both the
-between-municipality component of the prior scale and a direct measure of how
-well each extrapolation method generalizes.</p>
+recorded on the log scale. The standard deviation of these errors serves two
+purposes at once: it is the between-municipality component of the prior scale,
+and it is a direct measure of how well each extrapolation method generalizes to
+a municipality it has not seen.</p>
 
 <p><b>Supplementary Table X.</b> Leave-one-out prediction error on the log
 scale, and the resulting prior scale.</p>
@@ -339,27 +385,28 @@ scale, and the resulting prior scale.</p>
 <p>Surveillance capacity predicted the reporting probabilities of held-out
 municipalities better than distance did, for all three outcomes and by roughly a
 quarter. The smaller values for the eight-capital variant are not evidence of
-better generalization: they are computed over eight large capitals that resemble
-one another far more than the full set does, so the restricted range of the
-held-out set flatters them. Comparisons of leave-one-out error are meaningful
-only within a fixed set of held-out municipalities.</p>
+better generalization. They are computed over eight large capitals that resemble
+one another far more closely than the full set does, so the restricted range of
+the held-out set flatters them. Comparisons of leave-one-out error are
+meaningful only within a fixed set of held-out municipalities.</p>
 
-<p>The resulting prior scales are wide in absolute terms. This is intentional.
+<p>The resulting prior scales are wide in absolute terms, which is intentional.
 They are estimates of how poorly the reporting probability of an unobserved
 municipality can be predicted, and narrowing them would transfer that
-uncertainty from the reported interval into the point estimate.</p>
+uncertainty out of the reported interval and into the point estimate, where it
+would be invisible.</p>
 
 <h2>Two observation models across the two fitting stages</h2>
 
 <p>The first stage uses negative binomial likelihoods for cases and
 hospitalizations and a case channel of <code>\rho_t q_a \lambda_t S_{a,t}</code>.
-The national stage uses Poisson likelihoods throughout and additionally includes
-the hospitalization and death pathways in the case channel. Both differences are
+The national stage uses Poisson likelihoods throughout, and its case channel
+also includes the hospitalization and death pathways. Both differences are
 computational simplifications adopted so that several thousand municipalities
-could be fitted independently. The quantities the two stages share — the
-reporting probabilities that become the priors for the national stage — are
-produced under the first-stage model, so the simplification affects the
-municipalities being predicted rather than the information propagated to
+could be fitted independently. The quantities the two stages share are the
+reporting probabilities that become the priors for the national stage, and those
+are produced under the first-stage model. The simplification therefore affects
+the municipalities being predicted rather than the information propagated to
 them.</p>
 
 <h2>Likelihood weighting in the national stage</h2>
@@ -370,7 +417,7 @@ determine the posterior almost entirely and leave the severe-outcome reporting
 probabilities at their priors. Their contributions were therefore weighted by
 the national ratios of total cases to total hospitalizations and to total
 deaths. The weights are national constants applied identically to every
-municipality; municipality-specific weights were examined and rejected, because
+municipality. Municipality-specific weights were examined and rejected, because
 in small municipalities they are dominated by sampling noise in counts of one or
 two. No weighting was applied in the first stage, where the joint fit to
 serological data already constrains the reporting probabilities.</p>
@@ -378,38 +425,39 @@ serological data already constrains the reporting probabilities.</p>
 <h2>Aggregation over posterior draws</h2>
 
 <p>Quantities summed over age groups or municipalities were summed within each
-posterior draw before summarization, since the sum of per-component quantiles is
-not the quantile of the summed quantity; the former overstates the width of an
-aggregate interval, increasingly so as more components are summed. The fits
-retain the posterior draws of the model parameters, and every reported total is
-recomputed from them. Municipalities that were never fitted contribute their
-whole population to any total with no uncertainty and enter as a fixed
-offset.</p>
+posterior draw before summarization, because the sum of per-component quantiles
+is not the quantile of the summed quantity. Summing quantiles overstates the
+width of an aggregate interval, increasingly so as more components are summed,
+since it implicitly assumes that every component takes its extreme value
+together. The fits retain the posterior draws of the model parameters, and every
+reported total is recomputed from them. Municipalities that were never fitted
+contribute their whole population to any total with no uncertainty and enter as
+a fixed offset.</p>
 
 <h2>Convergence and the geometry of the posterior</h2>
 
-<p>Sampling difficulty in this model rises with the amount of case data, not
-with its scarcity. Among municipalities with fewer than ten confirmed cases,
-1.6% failed to reach a potential scale reduction factor below 1.01 under the
-default sampler settings; among those with more than a thousand cases, 56.3%
-did. The reason is structural. The force of infection and the reporting
-probability are identified only through their product, which the case counts
-pin down ever more tightly as counts grow, while the prior alone separates
-them. The posterior is therefore a ridge that becomes thinner, not shorter,
-as data accumulate, and a thin curved ridge is what a default step size
-explores poorly.</p>
+<p>Sampling difficulty in this model rises with the amount of case data rather
+than with its scarcity, which is the opposite of the usual pattern. Among
+municipalities with fewer than ten confirmed cases, 1.6% failed to reach a
+potential scale reduction factor below 1.01 under the default sampler settings;
+among those with more than a thousand cases, 56.3% did. The reason is
+structural. The force of infection and the reporting probability are identified
+only through their product, which the case counts constrain ever more tightly as
+counts grow, while the prior alone separates them. The posterior is therefore a
+ridge that becomes thinner, not shorter, as data accumulate, and a thin curved
+ridge is poorly explored by a step size tuned on its average width.</p>
 
-<p>The anchor municipalities are the exception that confirms the mechanism.
-They are among the largest in the country, yet their potential scale reduction
-factors reach only 1.059, because their serological data resolve the degeneracy
-directly rather than leaving it to the prior. The same feature that makes
-serology necessary for estimation also makes it visible in the sampling
-diagnostics.</p>
+<p>The anchor municipalities show the mechanism from the other side. They are
+among the largest in the country, and would be expected to sample worst, yet
+their potential scale reduction factors reach only 1.059. Their serological data
+resolve the degeneracy directly rather than leaving it to the prior. The feature
+that makes serology necessary for estimation is the same one that makes its
+absence visible in the sampling diagnostics.</p>
 
 <h2>Point estimates</h2>
 
 <p>Force of infection, seroprevalence, and susceptible population are reported
-as posterior means throughout, in the main analysis and both sensitivity
+as posterior means throughout, in the main analysis and in both sensitivity
 analyses. Reporting probabilities are reported as posterior medians wherever
 they feed the extrapolation, because the interpolated quantity is the median of
 a lognormal prior. The two conventions describe different quantities and are not
@@ -421,20 +469,31 @@ an inconsistency.</p>
 not fitted and were assigned a force of infection of zero, appearing in the
 exported tables as fully susceptible. Under the surveillance-capacity
 sensitivity analysis a small number of additional municipalities are unfitted
-because the surveillance index is unavailable for them; these are likewise
+because the surveillance index is unavailable for them, and these are likewise
 recorded with a force of infection of zero. Their contribution to national
-totals is negligible, but the label follows from missing covariate data rather
-than from an absence of transmission, and the two should not be read alike.</p>
+totals is negligible. The label nonetheless follows from missing covariate data
+rather than from an absence of transmission, and the two should not be read
+alike.</p>
 
 <hr>
 
-<h1 class="note">NOTES FOR THE AUTHOR — not for submission</h1>
+<h1 class="note">NOTES FOR THE AUTHOR (not for submission)</h1>
 
 <p class="note"><b>Provenance.</b> Every number above comes from the
 2026-08-26 extract in <code>manuscript/numbers/</code>, produced by
 <code>scripts/90_manuscript_numbers.R</code> and
 <code>scripts/41_aggregate_susceptible.R</code>. Re-run both after any refit and
 check these values before submission.</p>
+
+<p class="note"><b>Spelling.</b> This text uses US spelling to match the
+surrounding manuscript (hospitalization, normalized, colored). If the target
+journal or the corresponding author requires British spelling, it must be
+changed across the whole paper rather than in this section alone.</p>
+
+<p class="note"><b>Vaccine citation.</b> The closing Results paragraph refers to
+recently licensed chikungunya vaccines and is marked [ref needed]. Supply the
+citation and confirm the licensure status current at submission, or cut the
+clause; do not leave it unreferenced.</p>
 
 <p class="note"><b>State-level figures.</b> The Results text quotes regional
 totals only. Per-state susceptible populations are in
