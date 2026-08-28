@@ -68,8 +68,8 @@ p_map <- ggplot(map_df) +
     legend.direction       = "vertical",
     legend.background      = element_blank(),
     legend.key             = element_blank(),
-    legend.title           = element_text(size = 9),
-    legend.text            = element_text(size = 9),
+    legend.title           = element_text(size = 10),
+    legend.text            = element_text(size = 10),
     plot.margin            = margin(2, 2, 2, 2)
   )
 
@@ -106,12 +106,12 @@ p_state <- ggplot(state_df, aes(x = x_order)) +
                                            accuracy = 1),
                      expand = expansion(mult = c(0, 0.14))) +
   labs(x = "State", y = "Susceptible population") +
-  theme_bw(base_size = 9) +
+  theme_bw(base_size = 11) +
   theme(
     panel.grid.major.x = element_blank(),
     panel.grid.minor   = element_blank(),
     axis.text.x        = element_text(angle = 90, hjust = 1, vjust = 0.5,
-                                      size = 9)
+                                      size = 10)
   )
 
 # ── C. Municipality strip, fitted municipalities only ───────────────
