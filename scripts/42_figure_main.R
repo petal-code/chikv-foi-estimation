@@ -62,12 +62,13 @@ p_map <- ggplot(map_df) +
   theme_void(base_size = 11) +
   theme(
     legend.position        = "inside",
-    legend.position.inside = c(0.02, 0.03),
+    # legend.position.inside = c(0.02, 0.03),
+    legend.position.inside = c(0.05, 0.2),
     legend.justification   = c(0, 0),
     legend.direction       = "vertical",
     legend.background      = element_blank(),
     legend.key             = element_blank(),
-    legend.title           = element_text(size = 10),
+    legend.title           = element_text(size = 9),
     legend.text            = element_text(size = 9),
     plot.margin            = margin(2, 2, 2, 2)
   )
@@ -105,12 +106,12 @@ p_state <- ggplot(state_df, aes(x = x_order)) +
                                            accuracy = 1),
                      expand = expansion(mult = c(0, 0.14))) +
   labs(x = "State", y = "Susceptible population") +
-  theme_bw(base_size = 11) +
+  theme_bw(base_size = 9) +
   theme(
     panel.grid.major.x = element_blank(),
     panel.grid.minor   = element_blank(),
     axis.text.x        = element_text(angle = 90, hjust = 1, vjust = 0.5,
-                                      size = 7)
+                                      size = 9)
   )
 
 # ── C. Municipality strip, fitted municipalities only ───────────────
@@ -144,22 +145,20 @@ p_strip <- make_uf_strip(
 
 # ── Assemble ────────────────────────────────────────────────────────
 
-fig_main <- (p_map | p_state) / p_strip +
-  plot_layout(heights = c(1.15, 1)) +
-  plot_annotation(tag_levels = "A") &
-  theme(plot.tag = element_text(face = "bold", size = 14))
+# fig_main <- (p_map | p_state) / p_strip +
+#   plot_layout(heights = c(1.15, 1)) +
+#   plot_annotation(tag_levels = "A") &
+#   theme(plot.tag = element_text(face = "bold", size = 14))
 
 dir.create("figures/main", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/main/figure_main_susceptible.png", fig_main,
-       width = 13, height = 7.5, dpi = 500)
 
 ggsave("figures/main/panel_a_seroprevalence_map.png", p_map,
-       width = 6, height = 5.5, dpi = 500)
+       width = 4, height = 4, dpi = 1000)
 ggsave("figures/main/panel_b_state_susceptible.png", p_state,
-       width = 7, height = 4.5, dpi = 500)
+       width = 9, height = 4, dpi = 1000)
 ggsave("figures/main/panel_c_municipality_strip.png", p_strip,
-       width = 13, height = 3.5, dpi = 500)
+       width = 13, height = 4, dpi = 1000)
 
 cat("\nCounts for the caption — these differ and must not be conflated:\n")
 cat("  panel A, all municipalities            :", nrow(csv_main), "\n")
