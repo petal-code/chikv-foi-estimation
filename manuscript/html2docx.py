@@ -1,10 +1,88 @@
 #!/usr/bin/env python3
 """Convert the restricted HTML subset used for the manuscript text into a docx."""
-import re, sys, zipfile
+import os, re, shutil, subprocess, sys, tempfile, zipfile
 from html.parser import HTMLParser
 from xml.sax.saxutils import escape
 
-W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+W = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+     'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"')
+
+
+def find_pandoc():
+    if os.environ.get("PANDOC") and shutil.which(os.environ["PANDOC"]):
+        return shutil.which(os.environ["PANDOC"])
+    if shutil.which("pandoc"):
+        return shutil.which("pandoc")
+    try:
+        import pypandoc
+        return pypandoc.get_pandoc_path()
+    except Exception:
+        return None
+
+
+def build_omml(lines):
+    """LaTeX -> Word native equations (OMML), one per line, via pandoc.
+
+    Returns a list aligned with `lines`, or [] if pandoc is unavailable or the
+    round trip does not produce exactly one equation per line. Callers fall
+    back to monospace LaTeX source, so a missing pandoc degrades rather than
+    fails.
+    """
+    pandoc = find_pandoc()
+    if not pandoc or not lines:
+        return []
+    with tempfile.TemporaryDirectory() as td:
+        src, dst = os.path.join(td, "eq.md"), os.path.join(td, "eq.docx")
+        with open(src, "w", encoding="utf-8") as f:
+            f.write("\n\n".join("$$%s$$" % l for l in lines))
+        try:
+            subprocess.run([pandoc, src, "-o", dst], check=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            doc = zipfile.ZipFile(dst).read("word/document.xml").decode("utf-8")
+        except Exception:
+            return []
+    blocks = re.findall(r"<m:oMathPara>.*?</m:oMathPara>", doc, re.S)
+    return blocks if len(blocks) == len(lines) else []
+
+
+def is_math(text):
+    """<code> holds either math or a software name / file path. Math carries a
+    backslash, a subscript or a superscript; paths and package names do not."""
+    if "/" in text or "." in text:
+        return False
+    return any(ch in text for ch in ("\\", "_", "^"))
+
+
+def build_omml_inline(exprs):
+    """Same round trip as build_omml, for inline math inside running text."""
+    pandoc = find_pandoc()
+    if not pandoc or not exprs:
+        return []
+    with tempfile.TemporaryDirectory() as td:
+        src, dst = os.path.join(td, "inl.md"), os.path.join(td, "inl.docx")
+        with open(src, "w", encoding="utf-8") as f:
+            f.write("\n\n".join("$%s$" % e for e in exprs))
+        try:
+            subprocess.run([pandoc, src, "-o", dst], check=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            doc = zipfile.ZipFile(dst).read("word/document.xml").decode("utf-8")
+        except Exception:
+            return []
+    blocks = re.findall(r"<m:oMath>.*?</m:oMath>", doc, re.S)
+    return blocks if len(blocks) == len(exprs) else []
+
+
+def collect_inline_math(html):
+    """<code> spans holding math, in document order."""
+    return [c for c in re.findall(r"<code>(.*?)</code>", html, re.S) if is_math(c)]
+
+
+def collect_equations(html):
+    """Equation lines from every <pre> block, in document order."""
+    lines = []
+    for blk in re.findall(r"<pre>(.*?)</pre>", html, re.S):
+        lines += [l.strip() for l in blk.split("\n") if l.strip()]
+    return lines
 
 def run(text, bold=False, ital=False, mono=False, color=None, preserve=False):
     if text == "":
@@ -38,6 +116,12 @@ class Conv(HTMLParser):
         self.tbl = None
         self.row = None
         self.cell = None
+        self.pre_buf = []
+        self.omml = []
+        self.eq_i = 0
+        self.code_buf = None
+        self.omml_inline = []
+        self.inl_i = 0
 
     def fmt(self):
         return dict(
@@ -74,6 +158,8 @@ class Conv(HTMLParser):
             self.body.append(para([run("")], spacing=False))
         elif tag in ("b", "strong", "i", "em", "code"):
             self.stack.append(tag)
+            if tag == "code":
+                self.code_buf = []
         elif tag == "br":
             pass
 
@@ -85,7 +171,16 @@ class Conv(HTMLParser):
         elif tag == "p":
             self.body.append(para(self.runs)); self.runs = []; self.block = None
         elif tag == "pre":
-            self.runs = []; self.block = None
+            for line in [l.strip() for l in "".join(self.pre_buf).split("\n")]:
+                if not line:
+                    continue
+                if self.eq_i < len(self.omml):
+                    self.body.append("<w:p>%s</w:p>" % self.omml[self.eq_i])
+                else:
+                    self.body.append(
+                        para([run(line, mono=True, preserve=True)], mono=True))
+                self.eq_i += 1
+            self.pre_buf = []; self.runs = []; self.block = None
         elif tag in ("td", "th"):
             if tag in self.stack: self.stack.remove(tag)
             self.row.append(self.runs); self.runs = []; self.cell = None
@@ -94,16 +189,26 @@ class Conv(HTMLParser):
         elif tag == "table":
             self.body.append(self.render_table()); self.tbl = None
         elif tag in ("b", "strong", "i", "em", "code"):
+            if tag == "code" and self.code_buf is not None:
+                text = "".join(self.code_buf); self.code_buf = None
+                if is_math(text):
+                    if self.inl_i < len(self.omml_inline):
+                        self.runs.append(self.omml_inline[self.inl_i])
+                    else:
+                        self.runs.append(run(text, mono=True, preserve=True))
+                    self.inl_i += 1
+                else:
+                    self.runs.append(run(text, mono=True, preserve=True))
             if tag in self.stack: self.stack.remove(tag)
         if tag == "p" and "note" in self.stack:
             self.stack.remove("note")
 
     def handle_data(self, data):
         if self.block == "pre":
-            for line in data.split("\n"):
-                if line.strip() == "" and not self.body:
-                    continue
-                self.body.append(para([run(line, mono=True, preserve=True)], mono=True))
+            self.pre_buf.append(data)
+            return
+        if self.code_buf is not None:
+            self.code_buf.append(data)
             return
         if self.block is None and self.cell is None:
             return
@@ -174,7 +279,10 @@ DOC_RELS = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 def main(src, dst):
     html = open(src, encoding="utf-8").read()
     html = html[html.index("<body>") + 6 : html.index("</body>")]
-    c = Conv(); c.feed(html)
+    c = Conv()
+    c.omml = build_omml(collect_equations(html))
+    c.omml_inline = build_omml_inline(collect_inline_math(html))
+    c.feed(html)
     body = "".join(c.body)
     sect = ('<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>'
             '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>')
