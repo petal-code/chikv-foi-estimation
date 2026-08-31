@@ -6,10 +6,7 @@ figures and tables.
 
 | File | Contents |
 |---|---|
-| `methods.md` | the Methods subsections belonging to this analysis |
-| `supplementary_methods.md` | the Supplementary Methods block |
-| `figures_and_tables.md` | which script output becomes which numbered item |
-| `results.md` | the Results section (not yet written) |
+| `methods.md`, `supplementary_methods.md` | superseded earlier draft, kept only until the age-decoding section is restored to `manuscript_text.html` |
 | `numbers/<date>/` | output of `scripts/90_manuscript_numbers.R`, one directory per run |
 | `manuscript_text.html` | the Results, Figure 4 caption, Methods and Supplementary Methods, as source |
 | `html2docx.py` | renders that source to `.docx` |
@@ -27,9 +24,13 @@ script still runs and leaves the LaTeX as monospace text.
 
 ## Numbering
 
-Supplementary figures are **SX1, SX2, …** and supplementary tables **STX1, STX2, …**.
-The numbering is deliberately independent of the collaborators' — theirs shifts
-between drafts, so items are renumbered only at assembly.
+Supplementary figures are **SX1 … SX36** and supplementary tables **SY1 … SY9**,
+independent of the collaborators' numbering, which shifts between drafts; items
+are renumbered only at assembly. `R/supplementary.R` holds the figure registry
+and is the single place a number maps to a file, so a change there has to be
+matched in `supplementary_captions.html`.
+
+Municipality-level results ship as data files rather than numbered tables.
 
 ## Where numbers come from
 

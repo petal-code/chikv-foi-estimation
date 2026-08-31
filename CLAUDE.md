@@ -252,34 +252,29 @@ the surveillance-capacity distribution. Do not present it as an equally valid al
 │  │                     # region/state maps, colour schemes, ggplot themes
 │  ├─ data_sinan.R       # SINAN load + parse -> df_national
 │  ├─ data_population.R  # population load + age grouping
-│  ├─ data_serology.R    # blood-donor + Cuiabá + published serosurvey parsing
 │  ├─ age_multipliers.R  # q[a], h[a], d[a]
 │  ├─ stan_data.R        # build_stan_data for anchor and national variants
-│  ├─ extract.R          # posterior -> tidy summaries, derived quantities
-│  └─ plotting.R         # make_uf_strip, make_prior_dist_plot, map themes
+│  ├─ fit_national.R     # one municipality, fitted on a cluster worker
+│  ├─ draws.R            # posterior draws: extract, harmonise, aggregate
+│  ├─ plotting.R         # map themes, make_uf_strip, shared colour bins
+│  └─ supplementary.R    # SX registry and save_supp(); the only writer
+│                        # into figures/supplementary/
 ├─ stan/
 │  ├─ anchor.stan
 │  └─ national.stan
 ├─ scripts/
-│  ├─ 00_download_sinan.R
-│  ├─ 01_describe_data.R
-│  ├─ 10_fit_anchor.R
-│  ├─ 11_vis_anchor.R
+│  ├─ 01_describe_cases.R … 05_describe_data_availability.R
+│  ├─ 10_fit_anchor.R  11_vis_anchor.R  12_vis_anchor_ratios.R
 │  ├─ 20_prior_idw.R
-│  ├─ 30_fit_national.R
-│  ├─ 31_vis_national.R
-│  ├─ 40_export_susceptible.R
-│  ├─ 50_sens1_prior.R
-│  ├─ 51_sens1_fit.R
-│  ├─ 52_sens1_export.R
-│  ├─ 60_sens2_prior.R
-│  ├─ 61_sens2_fit.R
-│  ├─ 62_sens2_export.R
-│  ├─ 70_compare_sens1.R
-│  ├─ 71_compare_sens2.R
-│  ├─ 80_diag_age_structure.R
-│  ├─ 81_diag_surveil_correlation.R
+│  ├─ 30_fit_national.R  31_vis_national.R  32_refit_unconverged.R
+│  ├─ 40_export_susceptible.R  41_aggregate_susceptible.R  42_figure_main.R
+│  ├─ 50_sens1_prior.R  51_sens1_sigma.R  52_sens1_fit.R
+│  │  53_sens1_vis.R    54_sens1_export.R
+│  ├─ 60_sens2_prior.R  61_sens2_fit.R  62_sens2_export.R  63_sens2_vis.R
+│  ├─ 70_compare_sens1.R  71_compare_sens2.R  72_compare_sens2_anchors.R
+│  ├─ 80_diag_hospitalisation.R
 │  └─ 90_manuscript_numbers.R
+├─ run_all.R        # execution order; run_stage("<name>")
 ├─ data/            # gitignored
 ├─ results/         # gitignored except small summary tables
 ├─ figures/         # gitignored
@@ -320,7 +315,7 @@ These are settled preferences. Follow them; do not relitigate them.
   we tried X", no commented-out dead code.
 - **Visualisation scripts do not call `print()` on ggplot objects.** Build the object, `ggsave()`
   it, move on. Printing is slow and nobody looks at it.
-- **All figures 500 dpi.**
+- **Figures are 500 dpi, except the supplement at 1000** (`supp_dpi` in `R/supplementary.R`).
 - **Point estimates are posterior medians**, with two established exceptions that must be left
   alone: the calibration scatter and the three method-comparison scatters use posterior means.
 - **Aggregation over draws:** sum-of-quantiles is not quantile-of-sums. Where a quantity is
