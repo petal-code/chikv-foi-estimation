@@ -139,59 +139,6 @@ p_prior_rho_death_median <- ggplot(map_prior) +
   ) +
   theme_map
 
-# Overrides the shared version: this variant draws no anchor overlay.
-make_prior_dist_plot <- function(median_vec, sigma, y_label, y_labels_fn, y_max) {
-  
-  mu_vec <- log(median_vec)
-  lo_vec <- qlnorm(0.025, mu_vec, sigma)
-  hi_vec <- pmin(qlnorm(0.975, mu_vec, sigma), y_max)
-  
-  df <- prior_tbl %>%
-    mutate(median_val = median_vec, prior_lo = lo_vec, prior_hi = hi_vec) %>%
-    arrange(median_val) %>%
-    mutate(x_order = row_number())
-  
-  ggplot(df) +
-    geom_linerange(
-      aes(x = x_order, ymin = prior_lo, ymax = prior_hi),
-      color = "grey70", linewidth = 0.2, alpha = 0.2
-    ) +
-    geom_point(
-      aes(x = x_order, y = median_val),
-      color = "grey50", size = 0.3, alpha = 0.3
-    ) +
-    scale_y_continuous(
-      labels = y_labels_fn,
-      limits = c(0, y_max),
-      expand = expansion(mult = c(0, 0))
-    ) +
-    scale_x_continuous(breaks = NULL) +
-    labs(x = "Municipality (sorted by prior median)", y = y_label) +
-    theme_bw(base_size = fig_base_size) +
-    theme(panel.grid.minor   = element_blank(),
-          panel.grid.major.x = element_blank())
-}
-
-p_prior_rho_dist <- make_prior_dist_plot(
-  prior_tbl$prior_rho_median, sigma = 1,
-  y_label = "Case reporting probability", y_labels_fn = number_format(accuracy = 0.001),
-  y_max = 1
-)
-
-p_prior_rho_hosp_dist <- make_prior_dist_plot(
-  prior_tbl$prior_rho_hosp_median, sigma = 0.1,
-  y_label = "Hospitalization reporting probability", y_labels_fn = number_format(accuracy = 0.001),
-  y_max = 0.1
-)
-
-p_prior_rho_death_dist <- make_prior_dist_plot(
-  prior_tbl$prior_rho_death_median, sigma = 0.1,
-  y_label = "Death reporting probability", y_labels_fn = number_format(accuracy = 0.0001),
-  y_max = 0.1
-)
-
-dir.create("figures/C2ext_surveil", showWarnings = FALSE, recursive = TRUE)
-
 dir.create("results", showWarnings = FALSE)
 saveRDS(prior_tbl, "results/prior_rho_surveil.rds")
 cat("Prior table saved to results/prior_rho_surveil.rds\n")
@@ -201,9 +148,6 @@ cat("Rows:", nrow(prior_tbl), "\n")
 
 cat("\nSupplementary figures:\n")
 
-save_supp(14, (p_prior_rho_median | p_prior_rho_hosp_median |
-               p_prior_rho_death_median) /
-              p_prior_rho_dist / p_prior_rho_hosp_dist /
-              p_prior_rho_death_dist +
-              plot_layout(heights = c(1.3, 1, 1, 1)),
-          width = 10, height = 14)
+save_supp(14, p_prior_rho_median | p_prior_rho_hosp_median |
+              p_prior_rho_death_median,
+          width = 18, height = 5)
