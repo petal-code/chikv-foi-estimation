@@ -11,8 +11,8 @@ pre { margin-left: 24pt; }
 <h1>CHIKV susceptible population: manuscript text</h1>
 
 <p><i>Text for the two [Youngsuk] slots in "Seroprevalence of chikungunya virus
-infection in Brazil between 2023 and 2025", plus the Figure 4 caption and the
-Supplementary Methods block. Equations are given as LaTeX source. Values in
+infection in Brazil between 2023 and 2025", plus the Figure 4 caption.
+Equations are given as LaTeX source. Values in
 square brackets are placeholders to be filled from the current extract in
 <code>manuscript/numbers/</code>; they are not typed from memory.</i></p>
 
@@ -311,136 +311,6 @@ had a potential scale reduction factor of 1.07 or below and only one exceeded
 
 <hr>
 
-<h1>SUPPLEMENTARY METHODS</h1>
-
-<h2>Why the reporting probability requires an external constraint</h2>
-
-<p>For a fixed reported count, multiplying the force of infection by a constant
-and dividing the reporting probability by the same constant leaves the expected
-reported count essentially unchanged. Reported case data alone therefore
-identify the product of the two, not the factors separately. Serological data
-break this degeneracy by observing the cumulative depletion of susceptibles
-directly, which is why the first stage of the model is fitted only to
-municipalities where seroprevalence has been measured, and why municipalities
-without serology must borrow a reporting probability from them.</p>
-
-<h2>Estimating the prior scale by leave-one-out cross-validation</h2>
-
-<p>The prior scale was not assumed. Each municipality with measured
-seroprevalence was held out in turn, its reporting probability re-predicted from
-the remainder by the extrapolation method under test, and the prediction error
-recorded on the log scale. The standard deviation of these errors is both the
-between-municipality component of the prior scale and a direct measure of how
-well each extrapolation method generalizes.</p>
-
-<p><b>Supplementary Table X.</b> Leave-one-out prediction error on the log
-scale, and the resulting prior scale.</p>
-
-<table border="1" cellspacing="0" cellpadding="4">
-<tr><th>Extrapolation</th><th>Municipalities</th><th>LOO case</th><th>LOO hosp</th><th>LOO death</th><th>Prior SD case</th><th>Prior SD hosp</th><th>Prior SD death</th></tr>
-<tr><td>Distance (main analysis)</td><td>16</td><td>1.321</td><td>1.729</td><td>1.478</td><td>2.007</td><td>1.729</td><td>1.478</td></tr>
-<tr><td>Surveillance capacity</td><td>16</td><td>0.976</td><td>1.355</td><td>1.098</td><td>1.799</td><td>1.355</td><td>1.098</td></tr>
-<tr><td>Distance, eight capitals</td><td>8</td><td>0.653</td><td>0.662</td><td>1.117</td><td>1.446</td><td>0.662</td><td>1.117</td></tr>
-</table>
-
-<p>Surveillance capacity predicted the reporting probabilities of held-out
-municipalities better than distance did, for all three outcomes and by roughly a
-quarter. The smaller values for the eight-capital variant are not evidence of
-better generalization: they are computed over eight large capitals that resemble
-one another far more than the full set does, so the restricted range of the
-held-out set flatters them. Comparisons of leave-one-out error are meaningful
-only within a fixed set of held-out municipalities.</p>
-
-<p>The resulting prior scales are wide in absolute terms. This is intentional.
-They are estimates of how poorly the reporting probability of an unobserved
-municipality can be predicted, and narrowing them would transfer that
-uncertainty from the reported interval into the point estimate.</p>
-
-<h2>Two observation models across the two fitting stages</h2>
-
-<p>The first stage uses negative binomial likelihoods for cases and
-hospitalizations and a case channel of <code>\rho_t q_a \lambda_t S_{a,t}</code>.
-The national stage uses Poisson likelihoods throughout, and its case channel also
-includes the hospitalization and death pathways. Both differences are
-computational simplifications adopted so that several thousand municipalities
-could be fitted independently. The quantities the two stages share are the
-reporting probabilities that become the priors for the national stage, and those
-are produced under the first-stage model. The simplification therefore affects
-the municipalities being predicted rather than the information propagated to
-them.</p>
-
-<h2>Likelihood weighting in the national stage</h2>
-
-<p>Hospitalizations and deaths are orders of magnitude rarer than reported
-cases, so an unweighted joint likelihood would allow the case channel to
-determine the posterior almost entirely and leave the severe-outcome reporting
-probabilities at their priors. Their contributions were therefore weighted by
-the national ratios of total cases to total hospitalizations and to total
-deaths. The weights are national constants applied identically to every
-municipality; municipality-specific weights were examined and rejected, because
-in small municipalities they are dominated by sampling noise in counts of one or
-two. No weighting was applied in the first stage, where the joint fit to
-serological data already constrains the reporting probabilities.</p>
-
-<h2>Aggregation over posterior draws</h2>
-
-<p>Quantities summed over age groups or municipalities were summed within each
-posterior draw before summarization, since the sum of per-component quantiles is
-not the quantile of the summed quantity; the former overstates the width of an
-aggregate interval, increasingly so as more components are summed. The fits
-retain the posterior draws of the model parameters, and every reported total is
-recomputed from them. Municipalities that were never fitted contribute their
-whole population to any total with no uncertainty and enter as a fixed
-offset.</p>
-
-<h2>Convergence and the geometry of the posterior</h2>
-
-<p>Sampling difficulty in this model rises with the amount of case data, not
-with its scarcity. Among municipalities with fewer than ten confirmed cases,
-1.6% failed to reach a potential scale reduction factor below 1.01 under the
-default sampler settings; among those with more than a thousand cases, 56.3%
-did. The reason is structural. The force of infection and the reporting
-probability are identified only through their product, which the case counts
-pin down ever more tightly as counts grow, while the prior alone separates
-them. The posterior is therefore a ridge that becomes thinner, not shorter,
-as data accumulate, and a thin curved ridge is what a default step size
-explores poorly.</p>
-
-<p>The anchor municipalities are the exception that confirms the mechanism.
-They are among the largest in the country, yet their potential scale reduction
-factors reach only 1.059, because their serological data resolve the degeneracy
-directly rather than leaving it to the prior. The same feature that makes
-serology necessary for estimation also makes it visible in the sampling
-diagnostics.</p>
-
-<h2>Point estimates</h2>
-
-<p>Force of infection, seroprevalence, and susceptible population are reported
-as posterior means throughout, in the main analysis and both sensitivity
-analyses. Reporting probabilities are reported as posterior medians wherever
-they feed the extrapolation, because the interpolated quantity is the median of
-a lognormal prior. The two conventions describe different quantities and are not
-an inconsistency.</p>
-
-<h2>Municipalities not fitted</h2>
-
-<p>Municipalities with no confirmed chikungunya case over the study period were
-not fitted and were assigned a force of infection of zero, appearing in the
-exported tables as fully susceptible.</p>
-
-<p>Under the surveillance-capacity sensitivity analysis, eight municipalities
-that the main analysis fits are unfitted and are recorded in the same way, and
-together they hold 653,082 people, 0.32% of the 2015 population. None of the
-eight has a value in the published surveillance index, and all eight are islands
-or narrow coastal peninsulas, so that missingness is systematic rather than
-random and it acts to overstate the susceptible population; Niter&oacute;i alone
-accounts for 506,326 of the total. The two kinds of unfitted municipality
-are not drawn alike: one with no confirmed case is shown in the lowest
-seroprevalence category, since a force of infection of zero is the estimate,
-whereas one with no surveillance index is shown as not estimated, since nothing
-was estimated for it at all.</p>
-
-<hr>
 
 <h1 class="note">NOTES FOR THE AUTHOR (not for submission)</h1>
 
@@ -459,10 +329,7 @@ numbers here are written without S to match the running text. The items
 referenced are Figure S5B (anchor municipalities), Figure S6 (surveillance-capacity
 sensitivity), Figure S7 (eight-capital sensitivity) and Table S13 (population at
 risk by state, main and both sensitivity analyses). Caption and in-text numbering
-should be harmonised across the whole paper at assembly. The leave-one-out table
-in the Supplementary Methods is still labelled "Supplementary Table X"; the host
-supplement currently ends at Table S13, so it becomes S14 unless the collaborators
-renumber.</p>
+should be harmonised across the whole paper at assembly.</p>
 
 <p class="note"><b>Section heading.</b> The Results heading is the one already in
 the host draft, "Reconstruct the CHIKV susceptibility landscape at the municipal
