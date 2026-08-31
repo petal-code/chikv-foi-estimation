@@ -8,9 +8,11 @@
 
 # adapt_delta = NULL leaves CmdStan's own default in place, so the existing
 # fit scripts are unchanged; the refit script raises it for municipalities
-# whose chains did not mix.
+# whose chains did not mix. iter_sampling defaults to the value every fit
+# script has always used, so exposing it changes nothing already run.
 fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT,
-                                adapt_delta = NULL, iter_warmup = 500) {
+                                adapt_delta = NULL, iter_warmup = 500,
+                                iter_sampling = 500) {
   cat("Fitting municipality:", muni_code, "\n")
   
   stan_data_j <- tryCatch(
@@ -33,7 +35,7 @@ fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT,
       chains          = 4,
       parallel_chains = n_cores,
       iter_warmup     = iter_warmup,
-      iter_sampling   = 500,
+      iter_sampling   = iter_sampling,
       adapt_delta     = adapt_delta,
       refresh         = 0,
       show_messages   = FALSE
