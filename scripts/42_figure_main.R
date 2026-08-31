@@ -22,7 +22,7 @@ library(patchwork)
 source("R/constants.R")   # region_colors, region_order
 source("R/plotting.R")    # sero_breaks, sero_labels, sero_colors
 
-BASE_SIZE <- 10
+BASE_SIZE <- 11
 
 # Mainland Brazil. The municipal geometry carries the Atlantic islands, which
 # push the bounding box roughly six degrees east of Ponta do Seixas and leave a
@@ -69,7 +69,7 @@ p_map <- ggplot(map_df) +
   theme_void(base_size = BASE_SIZE) +
   theme(
     legend.position        = "inside",
-    legend.position.inside = c(0.05, 0.2),
+    legend.position.inside = c(0.2, 0.1),
     legend.justification   = c(0, 0),
     legend.direction       = "vertical",
     legend.background      = element_blank(),
