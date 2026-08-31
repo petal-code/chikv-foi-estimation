@@ -267,24 +267,20 @@ probability. Points are posterior means and the dashed line is y = x.</p>
 <td>susceptible_population_national.csv</td></tr>
 
 <tr><td>SY9</td>
-<td>Estimated CHIKV seroprevalence and susceptible population by municipality</td>
-<td>IBGE code; municipality; state; region; 2015 population; seroprevalence at the end of 2025 with 90% credible interval; susceptible population with 90% credible interval</td>
-<td>susceptible_population_municipality*.csv</td></tr>
-
-<tr><td>SY10</td>
-<td>Posterior probability that each municipality exceeds seroprevalence and susceptibility thresholds</td>
-<td>IBGE code; state; region; probability that seroprevalence exceeds 25%, 50% and 75%; probability that the susceptible fraction exceeds 50%</td>
-<td>municipality_threshold_probabilities*.csv</td></tr>
-
-<tr><td>SY11</td>
 <td>Agreement between the main analysis and each sensitivity analysis</td>
 <td>Comparison; municipalities; Spearman's rank correlation; Pearson correlation; median difference</td>
 <td>method_agreement.csv</td></tr>
 </table>
 
-<p>SY6, SY7, SY9 and SY10 exist for each of the three analyses. Either carry an
-analysis column or split into SY6a to SY6c. SY3 is already set as a table inside
-the Supplementary Methods and should take its number there.</p>
+<p>SY6 and SY7 carry an analysis column covering the main analysis and both
+sensitivity analyses. SY3 is already set as a table inside the Supplementary
+Methods and should take its number there.</p>
+
+<p>Municipality-level results are supplied as data files rather than as numbered
+tables: estimated seroprevalence and susceptible population for all 5,570
+municipalities, and the posterior probability that each municipality exceeds the
+seroprevalence and susceptibility thresholds, each for the main analysis and both
+sensitivity analyses.</p>
 
 <hr>
 

@@ -132,22 +132,6 @@ def build(d):
           num(RHAT_ALL[k]["all_05"]), num(RHAT_ALL[k]["div"])]
          for k, lab in order]))
 
-    n = read(d, "national_susceptible.csv")
-    S.append(table(
-        "Table SY8. Estimated national CHIKV susceptible population at the end "
-        "of 2025 under the main analysis and the two sensitivity analyses. "
-        "Credible intervals are obtained by summing the municipality-level "
-        "bounds.",
-        ["Analysis", "Municipalities", "Municipalities fitted",
-         "2015 population (millions)",
-         "Susceptible population (millions)", "95% credible interval",
-         "Susceptible (%)", "Seroprevalence (%)"],
-        [[LABEL.get(r["analysis"], r["analysis"]), num(r["n_municipalities"]),
-          num(r["n_fitted"]), mil(r["population_2015"]), mil(r["mean"]),
-          f'{mil(r["q2.5_summed"])} to {mil(r["q97.5_summed"])}',
-          f'{float(r["susceptible_pct"]):.1f}',
-          f'{100 - float(r["susceptible_pct"]):.1f}'] for r in n]))
-
     # SY6 and SY7 are built only when 41_aggregate_susceptible.R's state and
     # region exports have been copied into the extract directory. Column names
     # are matched by pattern so a rename upstream does not silently drop them.
@@ -193,9 +177,25 @@ def build(d):
             if tag == "region": rows = [r[:2] + r[3:] for r in rows]
             S.append(table(cap, hdr, rows))
 
+    n = read(d, "national_susceptible.csv")
+    S.append(table(
+        "Table SY8. Estimated national CHIKV susceptible population at the end "
+        "of 2025 under the main analysis and the two sensitivity analyses. "
+        "Credible intervals are obtained by summing the municipality-level "
+        "bounds.",
+        ["Analysis", "Municipalities", "Municipalities fitted",
+         "2015 population (millions)",
+         "Susceptible population (millions)", "95% credible interval",
+         "Susceptible (%)", "Seroprevalence (%)"],
+        [[LABEL.get(r["analysis"], r["analysis"]), num(r["n_municipalities"]),
+          num(r["n_fitted"]), mil(r["population_2015"]), mil(r["mean"]),
+          f'{mil(r["q2.5_summed"])} to {mil(r["q97.5_summed"])}',
+          f'{float(r["susceptible_pct"]):.1f}',
+          f'{100 - float(r["susceptible_pct"]):.1f}'] for r in n]))
+
     m = read(d, "method_agreement.csv")
     S.append(table(
-        "Table SY11. Agreement between the main analysis and the sensitivity "
+        "Table SY9. Agreement between the main analysis and the sensitivity "
         "analyses at the municipal level, for seroprevalence at the end of 2025.",
         ["Comparison", "Municipalities", "Spearman's rank correlation",
          "Pearson correlation", "Median difference (percentage points)"],
@@ -218,13 +218,9 @@ def main(d, out):
     body = "\n\n<hr>\n\n".join(build(d))
     tail = ('\n\n<hr>\n\n<h1 class="note">NOTES FOR THE AUTHOR '
             '(not for submission)</h1>\n\n'
-            '<p class="note"><b>Tables SY6, SY7, SY9 and SY10 are not built '
-            'here.</b> They need results/susceptible_population_state*.csv, '
-            'results/susceptible_population_region*.csv, '
-            'results/susceptible_population_municipality*.csv and '
-            'results/municipality_threshold_probabilities*.csv, which '
-            '41_aggregate_susceptible.R writes but 90_manuscript_numbers.R does '
-            'not copy into the extract.</p>\n\n'
+            '<p class="note"><b>Municipality-level results are supplied as data '
+            'files, not as numbered tables.</b> results/susceptible_population_municipality*.csv and '
+            'results/municipality_threshold_probabilities*.csv are 5,570 rows each and ship alongside the supplement.</p>\n\n'
             '<p class="note"><b>Table SY5.</b> The four-parameter R-hat columns '
             'are transcribed into build_tables.py from a separate check, '
             'because 90_manuscript_numbers.R records the force of infection '
