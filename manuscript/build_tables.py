@@ -14,7 +14,7 @@ import csv, os, sys
 RHAT_ALL = {
     "main":    dict(n=3806, lam_max=1.0657, lam_01=326, lam_05=1,
                     all_max=1.0764, all_01=399, all_05=2, div=188),
-    "sens1":   dict(n=3797, lam_max=1.0497, lam_01=364, lam_05=0,
+    "sens1":   dict(n=3798, lam_max=1.0497, lam_01=364, lam_05=0,
                     all_max=1.0561, all_01=409, all_05=2, div=184),
     "sens2":   dict(n=3814, lam_max=1.0593, lam_01=308, lam_05=1,
                     all_max=1.0610, all_01=372, all_05=1, div=112),

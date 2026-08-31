@@ -382,6 +382,18 @@ cat("4. Convergence at national scale is not uniform: ",
     fits$n_divergent_gt0[1], " have at least one divergent transition.\n",
     "   Report this rather than quoting the maximum alone.\n", sep = "")
 
+# 41_aggregate_susceptible.R writes the state and region tables straight to
+# results/. They are the source of two supplementary tables, so a dated extract
+# that omits them cannot rebuild the supplement on its own.
+agg <- list.files("results", full.names = TRUE,
+                  pattern = "^susceptible_population_(state|region)[a-z0-9_]*\\.csv$")
+if (length(agg)) {
+  file.copy(agg, out_dir, overwrite = TRUE)
+  cat("\nAggregate tables copied into the extract:", length(agg), "files\n")
+} else {
+  cat("\nNo state or region tables found; run 41_aggregate_susceptible.R first\n")
+}
+
 cat("\n")
 rule("END")
 cat("Written to", out_dir, "\n")
