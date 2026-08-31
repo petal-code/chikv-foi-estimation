@@ -309,6 +309,16 @@ muni_year_grid <- expand_grid(
   year         = years
 )
 
+# Two kinds of municipality go unfitted here and they must not be drawn alike.
+# One has no confirmed case, so a force of infection of zero is the estimate and
+# it belongs in the lowest category. The other has no surveillance capacity
+# index, so no prior could be built and nothing was estimated at all; filling
+# those with zero would draw them as fully susceptible. They are left missing
+# and the fill scales render them as not estimated.
+no_index_codes <- setdiff(muni_geo$co_municipio, prior_tbl$co_municipio)
+cat("Municipalities with no surveillance index, drawn as not estimated:",
+    length(no_index_codes), "\n\n")
+
 map_sero_df <- muni_geo %>%
   left_join(
     muni_year_grid %>%
@@ -316,7 +326,8 @@ map_sero_df <- muni_geo %>%
         sero_full %>% select(co_municipio, year, seroprev = seroprev_mean),
         by = c("co_municipio", "year")
       ) %>%
-      mutate(seroprev = replace_na(seroprev, 0)),
+      mutate(seroprev = if_else(co_municipio %in% no_index_codes,
+                                NA_real_, replace_na(seroprev, 0))),
     by = "co_municipio"
   )
 
@@ -328,7 +339,8 @@ map_foi_df <- muni_geo %>%
   left_join(
     muni_year_grid %>%
       left_join(foi_annual_df, by = c("co_municipio", "year")) %>%
-      mutate(foi_mean = replace_na(foi_mean, 0)),
+      mutate(foi_mean = if_else(co_municipio %in% no_index_codes,
+                                NA_real_, replace_na(foi_mean, 0))),
     by = "co_municipio"
   )
 
@@ -419,7 +431,7 @@ p_foi_map <- ggplot(map_foi_df) +
     trans  = "log10",
     name   = "FOI",
     labels = number_format(accuracy = 0.0001),
-    limits = foi_limits
+    limits = foi_limits, na.value = "grey85"
   ) +
   theme_map +
   theme(legend.position = "right")
@@ -432,7 +444,7 @@ p_foi_map_final <- ggplot(map_foi_df %>% filter(year == max(years))) +
     trans  = "log10",
     name   = "FOI",
     labels = number_format(accuracy = 0.0001),
-    limits = foi_limits
+    limits = foi_limits, na.value = "grey85"
   ) +
   theme_map +
   theme(legend.position = "right")
@@ -469,7 +481,8 @@ p_foi_anim <- ggplot(map_foi_df) +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(
     option = "plasma", trans = "log10", name = "FOI",
-    labels = number_format(accuracy = 0.0001), limits = foi_limits
+    labels = number_format(accuracy = 0.0001), limits = foi_limits,
+    na.value = "grey85"
   ) +
   labs(title = "{current_frame}") +
   theme_map +

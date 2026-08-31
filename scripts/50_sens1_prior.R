@@ -52,6 +52,13 @@ surveil_raw <- read_excel(
 
 cat("Surveillance data rows:", nrow(surveil_raw), "\n")
 
+# The published file carries two polygons that are not municipalities, Lagoa
+# Mirim and Lagoa dos Patos, whose 7-digit codes both collapse to 430000. They
+# match nothing in the geometry and are dropped by the join below, but a
+# duplicated key on the right of a left_join would silently multiply rows, so
+# the assumption is checked rather than assumed.
+stopifnot(!any(duplicated(surveil_raw$co_municipio)))
+
 # The index is relative and capped at 1, so it is normalised by its mean over
 # the gold-standard municipalities, not by the national maximum: a municipality
 # with typical anchor surveillance capacity gets the mean anchor UF. Dividing
@@ -84,6 +91,8 @@ prior_tbl <- muni_geo %>%
 
 cat("Prior table rows (surveillance-matched municipalities):",
     nrow(prior_tbl), "\n")
+cat("Municipalities with no surveillance index:",
+    nrow(muni_geo) - nrow(prior_tbl), "\n")
 cat("Prior rho median range:       ",
     round(range(prior_tbl$prior_rho_median), 4), "\n")
 cat("Prior rho_hosp median range:  ",
