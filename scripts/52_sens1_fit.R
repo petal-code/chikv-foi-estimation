@@ -151,7 +151,18 @@ for (chunk_idx in seq_len(n_chunks)) {
 stopCluster(cl)
 
 cat("\nSuccessful fits:", length(results_full_surveil), "/",
-    length(target_munis_full), "\n\n")
+    length(target_munis_full), "\n")
+
+# A fit that errors returns NULL and drops out silently. The count above shows
+# that something is missing but not what, so the municipalities are named here.
+failed <- setdiff(as.character(target_munis_full), names(results_full_surveil))
+if (length(failed)) {
+  cat("Fits that did not complete:", length(failed), "\n")
+  print(muni_case_totals %>% filter(as.character(co_municipio) %in% failed))
+} else {
+  cat("No fit failures.\n")
+}
+cat("\n")
 
 saveRDS(results_full_surveil, "results/chikv_national_full_surveil.rds")
 
