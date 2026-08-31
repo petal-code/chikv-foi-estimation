@@ -298,4 +298,4 @@ save_supp(15, (p_prior_rho_median | p_prior_rho_hosp_median |
               p_prior_rho_dist / p_prior_rho_hosp_dist /
               p_prior_rho_death_dist +
               plot_layout(heights = c(1.3, 1, 1, 1)),
-          width = 15, height = 20)
+          width = 10, height = 14)
