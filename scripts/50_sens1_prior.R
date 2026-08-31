@@ -198,7 +198,7 @@ cat("Rows:", nrow(prior_tbl), "\n")
 
 cat("\nSupplementary figures:\n")
 
-save_supp(10, (p_prior_rho_median | p_prior_rho_hosp_median |
+save_supp(14, (p_prior_rho_median | p_prior_rho_hosp_median |
                p_prior_rho_death_median) /
               p_prior_rho_dist / p_prior_rho_hosp_dist /
               p_prior_rho_death_dist +

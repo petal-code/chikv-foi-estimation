@@ -237,6 +237,6 @@ p_foi_compare <- ggplot(foi_compare, aes(x = foi_16, y = foi_8)) +
 
 cat("\nSupplementary figures:\n")
 
-save_supp(31, (p_case_compare | p_hosp_compare | p_death_compare) /
+save_supp(35, (p_case_compare | p_hosp_compare | p_death_compare) /
               (p_sero_compare | p_foi_compare),
           width = 15, height = 10)

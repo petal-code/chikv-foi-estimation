@@ -172,4 +172,4 @@ dir.create("figures/C3_compare_cohort8", showWarnings = FALSE, recursive = TRUE)
 
 cat("\nSupplementary figures:\n")
 
-save_supp(32, p_sero_other8 | p_uf_other8, width = 12, height = 5)
+save_supp(36, p_sero_other8 | p_uf_other8, width = 12, height = 5)

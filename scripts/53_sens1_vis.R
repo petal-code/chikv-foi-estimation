@@ -254,31 +254,6 @@ p_uf_reporting <- make_uf_strip(
   number_format(accuracy = 0.01), c(0, NA)
 )
 
-inverse_uf <- map_dfr(results_merged_surveil, function(res) {
-  total_true <- sum(res$true_inf$mean)
-  total_true_q5      <- sum(res$true_inf$q5)
-  total_true_q95      <- sum(res$true_inf$q95)
-  total_obs           <- sum(res$cases_obs$obs_cases)
-  
-  tibble(
-    co_municipio = res$true_inf$co_municipio[1],
-    uf_mean    = total_true / total_obs,
-    uf_lo        = total_true_q5 / total_obs,
-    uf_hi        = total_true_q95 / total_obs
-  )
-}) %>%
-  mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
-  left_join(uf_map,     by = "uf_code") %>%
-  left_join(region_map, by = "abbrev_state") %>%
-  mutate(region = factor(region, levels = region_order)) %>%
-  filter(!is.na(region)) %>%
-  arrange(region, uf_mean) %>%
-  mutate(x_order = row_number())
-
-p_uf_inverse <- make_uf_strip(
-  inverse_uf, "[Total true infections] / [Total cases]",
-  number_format(accuracy = 0.1), c(0, NA)
-)
 
 # ══════════════════════════════════════════════════════════════════
 # Seroprevalence and FOI — municipality-year data
@@ -410,15 +385,6 @@ p_sero_map <- ggplot(map_sero_df) +
   theme_map +
   theme(legend.position = "right")
 
-p_sero_map_final <- ggplot(map_sero_df %>% filter(year == max(years))) +
-  geom_sf(aes(fill = seroprev_bin), color = NA) +
-  coord_sf(xlim = c(-75, -34)) +
-  scale_fill_manual(
-    values = sero_colors, name = "Seroprevalence",
-    drop = FALSE, na.value = "grey85"
-  ) +
-  theme_map +
-  theme(legend.position = "right")
 
 # ══════════════════════════════════════════════════════════════════
 # FOI — annual multi-panel map (2015–2025, 2x6, log scale)
@@ -438,18 +404,6 @@ p_foi_map <- ggplot(map_foi_df) +
   theme_map +
   theme(legend.position = "right")
 
-p_foi_map_final <- ggplot(map_foi_df %>% filter(year == max(years))) +
-  geom_sf(aes(fill = pmax(foi_mean, 1e-5)), color = NA) +
-  coord_sf(xlim = c(-75, -34)) +
-  scale_fill_viridis_c(
-    option = "plasma",
-    trans  = "log10",
-    name   = "FOI",
-    labels = number_format(accuracy = 0.0001),
-    limits = foi_limits, na.value = "grey85"
-  ) +
-  theme_map +
-  theme(legend.position = "right")
 
 # ══════════════════════════════════════════════════════════════════
 # GIF versions — seroprevalence and FOI, one frame per year
@@ -508,9 +462,9 @@ anim_save("figures/C3_surveil/foi_annual.gif", anim_foi)
 
 cat("\nSupplementary figures:\n")
 
-save_supp(18, p_calib,                              width = 12, height = 4, tag = FALSE)
-save_supp(19, p_uf_case / p_uf_hosp / p_uf_death,   width = 12, height = 9)
-save_supp(20, p_uf_reporting / p_uf_inverse,        width = 12, height = 6)
-save_supp(21, p_uf_sero / p_uf_foi,                 width = 12, height = 6)
-save_supp(22, p_sero_map,                           width = 12, height = 4, tag = FALSE)
-save_supp(23, p_foi_map / p_foi_map_final,          width = 12, height = 10)
+save_supp(22, p_calib,                            width = 12, height = 4, tag = FALSE)
+save_supp(23, p_uf_case / p_uf_hosp / p_uf_death, width = 12, height = 9)
+save_supp(24, p_uf_reporting,                     width = 12, height = 3, tag = FALSE)
+save_supp(25, p_uf_sero / p_uf_foi,               width = 12, height = 6)
+save_supp(26, p_sero_map,                         width = 12, height = 4, tag = FALSE)
+save_supp(27, p_foi_map,                          width = 12, height = 4, tag = FALSE)

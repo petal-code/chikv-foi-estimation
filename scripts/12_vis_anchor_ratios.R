@@ -73,5 +73,5 @@ cat("\nThese must match the STAGE 1 ratio block of 90_manuscript_numbers.R.\n")
 
 cat("\nSupplementary figures:\n")
 
-save_supp(8, p_ratio_case_hosp | p_ratio_case_death | p_ratio_hosp_death,
+save_supp(12, p_ratio_case_hosp | p_ratio_case_death | p_ratio_hosp_death,
           width = 15, height = 4.5)

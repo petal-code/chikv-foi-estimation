@@ -387,13 +387,16 @@ dir.create("figures/C2", showWarnings = FALSE, recursive = TRUE)
 
 cat("\nSupplementary figures:\n")
 
-save_supp(1, p_case_ppc / p_hosp_ppc / p_death_ppc,
-          width = 11, height = 24)
-save_supp(2, p_case_age_cum / p_hosp_age_cum / p_death_age_cum,
-          width = 11, height = 24)
-save_supp(3, p_sero_pop,      width = 11, height = 8,   tag = FALSE)
-save_supp(4, p_sero_a_age,    width = 11, height = 8,   tag = FALSE)
-save_supp(5, p_foi,           width = 11, height = 8,   tag = FALSE)
-save_supp(6, p_rho / (p_rho_hosp | p_rho_death),
-          width = 11, height = 13)
-save_supp(7, p_rep_frac_cum,  width = 7,  height = 4.5, tag = FALSE)
+save_supp(1,  p_case_ppc,      width = 11, height = 8,   tag = FALSE)
+save_supp(2,  p_hosp_ppc,      width = 11, height = 8,   tag = FALSE)
+save_supp(3,  p_death_ppc,     width = 11, height = 8,   tag = FALSE)
+save_supp(4,  p_case_age_cum,  width = 11, height = 8,   tag = FALSE)
+save_supp(5,  p_hosp_age_cum,  width = 11, height = 8,   tag = FALSE)
+save_supp(6,  p_death_age_cum, width = 11, height = 8,   tag = FALSE)
+save_supp(7,  p_sero_pop,      width = 11, height = 8,   tag = FALSE)
+save_supp(8,  p_sero_a_age,    width = 11, height = 8,   tag = FALSE)
+save_supp(9,  p_foi,           width = 11, height = 8,   tag = FALSE)
+save_supp(10, p_rho / (p_rho_hosp | p_rho_death) +
+              plot_layout(heights = c(2, 1)),
+          width = 11, height = 12)
+save_supp(11, p_rep_frac_cum,  width = 7,  height = 4.5, tag = FALSE)
