@@ -1,8 +1,10 @@
 library(tidyverse)
 library(scales)
 library(ggpubr)
+library(patchwork)
 
 source("R/constants.R")
+source("R/supplementary.R")
 
 results_full_idw     <- readRDS("results/chikv_national_full.rds")
 results_full_surveil <- readRDS("results/chikv_national_full_surveil.rds")
@@ -86,13 +88,6 @@ p_death_compare <- ggplot(compare_df, aes(x = death_idw, y = death_surveil)) +
 
 dir.create("figures/C3_compare", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/C3_compare/case_uf_idw_vs_surveil.png",  p_case_compare,
-       width = 6, height = 5, dpi = 500)
-ggsave("figures/C3_compare/hosp_uf_idw_vs_surveil.png",  p_hosp_compare,
-       width = 6, height = 5, dpi = 500)
-ggsave("figures/C3_compare/death_uf_idw_vs_surveil.png", p_death_compare,
-       width = 6, height = 5, dpi = 500)
-
 sero_idw <- map_dfr(results_full_idw, function(res) {
   res$lambda %>%
     arrange(year) %>%
@@ -165,7 +160,10 @@ p_foi_compare <- ggplot(foi_compare, aes(x = foi_idw, y = foi_surveil)) +
        y = "FOI, time-averaged (surveillance-based)") +
   theme_scatter
 
-ggsave("figures/C3_compare/sero_final_idw_vs_surveil.png", p_sero_compare,
-       width = 6, height = 5, dpi = 500)
-ggsave("figures/C3_compare/foi_mean_idw_vs_surveil.png",   p_foi_compare,
-       width = 6, height = 5, dpi = 500)
+# ── Supplementary figure ────────────────────────────────────────────
+
+cat("\nSupplementary figures:\n")
+
+save_supp(30, (p_case_compare | p_hosp_compare | p_death_compare) /
+              (p_sero_compare | p_foi_compare),
+          width = 15, height = 10)

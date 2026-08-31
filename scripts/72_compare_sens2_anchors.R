@@ -1,7 +1,9 @@
 library(tidyverse)
 library(scales)
+library(patchwork)
 
 source("R/constants.R")
+source("R/supplementary.R")
 
 cohort_muni_codes <- c(310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340)
 
@@ -166,7 +168,8 @@ p_uf_other8 <- ggplot(uf_compare_long,
 
 dir.create("figures/C3_compare_cohort8", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/C3_compare_cohort8/sero_other8_direct_vs_extrap.png", p_sero_other8,
-       width = 8, height = 5, dpi = 500)
-ggsave("figures/C3_compare_cohort8/uf_other8_direct_vs_extrap.png", p_uf_other8,
-       width = 10, height = 4, dpi = 500)
+# ── Supplementary figure ────────────────────────────────────────────
+
+cat("\nSupplementary figures:\n")
+
+save_supp(32, p_sero_other8 | p_uf_other8, width = 12, height = 5)

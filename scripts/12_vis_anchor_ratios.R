@@ -17,6 +17,10 @@
 
 library(tidyverse)
 library(scales)
+library(patchwork)
+
+source("R/constants.R")
+source("R/supplementary.R")
 
 results <- readRDS("results/chikv_results.rds")
 
@@ -59,12 +63,15 @@ p_ratio_hosp_death <- make_ratio_plot(
 
 dir.create("figures/C2", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/C2/ratio_case_hosp.png",  p_ratio_case_hosp,  width = 7, height = 4.5, dpi = 500)
-ggsave("figures/C2/ratio_case_death.png", p_ratio_case_death, width = 7, height = 4.5, dpi = 500)
-ggsave("figures/C2/ratio_hosp_death.png", p_ratio_hosp_death, width = 7, height = 4.5, dpi = 500)
-
 cat("Median across anchors of the draw-level mean ratio:\n")
 cat("  case / hosp :", signif(median(uf_ratio_all$ratio_case_hosp_mean),  4), "\n")
 cat("  case / death:", signif(median(uf_ratio_all$ratio_case_death_mean), 4), "\n")
 cat("  hosp / death:", signif(median(uf_ratio_all$ratio_hosp_death_mean), 4), "\n")
 cat("\nThese must match the STAGE 1 ratio block of 90_manuscript_numbers.R.\n")
+
+# ── Supplementary figure ────────────────────────────────────────────
+
+cat("\nSupplementary figures:\n")
+
+save_supp(8, p_ratio_case_hosp | p_ratio_case_death | p_ratio_hosp_death,
+          width = 15, height = 4.5)

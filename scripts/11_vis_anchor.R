@@ -1,6 +1,8 @@
 library(tidyverse)
+library(patchwork)
 
 source("R/constants.R")
+source("R/supplementary.R")
 
 load("data/cohort/Brazil_CHIKV serology survey_Nov 2023.RData")
 load("data/cohort/Brazil_CHIKV serology survey_Jun 2024.RData")
@@ -381,16 +383,17 @@ p_rep_frac_cum <- reporting_frac_cum %>%
 
 dir.create("figures/C2", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/C2/case_ppc.png",           p_case_ppc,        width = 11, height = 8,   dpi = 500)
-ggsave("figures/C2/case_age_cum.png",       p_case_age_cum,    width = 11, height = 8, dpi = 500)
-ggsave("figures/C2/hosp_ppc.png",           p_hosp_ppc,        width = 11, height = 8,   dpi = 500)
-ggsave("figures/C2/hosp_age_cum.png",       p_hosp_age_cum,    width = 11, height = 8, dpi = 500)
-ggsave("figures/C2/death_ppc.png",          p_death_ppc,       width = 11, height = 8,   dpi = 500)
-ggsave("figures/C2/death_age_cum.png",      p_death_age_cum,   width = 11, height = 8, dpi = 500)
-ggsave("figures/C2/sero_pop.png",           p_sero_pop,        width = 11, height = 8,   dpi = 500)
-ggsave("figures/C2/sero_a_age.png",         p_sero_a_age,      width = 11, height = 8,   dpi = 500)
-ggsave("figures/C2/foi.png",                p_foi,             width = 11, height = 8,   dpi = 500)
-ggsave("figures/C2/rho.png",                p_rho,             width = 11, height = 8,   dpi = 500)
-ggsave("figures/C2/rho_hosp.png",           p_rho_hosp,        width = 7, height = 4.5,   dpi = 500)
-ggsave("figures/C2/rho_death.png",          p_rho_death,       width = 7, height = 4.5,   dpi = 500)
-ggsave("figures/C2/reporting_frac_cum.png", p_rep_frac_cum,    width = 7, height = 4.5,   dpi = 500)
+# ── Supplementary figures ───────────────────────────────────────────
+
+cat("\nSupplementary figures:\n")
+
+save_supp(1, p_case_ppc / p_hosp_ppc / p_death_ppc,
+          width = 11, height = 24)
+save_supp(2, p_case_age_cum / p_hosp_age_cum / p_death_age_cum,
+          width = 11, height = 24)
+save_supp(3, p_sero_pop,      width = 11, height = 8,   tag = FALSE)
+save_supp(4, p_sero_a_age,    width = 11, height = 8,   tag = FALSE)
+save_supp(5, p_foi,           width = 11, height = 8,   tag = FALSE)
+save_supp(6, p_rho / (p_rho_hosp | p_rho_death),
+          width = 11, height = 13)
+save_supp(7, p_rep_frac_cum,  width = 7,  height = 4.5, tag = FALSE)

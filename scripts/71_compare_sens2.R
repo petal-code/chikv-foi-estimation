@@ -1,8 +1,10 @@
 library(tidyverse)
 library(scales)
 library(ggpubr)
+library(patchwork)
 
 source("R/constants.R")
+source("R/supplementary.R")
 
 results_full_16 <- readRDS("results/chikv_national_full.rds")
 results_full_8  <- readRDS("results/chikv_national_full_cohort8.rds")
@@ -121,13 +123,6 @@ p_death_compare <- ggplot(compare_df, aes(x = death_16, y = death_8)) +
 
 dir.create("figures/C3_compare_cohort8", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/C3_compare_cohort8/case_uf_16_vs_8.png",  p_case_compare,
-       width = 6, height = 5, dpi = 500)
-ggsave("figures/C3_compare_cohort8/hosp_uf_16_vs_8.png",  p_hosp_compare,
-       width = 6, height = 5, dpi = 500)
-ggsave("figures/C3_compare_cohort8/death_uf_16_vs_8.png", p_death_compare,
-       width = 6, height = 5, dpi = 500)
-
 # ══════════════════════════════════════════════════════════════════
 # Seroprevalence (final year) and FOI (time-averaged)
 # ══════════════════════════════════════════════════════════════════
@@ -238,7 +233,10 @@ p_foi_compare <- ggplot(foi_compare, aes(x = foi_16, y = foi_8)) +
        y = "FOI, time-averaged (8-cohort extrapolation)") +
   theme_scatter
 
-ggsave("figures/C3_compare_cohort8/sero_final_16_vs_8.png", p_sero_compare,
-       width = 6, height = 5, dpi = 500)
-ggsave("figures/C3_compare_cohort8/foi_mean_16_vs_8.png",   p_foi_compare,
-       width = 6, height = 5, dpi = 500)
+# ── Supplementary figure ────────────────────────────────────────────
+
+cat("\nSupplementary figures:\n")
+
+save_supp(31, (p_case_compare | p_hosp_compare | p_death_compare) /
+              (p_sero_compare | p_foi_compare),
+          width = 15, height = 10)

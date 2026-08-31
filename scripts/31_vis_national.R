@@ -4,9 +4,11 @@ library(sf)
 library(viridis)
 library(gganimate)
 library(gifski)
+library(patchwork)
 
 source("R/constants.R")
 source("R/plotting.R")
+source("R/supplementary.R")
 
 results_full <- readRDS("results/chikv_national_full.rds")
 prior_tbl    <- readRDS("results/prior_rho_idw.rds")
@@ -489,20 +491,13 @@ anim_save("figures/C3/foi_annual.gif", anim_foi)
 # Save static figures
 # ══════════════════════════════════════════════════════════════════
 
-ggsave("figures/C3/calibration_case_hosp_death.png", p_calib,
-       width = 12, height = 4, dpi = 500)
-ggsave("figures/C3/uf_case_strip.png",       p_uf_case,       width = 12, height = 3, dpi = 500)
-ggsave("figures/C3/uf_hosp_strip.png",       p_uf_hosp,       width = 12, height = 3, dpi = 500)
-ggsave("figures/C3/uf_death_strip.png",      p_uf_death,      width = 12, height = 3, dpi = 500)
-ggsave("figures/C3/uf_reporting_strip.png",  p_uf_reporting,  width = 12, height = 3, dpi = 500)
-ggsave("figures/C3/uf_inverse_strip.png",    p_uf_inverse,    width = 12, height = 3, dpi = 500)
-ggsave("figures/C3/uf_sero_strip.png",       p_uf_sero,       width = 12, height = 3, dpi = 500)
-ggsave("figures/C3/uf_foi_strip.png",        p_uf_foi,        width = 12, height = 3, dpi = 500)
-ggsave("figures/C3/seroprevalence_map_annual.png", p_sero_map,
-       width = 12, height = 4, dpi = 500)
-ggsave("figures/C3/seroprevalence_map_final_year.png", p_sero_map_final,
-       width = 7, height = 6, dpi = 500)
-ggsave("figures/C3/foi_map_annual.png", p_foi_map,
-       width = 12, height = 4, dpi = 500)
-ggsave("figures/C3/foi_map_final_year.png", p_foi_map_final,
-       width = 7, height = 6, dpi = 500)
+# ── Supplementary figures ───────────────────────────────────────────
+
+cat("\nSupplementary figures:\n")
+
+save_supp(12, p_calib,                              width = 12, height = 4, tag = FALSE)
+save_supp(13, p_uf_case / p_uf_hosp / p_uf_death,   width = 12, height = 9)
+save_supp(14, p_uf_reporting / p_uf_inverse,        width = 12, height = 6)
+save_supp(15, p_uf_sero / p_uf_foi,                 width = 12, height = 6)
+save_supp(16, p_sero_map,                           width = 12, height = 4, tag = FALSE)
+save_supp(17, p_foi_map / p_foi_map_final,          width = 12, height = 10)

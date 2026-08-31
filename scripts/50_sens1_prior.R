@@ -3,9 +3,11 @@ library(readxl)
 library(sf)
 library(viridis)
 library(scales)
+library(patchwork)
 
 source("R/constants.R")
 source("R/plotting.R")
+source("R/supplementary.R")
 
 results <- readRDS("results/chikv_results.rds")
 fitted_muni_codes <- as.integer(names(results))
@@ -187,14 +189,18 @@ p_prior_rho_death_dist <- make_prior_dist_plot(
 
 dir.create("figures/C2ext_surveil", showWarnings = FALSE, recursive = TRUE)
 
-ggsave("figures/C2ext_surveil/prior_rho_mean.png",       p_prior_rho_median,       width = 6, height = 5, dpi = 500)
-ggsave("figures/C2ext_surveil/prior_rho_hosp_mean.png",  p_prior_rho_hosp_median,  width = 6, height = 5, dpi = 500)
-ggsave("figures/C2ext_surveil/prior_rho_death_mean.png", p_prior_rho_death_median, width = 6, height = 5, dpi = 500)
-ggsave("figures/C2ext_surveil/prior_rho_dist.png",         p_prior_rho_dist,         width = 12, height = 5, dpi = 500)
-ggsave("figures/C2ext_surveil/prior_rho_hosp_dist.png",    p_prior_rho_hosp_dist,    width = 12, height = 5, dpi = 500)
-ggsave("figures/C2ext_surveil/prior_rho_death_dist.png",   p_prior_rho_death_dist,   width = 12, height = 5, dpi = 500)
-
 dir.create("results", showWarnings = FALSE)
 saveRDS(prior_tbl, "results/prior_rho_surveil.rds")
 cat("Prior table saved to results/prior_rho_surveil.rds\n")
 cat("Rows:", nrow(prior_tbl), "\n")
+
+# ── Supplementary figure ────────────────────────────────────────────
+
+cat("\nSupplementary figures:\n")
+
+save_supp(10, (p_prior_rho_median | p_prior_rho_hosp_median |
+               p_prior_rho_death_median) /
+              p_prior_rho_dist / p_prior_rho_hosp_dist /
+              p_prior_rho_death_dist +
+              plot_layout(heights = c(1.3, 1, 1, 1)),
+          width = 15, height = 20)
