@@ -3,7 +3,7 @@
 PROVENANCE
 ========================================================================
 Extracted: 2026-08-31 
-Commit:    6c4f059 
+Commit:    62c50ef 
 
 # A tibble: 13 × 2
    file                                                    modified        
@@ -244,6 +244,8 @@ CAVEATS TO CARRY INTO THE TEXT
 4. Convergence at national scale is not uniform: 326 of 3806 main-analysis municipalities
    have an R-hat above 1.01 and 188 have at least one divergent transition.
    Report this rather than quoting the maximum alone.
+
+Aggregate tables copied into the extract: 6 files
 
 
 ========================================================================
