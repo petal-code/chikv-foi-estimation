@@ -54,13 +54,6 @@ surveil_raw <- read_excel(
 
 cat("Surveillance data rows:", nrow(surveil_raw), "\n")
 
-# The published file carries two polygons that are not municipalities, Lagoa
-# Mirim and Lagoa dos Patos, whose 7-digit codes both collapse to 430000. They
-# match nothing in the geometry and are dropped by the join below, but a
-# duplicated key on the right of a left_join would silently multiply rows, so
-# the assumption is checked rather than assumed.
-stopifnot(!any(duplicated(surveil_raw$co_municipio)))
-
 # The index is relative and capped at 1, so it is normalised by its mean over
 # the gold-standard municipalities, not by the national maximum: a municipality
 # with typical anchor surveillance capacity gets the mean anchor UF. Dividing
@@ -80,6 +73,16 @@ muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L) %>%
   st_drop_geometry() %>%
   select(co_municipio)
+
+# The published file carries more rows than Brazil has municipalities: it
+# includes Lagoa Mirim and Lagoa dos Patos, whose 7-digit codes both collapse to
+# 430000 under the conversion above. They match nothing in the geometry and drop
+# out of the join. What would matter is a duplicated key that does match, since
+# that multiplies rows on the right of a left_join, so that is what is checked.
+matched <- surveil_raw$co_municipio[surveil_raw$co_municipio %in% muni_geo$co_municipio]
+stopifnot(!any(duplicated(matched)))
+cat("Surveillance rows matching a municipality:", length(matched),
+    "| unmatched:", nrow(surveil_raw) - length(matched), "\n")
 
 prior_tbl <- muni_geo %>%
   left_join(surveil_raw, by = "co_municipio") %>%
