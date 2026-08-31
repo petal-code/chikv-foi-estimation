@@ -63,18 +63,20 @@ def build(d):
 
     a = read(d, "stage1_anchors.csv")
     S.append(table(
-        "Table SY1. Reported counts and estimated parameters for the 16 "
-        "municipalities with measured seroprevalence, 2015 to 2025.",
-        ["Municipality", "IBGE code", "Cases", "Hospitalizations", "Deaths",
+        "Table SY1. Estimated parameters for the 16 municipalities with measured "
+        "seroprevalence, 2015 to 2025. Reporting probabilities are defined at the "
+        "age group where the national age-specific relative risk profile equals "
+        "one, and are constant over the period for hospitalization and death. "
+        "R-hat is the largest potential scale reduction factor across the "
+        "monitored parameters.",
+        ["Municipality", "IBGE code",
          "Case reporting probability", "Hospitalization reporting probability",
          "Death reporting probability", "Mean force of infection",
-         "Seroprevalence at end of 2025 (%)", "Maximum R-hat",
-         "Divergent transitions"],
-        [[r["Municipality"], r["co_municipio"], num(r["n_cases"]),
-          num(r["n_hosp"]), num(r["n_death"]),
+         "Seroprevalence at end of 2025 (%)", "R-hat"],
+        [[r["Municipality"], r["co_municipio"],
           sig(r["rho_case"]), sig(r["rho_hosp"]), sig(r["rho_death"]),
           sig(r["foi_mean"]), pct(r["sero_final"]),
-          f'{float(r["max_rhat"]):.3f}', num(r["n_divergent"])] for r in a]))
+          f'{float(r["max_rhat"]):.3f}'] for r in a]))
 
     t = read(d, "stage1_reporting_ratios.csv")
     def ci(r, k): return (f'{sig(r[k+"_mean"])} '
@@ -91,16 +93,15 @@ def build(d):
 
     l = read(d, "stage2_loo_and_sigma.csv")
     S.append(table(
-        "Table SY3. Leave-one-out prediction error on the log scale and the "
-        "resulting prior scale, by extrapolation method.",
-        ["Extrapolation", "Municipalities held out", "LOO error, case",
-         "LOO error, hospitalization", "LOO error, death",
-         "Within-municipality variance, case", "Prior SD, case",
-         "Prior SD, hospitalization", "Prior SD, death"],
-        [[LABEL.get(r["analysis"], r["analysis"]), r["n_anchors"],
-          sig(r["loo_case"], 4), sig(r["loo_hosp"], 4), sig(r["loo_death"], 4),
-          sig(r["within_case"], 4), sig(r["sigma_case"], 4),
-          sig(r["sigma_hosp"], 4), sig(r["sigma_death"], 4)] for r in l]))
+        "Table SY3. Prior scale for the reporting probabilities, by "
+        "extrapolation method. Each value is the standard deviation on the log "
+        "scale, estimated by leave-one-out cross-validation across the "
+        "municipalities with measured seroprevalence rather than assumed.",
+        ["Extrapolation", "Prior SD, case", "Prior SD, hospitalization",
+         "Prior SD, death"],
+        [[LABEL.get(r["analysis"], r["analysis"])] +
+         [f'{float(r[k]):.3f}'
+          for k in ("sigma_case", "sigma_hosp", "sigma_death")] for r in l]))
 
     p = read(d, "stage2_prior_ranges.csv")
     S.append(table(
@@ -118,19 +119,17 @@ def build(d):
              ("sens1",   "National fit, surveillance capacity"),
              ("sens2",   "National fit, eight capitals")]
     S.append(table(
-        "Table SY5. Convergence of the fitted models. R-hat is the potential "
-        "scale reduction factor, taken as the maximum over the annual force of "
-        "infection alone and over all four monitored parameters, the force of "
-        "infection and the three reporting probabilities.",
-        ["Model", "Municipalities", "Maximum R-hat, force of infection",
-         "Above 1.01", "Above 1.05", "Maximum R-hat, all parameters",
-         "Above 1.01", "Above 1.05",
+        "Table SY5. Convergence of the fitted models. R-hat is the largest "
+        "potential scale reduction factor across the four monitored parameters, "
+        "the annual force of infection and the three reporting probabilities. "
+        "Nine municipalities have no surveillance capacity index and are not "
+        "fitted under that extrapolation.",
+        ["Model", "Municipalities", "Maximum R-hat", "R-hat above 1.01",
+         "R-hat above 1.05",
          "Municipalities with any divergent transition"],
-        [[lab, num(RHAT_ALL[k]["n"]), f'{RHAT_ALL[k]["lam_max"]:.3f}',
-          num(RHAT_ALL[k]["lam_01"]), num(RHAT_ALL[k]["lam_05"]),
-          f'{RHAT_ALL[k]["all_max"]:.3f}', num(RHAT_ALL[k]["all_01"]),
-          num(RHAT_ALL[k]["all_05"]), num(RHAT_ALL[k]["div"])]
-         for k, lab in order]))
+        [[lab, num(RHAT_ALL[k]["n"]), f'{RHAT_ALL[k]["all_max"]:.3f}',
+          num(RHAT_ALL[k]["all_01"]), num(RHAT_ALL[k]["all_05"]),
+          num(RHAT_ALL[k]["div"])] for k, lab in order]))
 
     # SY6 and SY7 are built only when 41_aggregate_susceptible.R's state and
     # region exports have been copied into the extract directory. Column names
