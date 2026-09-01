@@ -3,7 +3,7 @@
 PROVENANCE
 ========================================================================
 Extracted: 2026-08-31 
-Commit:    0cef425 
+Commit:    27cd504 
 
 # A tibble: 13 × 2
    file                                                    modified        
@@ -12,12 +12,12 @@ Commit:    0cef425
  2 results/chikv_national_full.rds                         2026-08-26 13:25
  3 results/chikv_national_full_surveil.rds                 2026-08-31 15:53
  4 results/chikv_national_full_cohort8.rds                 2026-08-26 13:40
- 5 results/prior_rho_idw.rds                               2026-08-31 14:46
- 6 results/prior_rho_surveil.rds                           2026-08-31 14:46
- 7 results/prior_rho_idw_cohort8.rds                       2026-08-31 14:46
- 8 results/idw_sigma.rds                                   2026-08-31 14:46
+ 5 results/prior_rho_idw.rds                               2026-08-31 19:03
+ 6 results/prior_rho_surveil.rds                           2026-08-31 19:03
+ 7 results/prior_rho_idw_cohort8.rds                       2026-08-31 19:04
+ 8 results/idw_sigma.rds                                   2026-08-31 19:03
  9 results/surveil_sigma.rds                               2026-08-22 20:08
-10 results/idw_sigma_cohort8.rds                           2026-08-31 14:46
+10 results/idw_sigma_cohort8.rds                           2026-08-31 19:04
 11 results/susceptible_population_municipality.csv         2026-08-31 15:10
 12 results/susceptible_population_municipality_surveil.csv 2026-08-31 15:53
 13 results/susceptible_population_municipality_cohort8.csv 2026-08-31 15:10
@@ -55,7 +55,7 @@ Point estimates: rho is the posterior median, because that is what the
 extrapolation prior interpolates; force of infection and seroprevalence are
 posterior means, matching the exported CSVs and every figure.
 
-Reporting probability across anchors (posterior medians):
+Underreporting factor across anchors (posterior medians):
   case  — range 0.0121 0.17 | mean 0.073 
   hosp  — range 0.000433 0.0293 | mean 0.00931 
   death — range 0.000141 0.00369 | mean 0.00106 
