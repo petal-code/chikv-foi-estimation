@@ -7,7 +7,7 @@
 # data are untouched.
 #
 # Poor mixing concentrates in municipalities with many cases, not few. The
-# force of infection and the reporting probability are identified only through
+# force of infection and the underreporting factor are identified only through
 # their product, which the case counts pin down ever more tightly as counts
 # grow, while the prior alone separates them. The posterior is therefore a
 # ridge that gets thinner with more data, and a thin curved ridge is what the

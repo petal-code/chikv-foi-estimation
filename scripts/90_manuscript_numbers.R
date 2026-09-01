@@ -112,7 +112,7 @@ cat("\nPoint estimates: rho is the posterior median, because that is what the\n"
 cat("extrapolation prior interpolates; force of infection and seroprevalence are\n")
 cat("posterior means, matching the exported CSVs and every figure.\n")
 
-cat("\nReporting probability across anchors (posterior medians):\n")
+cat("\nUnderreporting factor across anchors (posterior medians):\n")
 cat("  case  — range", signif(range(anchors$rho_case), 3),
     "| mean", signif(mean(anchors$rho_case), 3), "\n")
 cat("  hosp  — range", signif(range(anchors$rho_hosp), 3),
@@ -158,7 +158,7 @@ priors <- bind_rows(
 print(priors %>% mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 4))), width = Inf)
 save_tbl(priors, "stage2_prior_ranges")
 
-# Within-municipality year-to-year variance of the case reporting probability,
+# Within-municipality year-to-year variance of the case underreporting factor,
 # pooled over anchors and years. Recomputed here from the Stage 1 fits, which
 # are its only source.
 within_var <- function(codes) {

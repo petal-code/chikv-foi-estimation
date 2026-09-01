@@ -19,7 +19,7 @@ muni_info_fitted <- unified_muni_info %>%
 cat("Gold-standard municipalities:", nrow(muni_info_fitted), "\n")
 print(muni_info_fitted %>% select(co_municipio, Municipality))
 
-# -- Average observed reporting probability across the anchors -------
+# -- Average observed underreporting factor across the anchors -------
 case_uf_gs <- map_dfr(fitted_muni_codes, function(mc) {
   res <- results[[as.character(mc)]]
   tibble(co_municipio = mc, uf_median = mean(res$rho$median))
@@ -39,9 +39,9 @@ mean_case_uf  <- mean(case_uf_gs$uf_median)
 mean_hosp_uf  <- mean(hosp_uf_gs$uf_median)
 mean_death_uf <- mean(death_uf_gs$uf_median)
 
-cat("\nMean case reporting probability (anchors):",  round(mean_case_uf, 4),  "\n")
-cat("Mean hosp reporting probability (anchors):",    round(mean_hosp_uf, 4),  "\n")
-cat("Mean death reporting probability (anchors):",   round(mean_death_uf, 4), "\n\n")
+cat("\nMean case underreporting factor (anchors):",  round(mean_case_uf, 4),  "\n")
+cat("Mean hosp underreporting factor (anchors):",    round(mean_hosp_uf, 4),  "\n")
+cat("Mean death underreporting factor (anchors):",   round(mean_death_uf, 4), "\n\n")
 
 # -- Surveillance capacity index --------------------------------------
 surveil_raw <- read_excel(
@@ -67,7 +67,7 @@ mean_gs_surveil <- surveil_raw %>%
 cat("Mean surveillance index at gold-standard municipalities:",
     round(mean_gs_surveil, 4), "\n\n")
 
-# -- Spread the mean anchor reporting probability across the rest,
+# -- Spread the mean anchor underreporting factor across the rest,
 #    scaled by relative surveillance capacity -------------------------
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L) %>%

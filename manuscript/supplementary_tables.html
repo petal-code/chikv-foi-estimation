@@ -11,9 +11,9 @@ th, td { font-size: 9pt; }
 
 <hr>
 
-<p><b>Table SY1. Estimated parameters for the 16 municipalities with measured seroprevalence, 2015 to 2025. Reporting probabilities are defined at the age group where the national age-specific relative risk profile equals one, and are constant over the period for hospitalization and death. R-hat is the largest potential scale reduction factor across the monitored parameters.</b></p>
+<p><b>Table SY1. Estimated parameters for the 16 municipalities with measured seroprevalence, 2015 to 2025. Underreporting factors are defined at the age group where the national age-specific relative risk profile equals one, and are constant over the period for hospitalization and death. R-hat is the largest potential scale reduction factor across the monitored parameters.</b></p>
 <table border="1" cellspacing="0" cellpadding="4">
-<tr><th>Municipality</th><th>IBGE code</th><th>Case reporting probability</th><th>Hospitalization reporting probability</th><th>Death reporting probability</th><th>Mean force of infection</th><th>Seroprevalence at end of 2025 (%)</th><th>R-hat</th></tr>
+<tr><th>Municipality</th><th>IBGE code</th><th>Case underreporting factor</th><th>Hospitalization underreporting factor</th><th>Death underreporting factor</th><th>Mean force of infection</th><th>Seroprevalence at end of 2025 (%)</th><th>R-hat</th></tr>
 <tr><td>Belo Horizonte</td><td>310620</td><td>0.104</td><td>0.00825</td><td>0.00210</td><td>0.00532</td><td>5.7</td><td>1.008</td></tr>
 <tr><td>Brasília</td><td>530010</td><td>0.143</td><td>0.0155</td><td>0.000560</td><td>0.00302</td><td>3.3</td><td>1.009</td></tr>
 <tr><td>Cuiabá</td><td>510340</td><td>0.0310</td><td>0.00637</td><td>0.00158</td><td>0.118</td><td>72.7</td><td>1.005</td></tr>
@@ -34,7 +34,7 @@ th, td { font-size: 9pt; }
 
 <hr>
 
-<p><b>Table SY2. Estimated ratios of reporting probability between outcomes in the 16 municipalities with measured seroprevalence. Numerator and denominator are paired within the same posterior draw. Values are posterior means with 90% credible intervals.</b></p>
+<p><b>Table SY2. Estimated ratios of underreporting factor between outcomes in the 16 municipalities with measured seroprevalence. Numerator and denominator are paired within the same posterior draw. Values are posterior means with 90% credible intervals.</b></p>
 <table border="1" cellspacing="0" cellpadding="4">
 <tr><th>Municipality</th><th>Case / hospitalization</th><th>Case / death</th><th>Hospitalization / death</th></tr>
 <tr><td>Belo Horizonte</td><td>16.1 (10.1 to 25.2)</td><td>64.7 (36.3 to 107)</td><td>4.09 (2.68 to 6.05)</td></tr>
@@ -57,7 +57,7 @@ th, td { font-size: 9pt; }
 
 <hr>
 
-<p><b>Table SY3. Prior scale for the reporting probabilities, by extrapolation method. Each value is the standard deviation on the log scale, estimated by leave-one-out cross-validation across the municipalities with measured seroprevalence rather than assumed.</b></p>
+<p><b>Table SY3. Prior scale for the underreporting factors, by extrapolation method. Each value is the standard deviation on the log scale, estimated by leave-one-out cross-validation across the municipalities with measured seroprevalence rather than assumed.</b></p>
 <table border="1" cellspacing="0" cellpadding="4">
 <tr><th>Extrapolation</th><th>Prior SD, case</th><th>Prior SD, hospitalization</th><th>Prior SD, death</th></tr>
 <tr><td>Distance weighting (main analysis)</td><td>2.007</td><td>1.729</td><td>1.478</td></tr>
@@ -69,7 +69,7 @@ th, td { font-size: 9pt; }
 
 <p><b>Table SY4. Range of interpolated prior medians across municipalities, by extrapolation method.</b></p>
 <table border="1" cellspacing="0" cellpadding="4">
-<tr><th>Extrapolation</th><th>Municipalities</th><th>Case reporting probability</th><th>Hospitalization reporting probability</th><th>Death reporting probability</th></tr>
+<tr><th>Extrapolation</th><th>Municipalities</th><th>Case underreporting factor</th><th>Hospitalization underreporting factor</th><th>Death underreporting factor</th></tr>
 <tr><td>Distance weighting (main analysis)</td><td>5,570</td><td>0.0121 to 0.170</td><td>0.000433 to 0.0293</td><td>0.000141 to 0.00369</td></tr>
 <tr><td>Surveillance capacity</td><td>5,561</td><td>0.0129 to 0.0837</td><td>0.00165 to 0.0107</td><td>0.000187 to 0.00121</td></tr>
 <tr><td>Distance weighting, eight capitals</td><td>5,570</td><td>0.0310 to 0.120</td><td>0.00342 to 0.0232</td><td>0.000141 to 0.00320</td></tr>
@@ -77,7 +77,7 @@ th, td { font-size: 9pt; }
 
 <hr>
 
-<p><b>Table SY5. Convergence of the fitted models. R-hat is the largest potential scale reduction factor across the four monitored parameters, the annual force of infection and the three reporting probabilities. Nine municipalities have no surveillance capacity index and are not fitted under that extrapolation.</b></p>
+<p><b>Table SY5. Convergence of the fitted models. R-hat is the largest potential scale reduction factor across the four monitored parameters, the annual force of infection and the three underreporting factors. Nine municipalities have no surveillance capacity index and are not fitted under that extrapolation.</b></p>
 <table border="1" cellspacing="0" cellpadding="4">
 <tr><th>Model</th><th>Municipalities</th><th>Maximum R-hat</th><th>R-hat above 1.01</th><th>R-hat above 1.05</th><th>Municipalities with any divergent transition</th></tr>
 <tr><td>Municipalities with measured seroprevalence</td><td>16</td><td>1.062</td><td>8</td><td>1</td><td>2</td></tr>

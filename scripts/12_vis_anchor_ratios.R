@@ -1,4 +1,4 @@
-# Ratios of the reporting probability between outcome channels, at the anchor
+# Ratios of the underreporting factor between outcome channels, at the anchor
 # municipalities.
 #
 # The fits pair the numerator and denominator within the same posterior draw
@@ -9,8 +9,7 @@
 #
 # Direction is case over severe outcome, matching 90_manuscript_numbers.R and
 # the manuscript text: a value of 13 means roughly thirteen reported cases for
-# every reported hospitalisation. The reciprocal reading is the ratio of
-# under-reporting factors and is the same quantity.
+# every reported hospitalisation.
 #
 # The y axis is log10 because these ratios span two orders of magnitude across
 # the anchors; the dashed line marks equal reporting.
@@ -51,15 +50,15 @@ make_ratio_plot <- function(mean_col, lo_col, hi_col, y_label, point_color) {
 
 p_ratio_case_hosp <- make_ratio_plot(
   "ratio_case_hosp_mean", "ratio_case_hosp_q5", "ratio_case_hosp_q95",
-  "Case / hospitalization reporting probability", color_hosp)
+  "Case / hospitalization underreporting factor", color_hosp)
 
 p_ratio_case_death <- make_ratio_plot(
   "ratio_case_death_mean", "ratio_case_death_q5", "ratio_case_death_q95",
-  "Case / death reporting probability", color_death)
+  "Case / death underreporting factor", color_death)
 
 p_ratio_hosp_death <- make_ratio_plot(
   "ratio_hosp_death_mean", "ratio_hosp_death_q5", "ratio_hosp_death_q95",
-  "Hospitalization / death reporting probability", color_death)
+  "Hospitalization / death underreporting factor", color_death)
 
 dir.create("figures/C2", showWarnings = FALSE, recursive = TRUE)
 

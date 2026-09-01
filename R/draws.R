@@ -96,7 +96,7 @@ mean_foi_draws <- function(draws_list, muni_codes = names(draws_list)) {
   out
 }
 
-# Mean case reporting probability over years.
+# Mean case underreporting factor over years.
 mean_rho_draws <- function(draws_list, muni_codes = names(draws_list)) {
   n <- draws_n(draws_list)
   out <- vapply(muni_codes, function(mc) {

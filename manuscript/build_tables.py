@@ -64,14 +64,14 @@ def build(d):
     a = read(d, "stage1_anchors.csv")
     S.append(table(
         "Table SY1. Estimated parameters for the 16 municipalities with measured "
-        "seroprevalence, 2015 to 2025. Reporting probabilities are defined at the "
+        "seroprevalence, 2015 to 2025. Underreporting factors are defined at the "
         "age group where the national age-specific relative risk profile equals "
         "one, and are constant over the period for hospitalization and death. "
         "R-hat is the largest potential scale reduction factor across the "
         "monitored parameters.",
         ["Municipality", "IBGE code",
-         "Case reporting probability", "Hospitalization reporting probability",
-         "Death reporting probability", "Mean force of infection",
+         "Case underreporting factor", "Hospitalization underreporting factor",
+         "Death underreporting factor", "Mean force of infection",
          "Seroprevalence at end of 2025 (%)", "R-hat"],
         [[r["Municipality"], r["co_municipio"],
           sig(r["rho_case"]), sig(r["rho_hosp"]), sig(r["rho_death"]),
@@ -82,7 +82,7 @@ def build(d):
     def ci(r, k): return (f'{sig(r[k+"_mean"])} '
                           f'({sig(r[k+"_q5"])} to {sig(r[k+"_q95"])})')
     S.append(table(
-        "Table SY2. Estimated ratios of reporting probability between outcomes "
+        "Table SY2. Estimated ratios of underreporting factor between outcomes "
         "in the 16 municipalities with measured seroprevalence. Numerator and "
         "denominator are paired within the same posterior draw. Values are "
         "posterior means with 90% credible intervals.",
@@ -93,7 +93,7 @@ def build(d):
 
     l = read(d, "stage2_loo_and_sigma.csv")
     S.append(table(
-        "Table SY3. Prior scale for the reporting probabilities, by "
+        "Table SY3. Prior scale for the underreporting factors, by "
         "extrapolation method. Each value is the standard deviation on the log "
         "scale, estimated by leave-one-out cross-validation across the "
         "municipalities with measured seroprevalence rather than assumed.",
@@ -107,8 +107,8 @@ def build(d):
     S.append(table(
         "Table SY4. Range of interpolated prior medians across municipalities, "
         "by extrapolation method.",
-        ["Extrapolation", "Municipalities", "Case reporting probability",
-         "Hospitalization reporting probability", "Death reporting probability"],
+        ["Extrapolation", "Municipalities", "Case underreporting factor",
+         "Hospitalization underreporting factor", "Death underreporting factor"],
         [[LABEL.get(r["analysis"], r["analysis"]), num(r["n_muni"]),
           f'{sig(r["case_lo"])} to {sig(r["case_hi"])}',
           f'{sig(r["hosp_lo"])} to {sig(r["hosp_hi"])}',
@@ -121,7 +121,7 @@ def build(d):
     S.append(table(
         "Table SY5. Convergence of the fitted models. R-hat is the largest "
         "potential scale reduction factor across the four monitored parameters, "
-        "the annual force of infection and the three reporting probabilities. "
+        "the annual force of infection and the three underreporting factors. "
         "Nine municipalities have no surveillance capacity index and are not "
         "fitted under that extrapolation.",
         ["Model", "Municipalities", "Maximum R-hat", "R-hat above 1.01",

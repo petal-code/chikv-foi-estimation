@@ -107,7 +107,7 @@ aggregate_one <- function(spec) {
 
   # Reported interval for a state or region: the municipality-level 95%
   # bounds summed within the group. Municipalities in the same state draw
-  # their reporting-probability prior from nearly the same anchors with
+  # their underreporting-factor prior from nearly the same anchors with
   # nearly the same interpolation weights, so an error in that interpolation
   # displaces all of them in the same direction. Summing the bounds is exact
   # under that perfect dependence, and closer to the truth within a state

@@ -42,12 +42,12 @@ fourteen-fold, from 0.012 in Salvador to 0.170 in Ribeirao Preto (mean 0.073),
 while the probability of being reported as a hospitalization ranged from
 0.00043 to 0.029 and as a death from 0.00014 to 0.0037.</p>
 
-<p>For municipalities without measured seroprevalence, reporting probabilities
+<p>For municipalities without measured seroprevalence, underreporting factors
 were extrapolated from these sixteen by inverse distance weighting and supplied
 to the model as informative priors. The width of those priors was estimated by
 leave-one-out cross-validation across the same municipalities rather than
 assumed, and is wide (log-scale standard deviation 2.01 for case reporting),
-reflecting how poorly the reporting probability of an unobserved municipality
+reflecting how poorly the underreporting factor of an unobserved municipality
 can be predicted. We fitted every municipality with at least one confirmed
 chikungunya case, 3,806 in addition to the sixteen above and 3,822 in total. The
 remaining 1,748 municipalities recorded no confirmed case over the period, were
@@ -95,7 +95,7 @@ category. <b>B)</b> Estimated CHIKV susceptible population by state (n=27),
 colored by geographic region. Bars are posterior means and error bars are 95%
 credible intervals, obtained by summing the municipality-level bounds within
 each state; municipalities in the same state share nearly the same interpolated
-reporting-probability prior, so their errors do not cancel against one another. <b>C)</b> Estimated population
+underreporting-factor prior, so their errors do not cancel against one another. <b>C)</b> Estimated population
 seroprevalence at the end of 2025 for each municipality with at least one
 confirmed chikungunya case (n=3,822), ordered by estimated seroprevalence within
 each geographic region. Points are posterior means and vertical bars are 90%
@@ -128,9 +128,9 @@ notification was treated as a confirmed case when the final classification field
 indicated chikungunya and the confirmation criterion was either laboratory or
 clinical-epidemiological. <span class="note">This definition is deliberately
 broader than the laboratory-only definition used in the descriptive analyses
-above, because the reporting probability estimated by the model is defined
-relative to the full notified burden; narrowing the numerator would shift every
-estimated reporting probability upward without changing the underlying
+above, because the underreporting factor estimated by the model is defined
+relative to the full notified burden; narrowing the numerator would lower every
+estimated underreporting factor without changing the underlying
 transmission.</span> Age was decoded from the unit-prefixed age field, in which
 the leading digit denotes hours, days, months, or years; records in hours, days,
 or months were assigned age zero. Ages were grouped into 17 five-year bands,
@@ -153,7 +153,7 @@ S_{a,t} = \max\bigl( S_{a,t-1}\,\exp(-\lambda_t),\; 1 \bigr)
 
 <p>where <code>\pi_{a,t}</code> is the seroprevalence of age group <i>a</i> in
 year <i>t</i>. Expected reported counts are the product of the number of new
-infections, an outcome-specific reporting probability, and a national
+infections, an outcome-specific underreporting factor, and a national
 age-specific relative risk profile:</p>
 
 <pre>
@@ -167,7 +167,7 @@ respectively, the age-specific incidence of non-hospitalized reported cases per
 head of population, the hospitalized fraction among reported cases, and the
 fatal fraction among reported cases. Each was computed once from national
 aggregates, normalized to a maximum of one, and applied to every municipality,
-so that the reporting probabilities carry the level and the profiles carry only
+so that the underreporting factors carry the level and the profiles carry only
 the age shape.</p>
 
 <h3>Model fitting to municipalities with measured seroprevalence</h3>
@@ -187,10 +187,10 @@ were given half-normal(0, 10) priors.</p>
 
 <h3>Extrapolation to municipalities without measured seroprevalence</h3>
 
-<p>The annual force of infection and the reporting probability are not
+<p>The annual force of infection and the underreporting factor are not
 separately identifiable from reported case counts alone, because rescaling one
 can be absorbed by the other. Municipalities without measured seroprevalence
-therefore require an external constraint on the reporting probability, which we
+therefore require an external constraint on the underreporting factor, which we
 supplied as an informative prior interpolated from the municipalities fitted
 above. Municipal centroids were projected to the Brazil Polyconic
 coordinate system (EPSG:5880) and the prior location
@@ -209,9 +209,9 @@ as the location parameter with no variance correction.</p>
 
 <p>The prior scale was estimated rather than assumed. A between-municipality
 component was obtained by leave-one-out cross-validation: each municipality with
-measured seroprevalence was held out in turn, its reporting probability
+measured seroprevalence was held out in turn, its underreporting factor
 re-interpolated from the remainder, and the prediction error recorded. For the
-time-varying case reporting probability a within-municipality component was
+time-varying case underreporting factor a within-municipality component was
 added, capturing year-to-year variation that no spatial interpolation can
 predict:</p>
 
@@ -221,7 +221,7 @@ predict:</p>
 \sigma_{\text{case}} = \sqrt{ \sigma_{\text{between}}^2 + \sigma^2_{\text{within}} }
 </pre>
 
-<p>Hospitalization and death reporting probabilities are time-invariant and have
+<p>Hospitalization and death underreporting factors are time-invariant and have
 no within-municipality component.</p>
 
 <h3>National fitting</h3>
@@ -273,7 +273,7 @@ that distribution, and then over the municipalities actually fitted.</p>
 
 <p>Credible intervals on state, regional and national totals were obtained by
 summing the municipality-level bounds within each group. Municipalities in the
-same group draw their reporting-probability prior from nearly the same anchor
+same group draw their underreporting-factor prior from nearly the same anchor
 municipalities with nearly the same interpolation weights, so an error in that
 interpolation displaces them together rather than cancelling across them.
 Municipalities that were not fitted contribute their whole population with no
