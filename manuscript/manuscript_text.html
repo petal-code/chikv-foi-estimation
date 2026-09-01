@@ -302,9 +302,10 @@ extrapolation accuracy can be assessed where seroprevalence is known.</p>
 500 warmup and 500 sampling iterations per municipality. Convergence was
 assessed by the potential scale reduction factor and by divergent transition
 counts. Municipalities that did not reach a potential scale reduction factor
-below 1.05 were refitted at a higher target acceptance rate (0.99) and with
-1,000 warmup iterations, which changes how the posterior is explored but not
-the posterior itself. After refitting, every municipality in the main analysis
+for the force of infection below 1.05 were refitted at a higher target
+acceptance rate (0.99) and with 1,000 warmup iterations, which changes how the
+posterior is explored but not the posterior itself; a refit was adopted only
+where it improved that factor, and the original fit was kept otherwise. After refitting, every municipality in the main analysis
 had a potential scale reduction factor of 1.07 or below and only one exceeded
 1.05; refitting changed the national susceptible population by less than
 0.01%.</p>
