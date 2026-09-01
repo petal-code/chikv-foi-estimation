@@ -324,6 +324,31 @@ by_region <- csv_main %>%
 print(by_region %>% mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 6))), width = Inf)
 save_tbl(by_region, "headline_by_region")
 
+# 41_aggregate_susceptible.R computes these from the draws and writes them
+# out; the Results quote two counts from them, so they belong in the extract
+# rather than only in that script's console output.
+thr_path <- "results/municipality_threshold_probabilities.csv"
+if (file.exists(thr_path)) {
+  thr <- read_csv(thr_path, show_col_types = FALSE)
+  stopifnot("p_susceptible_gt_50" %in% names(thr), nrow(thr) == 5570)
+  thresholds_main <- tibble(
+    quantity = c("municipalities", "more likely than not >50% susceptible",
+                 "of those, probability below 0.75",
+                 "probability between 0.25 and 0.75, all municipalities"),
+    n = c(nrow(thr),
+          sum(thr$p_susceptible_gt_50 > 0.5),
+          sum(thr$p_susceptible_gt_50 > 0.5 & thr$p_susceptible_gt_50 < 0.75),
+          sum(thr$p_susceptible_gt_50 > 0.25 & thr$p_susceptible_gt_50 < 0.75))
+  )
+  cat("\nMunicipality-level threshold probabilities (main analysis):\n")
+  print(thresholds_main, n = Inf)
+  cat("\nThe third row is the subset of the second. The fourth is a count over\n")
+  cat("all municipalities and is not a subset of anything above it.\n")
+  save_tbl(thresholds_main, "threshold_counts")
+} else {
+  cat("\n", thr_path, "not found — run 41_aggregate_susceptible.R first.\n")
+}
+
 # ══════════════════════════════════════════════════════════════════
 rule("AGREEMENT BETWEEN EXTRAPOLATION METHODS")
 
