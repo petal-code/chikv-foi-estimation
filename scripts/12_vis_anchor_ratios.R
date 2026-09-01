@@ -12,7 +12,7 @@
 # every reported hospitalisation.
 #
 # The y axis is log10 because these ratios span two orders of magnitude across
-# the anchors; the dashed line marks equal reporting.
+# the anchors; the dashed line marks equal underreporting factors.
 
 library(tidyverse)
 library(scales)
