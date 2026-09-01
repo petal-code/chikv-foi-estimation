@@ -69,7 +69,7 @@ p_map <- ggplot(map_df) +
   theme_void(base_size = BASE_SIZE) +
   theme(
     legend.position        = "inside",
-    legend.position.inside = c(0.2, 0.1),
+    legend.position.inside = c(0.1, 0.1),
     legend.justification   = c(0, 0),
     legend.direction       = "vertical",
     legend.background      = element_blank(),
