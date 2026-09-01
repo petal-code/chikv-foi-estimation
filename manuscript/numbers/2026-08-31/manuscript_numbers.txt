@@ -3,7 +3,7 @@
 PROVENANCE
 ========================================================================
 Extracted: 2026-08-31 
-Commit:    62c50ef 
+Commit:    0cef425 
 
 # A tibble: 13 × 2
    file                                                    modified        
@@ -209,6 +209,18 @@ By region (main analysis):
 3            71.2       0.286
 4            77.9       0.202
 5            91.7       0    
+
+Municipality-level threshold probabilities (main analysis):
+# A tibble: 4 × 2
+  quantity                                                  n
+  <chr>                                                 <int>
+1 municipalities                                         5570
+2 more likely than not >50% susceptible                  5003
+3 of those, probability below 0.75                        404
+4 probability between 0.25 and 0.75, all municipalities   655
+
+The third row is the subset of the second. The fourth is a count over
+all municipalities and is not a subset of anything above it.
 
 ========================================================================
 AGREEMENT BETWEEN EXTRAPOLATION METHODS
