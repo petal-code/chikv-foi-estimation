@@ -295,7 +295,11 @@ for (i in seq_len(nrow(estimates))) {
   cat(sprintf("  %-40s %+10.0f  (%+.4f%%)\n", estimates$analysis[i], d,
               100 * d / estimates$susceptible_total[i]))
 }
-if (any(abs(national$mean - estimates$susceptible_total) > 1 + nrow(estimates)))
+# The CSV stores whole people, so the column can differ from the unrounded
+# total by at most half a person per municipality. Anything past that bound
+# is an aggregation difference, not rounding.
+rounding_bound <- 0.5 * estimates$n_municipalities
+if (any(abs(national$mean - estimates$susceptible_total) > rounding_bound))
   warning("the municipality CSVs no longer sum to the national totals; ",
           "re-run 40, 54 and 62 against the current draws")
 
