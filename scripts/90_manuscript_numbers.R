@@ -279,19 +279,25 @@ national <- read_csv(nat_path, show_col_types = FALSE)
 # the two tables are aligned by row, both built main -> sens1 -> sens2
 stopifnot(nrow(national) == nrow(estimates))
 
-cat("\nNational susceptible population — quote these, not the CSV sums:\n")
+cat("\nNational susceptible population:\n")
 print(national %>%
         select(analysis, mean, q2.5_summed, q97.5_summed,
                q2.5_independent, q97.5_independent, susceptible_pct) %>%
         mutate(across(where(is.numeric), ~ signif(.x, 6))), width = Inf)
 save_tbl(national, "national_susceptible")
 
-cat("\nGap against the per-municipality CSV sums (Jensen's inequality):\n")
+# The municipality CSVs and the aggregate tables are now both summarised
+# inside the draws, so the column has to add up to the national mean. A
+# non-zero difference means one of the two was rebuilt and the other was not.
+cat("\nReconciliation against the per-municipality CSV sums:\n")
 for (i in seq_len(nrow(estimates))) {
   d <- national$mean[i] - estimates$susceptible_total[i]
-  cat(sprintf("  %-40s %+10.0f  (%+.2f%%)\n", estimates$analysis[i], d,
+  cat(sprintf("  %-40s %+10.0f  (%+.4f%%)\n", estimates$analysis[i], d,
               100 * d / estimates$susceptible_total[i]))
 }
+if (any(abs(national$mean - estimates$susceptible_total) > 1 + nrow(estimates)))
+  warning("the municipality CSVs no longer sum to the national totals; ",
+          "re-run 40, 54 and 62 against the current draws")
 
 cat("\nDifference from the main analysis, on the draw-based totals:\n")
 for (i in 2:3) {
@@ -386,11 +392,10 @@ rule("CAVEATS TO CARRY INTO THE TEXT")
 n_missing_index <- length(setdiff(prior_main$co_municipio, prior_surveil$co_municipio))
 n_dropped_fit   <- length(full_main) - length(full_surveil)
 
-cat("1. Totals summed over municipalities come from 41_aggregate_susceptible.R,\n")
-cat("   which works from the posterior draws. The per-municipality CSV sums\n")
-cat("   printed above are biased low because the CSV stores a susceptible\n")
-cat("   population computed from the mean cumulative force of infection rather\n")
-cat("   than the mean of the susceptible population itself.\n\n")
+cat("1. Every total summed over municipalities comes from the posterior draws,\n")
+cat("   in 41_aggregate_susceptible.R and in the per-municipality exports\n")
+cat("   alike, so the CSV column adds up to the national mean. Rounding to\n")
+cat("   whole people is the only difference that should appear above.\n\n")
 
 cat("2. The surveillance index is missing for", n_missing_index, "municipalities, of which\n")
 cat("  ", n_dropped_fit, "have confirmed cases, so sensitivity 1 leaves them\n")

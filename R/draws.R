@@ -167,3 +167,34 @@ summarise_draw_matrix <- function(mat, name = "group") {
 # Posterior probability that each column exceeds a threshold. This is what a
 # categorical map should use instead of thresholding a point estimate.
 prob_exceeds <- function(mat, threshold) colMeans(mat > threshold)
+
+# ── Per-municipality export summaries ───────────────────────────────
+
+# Point estimates and bounds for one municipality, taken from its draws.
+#
+# The obvious shortcut — transforming the summarised force of infection with
+# `1 - exp(-sum(mean))` and `1 - exp(-sum(q5))` — is wrong twice over. The
+# point estimate is a transform of a mean rather than a mean of a transform,
+# and exp() is convex, so summing those across municipalities lands below the
+# national total that 41_aggregate_susceptible.R computes from the draws. The
+# bounds sum yearly quantiles, which is not the quantile of the yearly sum.
+# Both are fixed by summarising inside the draws, and the susceptible column
+# then adds up to the national mean exactly, because expectation is linear.
+#
+# Bounds are 5% and 95%, the interval the municipality-level outputs use.
+municipality_summary_draws <- function(draws_list, pop) {
+  stopifnot(length(pop) == length(draws_list))
+  cum_foi <- cum_foi_draws(draws_list)
+  sero    <- sero_draws(cum_foi)
+  susc    <- susceptible_draws(cum_foi, pop)
+  q <- function(m, p) apply(m, 2, quantile, probs = p, names = FALSE)
+  tibble::tibble(
+    co_municipio               = as.integer(colnames(cum_foi)),
+    seroprevalence_final       = colMeans(sero),
+    seroprevalence_final_lo    = q(sero, 0.05),
+    seroprevalence_final_hi    = q(sero, 0.95),
+    susceptible_population     = colMeans(susc),
+    susceptible_population_lo  = q(susc, 0.05),
+    susceptible_population_hi  = q(susc, 0.95)
+  )
+}
