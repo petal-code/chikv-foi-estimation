@@ -38,10 +38,13 @@ muni_summary <- municipality_summary_draws(
 stopifnot(!anyNA(muni_summary))
 
 # Municipalities never fitted are fully susceptible, with no uncertainty.
+# The flag has to be set before the columns are filled, because afterwards a
+# structural zero is indistinguishable from an estimate of zero.
 sero_final_full <- all_munis_full %>%
   left_join(pop_muni_total, by = "co_municipio") %>%
   left_join(muni_summary,   by = "co_municipio") %>%
   mutate(
+    fitted = co_municipio %in% as.integer(names(draws_list)),
     across(starts_with("seroprevalence_final"),  ~ replace_na(.x, 0)),
     across(starts_with("susceptible_population"), ~ coalesce(.x, pop_total))
   )
@@ -65,22 +68,35 @@ suscept_muni_export <- sero_final_full %>%
   left_join(region_map, by = "abbrev_state") %>%
   transmute(
     co_municipio,
-    municipality_name         = name_muni,
-    state                     = abbrev_state,
+    municipality_name           = name_muni,
+    state                       = abbrev_state,
     region,
-    population_2015           = round(pop_total),
-    seroprevalence_final      = round(seroprevalence_final, 4),
-    seroprevalence_final_lo   = round(seroprevalence_final_lo, 4),
-    seroprevalence_final_hi   = round(seroprevalence_final_hi, 4),
-    susceptible_population    = round(susceptible_population),
-    susceptible_population_lo = round(susceptible_population_lo),
-    susceptible_population_hi = round(susceptible_population_hi)
+    population_2015             = round(pop_total),
+    fitted,
+    seroprevalence_final        = round(seroprevalence_final, 4),
+    seroprevalence_final_lo     = round(seroprevalence_final_lo, 4),
+    seroprevalence_final_hi     = round(seroprevalence_final_hi, 4),
+    seroprevalence_final_lo95   = round(seroprevalence_final_lo95, 4),
+    seroprevalence_final_hi95   = round(seroprevalence_final_hi95, 4),
+    susceptible_population      = round(susceptible_population),
+    susceptible_population_lo   = round(susceptible_population_lo),
+    susceptible_population_hi   = round(susceptible_population_hi),
+    susceptible_population_lo95 = round(susceptible_population_lo95),
+    susceptible_population_hi95 = round(susceptible_population_hi95)
   ) %>%
   arrange(co_municipio)
 
+big <- function(x) format(round(sum(x)), big.mark = ",")
+cat("Municipalities fitted:", sum(suscept_muni_export$fitted),
+    "| not fitted, held at fully susceptible:", sum(!suscept_muni_export$fitted), "\n")
 cat("Susceptible population summed over the column:",
-    format(sum(suscept_muni_export$susceptible_population), big.mark = ","),
+    big(suscept_muni_export$susceptible_population),
     "- must match the national mean in 41_aggregate_susceptible.R\n")
+cat("  90% bounds summed:", big(suscept_muni_export$susceptible_population_lo),
+    "to", big(suscept_muni_export$susceptible_population_hi), "\n")
+cat("  95% bounds summed:", big(suscept_muni_export$susceptible_population_lo95),
+    "to", big(suscept_muni_export$susceptible_population_hi95),
+    "- must match the interval 41 reports\n")
 
 cat("Rows exported:", nrow(suscept_muni_export), "\n")
 cat("Missing region:", sum(is.na(suscept_muni_export$region)), "\n\n")

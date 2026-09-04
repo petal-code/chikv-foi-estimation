@@ -181,7 +181,11 @@ prob_exceeds <- function(mat, threshold) colMeans(mat > threshold)
 # Both are fixed by summarising inside the draws, and the susceptible column
 # then adds up to the national mean exactly, because expectation is linear.
 #
-# Bounds are 5% and 95%, the interval the municipality-level outputs use.
+# Two interval widths, because the outputs disagree on which they need. The
+# municipality strips and maps use 90%, and the _lo/_hi columns keep that name
+# and that width so existing code against the export is unaffected. State,
+# regional and national totals are reported at 95%, so _lo95/_hi95 carry the
+# width that reproduces them when summed within a group.
 municipality_summary_draws <- function(draws_list, pop) {
   stopifnot(length(pop) == length(draws_list))
   cum_foi <- cum_foi_draws(draws_list)
@@ -189,12 +193,16 @@ municipality_summary_draws <- function(draws_list, pop) {
   susc    <- susceptible_draws(cum_foi, pop)
   q <- function(m, p) apply(m, 2, quantile, probs = p, names = FALSE)
   tibble::tibble(
-    co_municipio               = as.integer(colnames(cum_foi)),
-    seroprevalence_final       = colMeans(sero),
-    seroprevalence_final_lo    = q(sero, 0.05),
-    seroprevalence_final_hi    = q(sero, 0.95),
-    susceptible_population     = colMeans(susc),
-    susceptible_population_lo  = q(susc, 0.05),
-    susceptible_population_hi  = q(susc, 0.95)
+    co_municipio                = as.integer(colnames(cum_foi)),
+    seroprevalence_final        = colMeans(sero),
+    seroprevalence_final_lo     = q(sero, 0.05),
+    seroprevalence_final_hi     = q(sero, 0.95),
+    seroprevalence_final_lo95   = q(sero, 0.025),
+    seroprevalence_final_hi95   = q(sero, 0.975),
+    susceptible_population      = colMeans(susc),
+    susceptible_population_lo   = q(susc, 0.05),
+    susceptible_population_hi   = q(susc, 0.95),
+    susceptible_population_lo95 = q(susc, 0.025),
+    susceptible_population_hi95 = q(susc, 0.975)
   )
 }
