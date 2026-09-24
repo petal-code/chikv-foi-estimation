@@ -21,6 +21,7 @@ library(parallel)
 source("R/constants.R")
 source("R/draws.R")
 source("R/data_sinan.R")
+source("R/data_gal.R")
 source("R/data_population.R")
 source("R/age_multipliers.R")
 source("R/stan_data.R")
@@ -56,18 +57,19 @@ ANALYSES <- list(
 
 # ── Shared inputs, identical to the original fits ───────────────────
 
-df_national <- load_df_national()
+df_national <- load_df_gal()
+df_severe   <- load_df_national()
 pop_raw     <- readRDS(pop_path)
 
 pop_national_age <- build_pop_national_age(pop_raw)
 pop_2015         <- build_pop_muni_age(pop_raw)
 
-age_mult <- build_age_multipliers(df_national, pop_national_age)
+age_mult <- build_age_multipliers(df_national, df_severe, pop_national_age)
 q_vec <- age_mult$q; h_vec <- age_mult$h; d_vec <- age_mult$d
 
 national_total_cases <- nrow(df_national)
-national_total_hosp  <- df_national %>% filter(hosp, year >= 2017) %>% nrow()
-national_total_death <- df_national %>% filter(death) %>% nrow()
+national_total_hosp  <- df_severe %>% filter(hosp, year >= 2017) %>% nrow()
+national_total_death <- df_severe %>% filter(death) %>% nrow()
 w_hosp_national  <- national_total_cases / national_total_hosp
 w_death_national <- national_total_cases / national_total_death
 
@@ -101,7 +103,7 @@ refit_one <- function(spec) {
 
   clusterExport(cl, varlist = c(
     "fit_single_parallel", "build_stan_data",
-    "mod_national", "df_national", "pop_2015", "prior_tbl",
+    "mod_national", "df_national", "df_severe", "pop_2015", "prior_tbl",
     "years", "year_start", "T", "A_age",
     "age_breaks", "age_labels", "hosp_valid", "death_valid",
     "q_vec", "h_vec", "d_vec",

@@ -1,6 +1,7 @@
 # Stan data assembly for the national fit. Sourced after R/constants.R,
 # which supplies years, T, A_age, age_labels, hosp_valid and death_valid;
-# the per-municipality inputs df_national and pop_2015 are globals.
+# the per-municipality inputs df_national (cases), df_severe (hospitalisations
+# and deaths) and pop_2015 are globals.
 
 parse_idx2_nat <- function(df) {
   idx <- str_match(df$variable, "\\[(\\d+),(\\d+)\\]")
@@ -21,7 +22,7 @@ build_stan_data <- function(muni_code) {
     if (!anyNA(c(a, t))) cases_arr_j[a, t] <- cases_j$n[k]
   }
   
-  hosp_j <- df_national %>%
+  hosp_j <- df_severe %>%
     filter(co_municipio == muni_code, hosp) %>%
     group_by(age_grp, year) %>%
     summarise(n = n(), .groups = "drop")
@@ -33,7 +34,7 @@ build_stan_data <- function(muni_code) {
     if (!anyNA(c(a, t))) hosp_arr_j[a, t] <- hosp_j$n[k]
   }
   
-  death_j <- df_national %>%
+  death_j <- df_severe %>%
     filter(co_municipio == muni_code, death) %>%
     group_by(age_grp, year) %>%
     summarise(n = n(), .groups = "drop")

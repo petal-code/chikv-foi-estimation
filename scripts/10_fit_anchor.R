@@ -5,16 +5,18 @@ library(cmdstanr)
 source("R/constants.R")
 source("R/draws.R")
 source("R/data_sinan.R")
+source("R/data_gal.R")
 source("R/data_population.R")
 source("R/age_multipliers.R")
 
-df_national <- load_df_national()
+df_national <- load_df_gal()
+df_severe   <- load_df_national()
 
 pop_raw <- readRDS("data/pop/pop_all_raw_datasus.rds")
 
 pop_national_age <- build_pop_national_age(pop_raw)
 
-age_mult <- build_age_multipliers(df_national, pop_national_age)
+age_mult <- build_age_multipliers(df_national, df_severe, pop_national_age)
 q_vec <- age_mult$q
 h_vec <- age_mult$h
 d_vec <- age_mult$d
@@ -143,7 +145,7 @@ build_stan_data <- function(muni_code) {
     if (!anyNA(c(a, t))) cases_arr_j[a, t] <- cases_j$n[k]
   }
   
-  hosp_j <- df_national %>%
+  hosp_j <- df_severe %>%
     filter(co_municipio == muni_code, hosp) %>%
     group_by(age_grp, year) %>%
     summarise(n = n(), .groups = "drop")
@@ -155,7 +157,7 @@ build_stan_data <- function(muni_code) {
     if (!anyNA(c(a, t))) hosp_arr_j[a, t] <- hosp_j$n[k]
   }
   
-  death_j <- df_national %>%
+  death_j <- df_severe %>%
     filter(co_municipio == muni_code, death) %>%
     group_by(age_grp, year) %>%
     summarise(n = n(), .groups = "drop")
@@ -470,13 +472,13 @@ muni_case_summary <- df_national %>%
   ) %>%
   mutate(incidence_per_100k = n_cases / pop_total * 1e5)
 
-muni_hosp_summary <- df_national %>%
+muni_hosp_summary <- df_severe %>%
   filter(hosp, year >= 2017,
          co_municipio %in% unified_muni_info$co_municipio) %>%
   group_by(co_municipio) %>%
   summarise(n_hosp = n(), .groups = "drop")
 
-muni_death_summary <- df_national %>%
+muni_death_summary <- df_severe %>%
   filter(death,
          co_municipio %in% unified_muni_info$co_municipio) %>%
   group_by(co_municipio) %>%
