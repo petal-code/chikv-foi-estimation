@@ -48,7 +48,7 @@ transformed parameters {
   for (a in 1:A_age)
     for (t in 1:T) {
       mu_cases[a, t] = fmax(
-        (rho[t] * q[a] + rho_hosp * h[a] + rho_death * d[a]) * lambda[t] * S[a, t],
+        rho[t] * q[a] * lambda[t] * S[a, t],
         1e-10
       );
       mu_hosp[a, t] = fmax(
