@@ -4,6 +4,7 @@ library(patchwork)
 
 source("R/constants.R")
 source("R/supplementary.R")
+source("R/draws.R")
 
 cohort_muni_codes <- c(310620, 410690, 230440, 130260, 261160, 330455, 355030, 510340)
 
@@ -27,42 +28,22 @@ source_colors <- c(
 # Seroprevalence (final year)
 # ══════════════════════════════════════════════════════════════════
 
-sero_direct <- map_dfr(other8_available, function(mc) {
-  res <- results[[mc]]
-  res$lambda %>%
-    arrange(year) %>%
-    mutate(cum_foi     = cumsum(mean),
-           cum_foi_q5  = cumsum(q5),
-           cum_foi_q95 = cumsum(q95)) %>%
-    filter(year == max(years)) %>%
-    transmute(
-      co_municipio = as.integer(mc),
-      Municipality = res$lambda$Municipality[1],
-      sero         = 1 - exp(-cum_foi),
-      sero_lo      = 1 - exp(-cum_foi_q5),
-      sero_hi      = 1 - exp(-cum_foi_q95),
-      source       = "Direct fit (16-municipality scheme)"
-    )
-})
+draws_anchor  <- readRDS("results/chikv_anchor_draws.rds")
+draws_cohort8 <- readRDS("results/chikv_national_draws_cohort8.rds")
 
-sero_extrap <- map_dfr(other8_available, function(mc) {
-  res <- results_full_cohort8[[mc]]
-  muni_name <- sero_direct$Municipality[sero_direct$co_municipio == as.integer(mc)]
-  res$lambda %>%
-    arrange(year) %>%
-    mutate(cum_foi     = cumsum(mean),
-           cum_foi_q5  = cumsum(q5),
-           cum_foi_q95 = cumsum(q95)) %>%
-    filter(year == max(years)) %>%
-    transmute(
-      co_municipio = as.integer(mc),
-      Municipality = muni_name,
-      sero         = 1 - exp(-cum_foi),
-      sero_lo      = 1 - exp(-cum_foi_q5),
-      sero_hi      = 1 - exp(-cum_foi_q95),
-      source       = "8-cohort extrapolation"
-    )
-})
+muni_names <- vapply(other8_available,
+                     function(mc) results[[mc]]$lambda$Municipality[1],
+                     character(1))
+
+sero_direct <- sero_final_summary(draws_anchor, other8_available) %>%
+  transmute(co_municipio, Municipality = muni_names,
+            sero = sero_final, sero_lo = sero_final_lo, sero_hi = sero_final_hi,
+            source = "Direct fit (16-municipality scheme)")
+
+sero_extrap <- sero_final_summary(draws_cohort8, other8_available) %>%
+  transmute(co_municipio, Municipality = muni_names,
+            sero = sero_final, sero_lo = sero_final_lo, sero_hi = sero_final_hi,
+            source = "8-cohort extrapolation")
 
 sero_compare_other8 <- bind_rows(sero_direct, sero_extrap) %>%
   mutate(source = factor(source, levels = names(source_colors)))

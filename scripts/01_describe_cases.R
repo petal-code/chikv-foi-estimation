@@ -8,6 +8,7 @@ library(viridis)
 library(scales)
 
 source("R/constants.R")
+source("R/data_gal.R")
 
 # ── 0. Setup ───────────────────────────────────────────────────────
 
@@ -90,25 +91,10 @@ pop_2021_age_region <- pop_2021_age_region %>%
 pop_2021_region <- pop_2021_region %>%
   mutate(region = factor(region, levels = region_order))
 
-# Case data
-df_raw <- readRDS("data/case/df_raw_SINAN_CHIKV_2013_2025.rds")
-
-df <- df_raw %>%
-  filter(CLASSI_FIN == "13", CRITERIO %in% c("1", "2")) %>%
-  mutate(
-    year         = as.integer(format(as.Date(DT_NOTIFIC), "%Y")),
-    age_yrs      = parse_age_years(NU_IDADE_N),
-    age_grp      = cut(age_yrs,
-                       breaks         = age_breaks,
-                       labels         = age_labels,
-                       right          = FALSE,
-                       include.lowest = TRUE),
-    co_municipio = as.integer(ID_MUNICIP)
-  ) %>%
-  filter(year >= 2015, year <= 2025, !is.na(age_grp)) %>%
-  left_join(region_map_df, by = "SG_UF_NOT")
-
-df <- df %>%
+# Case data, the same laboratory-confirmed source the model is fitted to.
+df <- load_df_gal() %>%
+  mutate(SG_UF_NOT = sprintf("%02d", co_municipio %/% 10000L)) %>%
+  left_join(region_map_df, by = "SG_UF_NOT") %>%
   mutate(region = factor(region, levels = region_order))
 
 # ── 2. Shared themes ───────────────────────────────────────────────

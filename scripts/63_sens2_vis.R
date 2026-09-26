@@ -12,6 +12,7 @@ library(patchwork)
 source("R/constants.R")
 source("R/plotting.R")
 source("R/supplementary.R")
+source("R/draws.R")
 
 results_full <- readRDS("results/chikv_national_full_cohort8.rds")
 prior_tbl    <- readRDS("results/prior_rho_idw_cohort8.rds")
@@ -31,6 +32,9 @@ cat("Sanity check passed: results_full excludes all",
     length(fitted_muni_codes), "blood-donor capitals\n\n")
 
 results_merged <- c(results, results_full)
+draws_merged   <- c(readRDS("results/chikv_anchor_draws.rds")[as.character(cohort8_muni_codes)],
+                    readRDS("results/chikv_national_draws_cohort8.rds"))
+stopifnot(setequal(names(draws_merged), names(results_merged)))
 cat("results_merged municipalities:", length(results_merged), "\n\n")
 
 valid_years <- years[years >= 2017]
@@ -264,19 +268,7 @@ p_uf_reporting <- make_uf_strip(
 # Seroprevalence and FOI — municipality-year data
 # ══════════════════════════════════════════════════════════════════
 
-sero_full <- map_dfr(results_merged, function(res) {
-  res$lambda %>%
-    arrange(year) %>%
-    mutate(
-      cum_foi_mean  = cumsum(mean),
-      cum_foi_q5    = cumsum(q5),
-      cum_foi_q95   = cumsum(q95),
-      seroprev_mean = 1 - exp(-cum_foi_mean),
-      seroprev_q5   = 1 - exp(-cum_foi_q5),
-      seroprev_q95  = 1 - exp(-cum_foi_q95)
-    ) %>%
-    select(co_municipio, year, seroprev_mean, seroprev_q5, seroprev_q95)
-})
+sero_full <- sero_by_year_draws(draws_merged, years)
 
 foi_annual_df <- map_dfr(results_merged, function(res) {
   res$lambda %>%

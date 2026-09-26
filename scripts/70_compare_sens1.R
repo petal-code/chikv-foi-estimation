@@ -5,6 +5,7 @@ library(patchwork)
 
 source("R/constants.R")
 source("R/supplementary.R")
+source("R/draws.R")
 
 results_full_idw     <- readRDS("results/chikv_national_full.rds")
 results_full_surveil <- readRDS("results/chikv_national_full_surveil.rds")
@@ -124,37 +125,14 @@ p_death_compare <- ggplot(compare_df, aes(x = death_idw, y = death_surveil)) +
        y = "Death underreporting factor (surveillance-based)") +
   theme_scatter
 
-extract_sero <- function(results_list) {
-  map_dfr(results_list, function(res) {
-    res$lambda %>%
-      arrange(year) %>%
-      mutate(cum_foi     = cumsum(mean),
-             cum_foi_q5  = cumsum(q5),
-             cum_foi_q95 = cumsum(q95)) %>%
-      filter(year == max(years)) %>%
-      transmute(
-        co_municipio,
-        sero_final    = 1 - exp(-cum_foi),
-        sero_final_lo = 1 - exp(-cum_foi_q5),
-        sero_final_hi = 1 - exp(-cum_foi_q95)
-      )
-  })
-}
+draws_idw     <- readRDS("results/chikv_national_draws.rds")
+draws_surveil <- readRDS("results/chikv_national_draws_surveil.rds")
 
-extract_foi <- function(results_list) {
-  map_dfr(results_list, function(res) {
-    tibble(co_municipio = res$lambda$co_municipio[1],
-           foi_mean     = mean(res$lambda$mean),
-           foi_lo       = mean(res$lambda$q5),
-           foi_hi       = mean(res$lambda$q95))
-  })
-}
+sero_idw     <- sero_final_summary(draws_idw)
+sero_surveil <- sero_final_summary(draws_surveil)
 
-sero_idw     <- extract_sero(results_full_idw)
-sero_surveil <- extract_sero(results_full_surveil)
-
-foi_idw     <- extract_foi(results_full_idw)
-foi_surveil <- extract_foi(results_full_surveil)
+foi_idw     <- mean_foi_summary(draws_idw)
+foi_surveil <- mean_foi_summary(draws_surveil)
 
 sero_compare <- sero_idw %>%
   rename(sero_idw = sero_final, sero_idw_lo = sero_final_lo,

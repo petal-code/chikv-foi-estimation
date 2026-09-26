@@ -2,6 +2,7 @@ library(tidyverse)
 library(sf)
 
 source("R/constants.R")
+source("R/data_gal.R")
 
 df_raw <- readRDS("data/case/df_raw_SINAN_CHIKV_2013_2025.rds")
 
@@ -34,10 +35,9 @@ unified_muni_info <- tibble(
 )
 
 # ── 1. Municipalities with any confirmed case ──────────────────────
-muni_cases <- df_raw %>%
-  filter(CLASSI_FIN == "13", CRITERIO %in% c("1", "2")) %>%
-  mutate(co_municipio = as.integer(ID_MUNICIP)) %>%
-  filter(as.integer(format(as.Date(DT_NOTIFIC), "%Y")) >= 2015) %>%
+# Cases come from the laboratory-confirmed source the model is fitted to;
+# hospitalisations and deaths below stay on SINAN, which alone records them.
+muni_cases <- load_df_gal() %>%
   distinct(co_municipio) %>%
   mutate(has_cases = TRUE)
 

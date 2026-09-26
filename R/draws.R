@@ -206,3 +206,58 @@ municipality_summary_draws <- function(draws_list, pop) {
     susceptible_population_hi95 = q(susc, 0.975)
   )
 }
+
+# ── Per-municipality summaries for the figures ──────────────────────
+
+# The figures need the same draw-level treatment as the exports. Rebuilding a
+# running total from summarised lambda fails twice: 1 - exp(-sum(mean)) is a
+# transform of a mean, and a sum of yearly quantiles is not the quantile of
+# the yearly sum, which inflates the interval with every year added.
+
+# Seroprevalence in every year, cumulated inside each draw.
+sero_by_year_draws <- function(draws_list, years,
+                               muni_codes = names(draws_list)) {
+  dplyr::bind_rows(lapply(muni_codes, function(mc) {
+    m   <- draws_list[[mc]]
+    lam <- m[, param_cols(m, "lambda"), drop = FALSE]
+    stopifnot(ncol(lam) == length(years))
+    sero <- 1 - exp(-t(apply(lam, 1, cumsum)))
+    tibble::tibble(
+      co_municipio  = as.integer(mc),
+      year          = years,
+      seroprev_mean = colMeans(sero),
+      seroprev_q5   = apply(sero, 2, stats::quantile, probs = 0.05, names = FALSE),
+      seroprev_q95  = apply(sero, 2, stats::quantile, probs = 0.95, names = FALSE)
+    )
+  }))
+}
+
+# Seroprevalence at the end of the study period, with 90% bounds. Summarised
+# one municipality at a time, so municipalities that lost a chain need no
+# resampling: every quantile here is within a single municipality.
+sero_final_summary <- function(draws_list, muni_codes = names(draws_list)) {
+  dplyr::bind_rows(lapply(muni_codes, function(mc) {
+    m    <- draws_list[[mc]]
+    sero <- 1 - exp(-rowSums(m[, param_cols(m, "lambda"), drop = FALSE]))
+    tibble::tibble(
+      co_municipio  = as.integer(mc),
+      sero_final    = mean(sero),
+      sero_final_lo = unname(stats::quantile(sero, 0.05)),
+      sero_final_hi = unname(stats::quantile(sero, 0.95))
+    )
+  }))
+}
+
+# Force of infection averaged over years, with 90% bounds.
+mean_foi_summary <- function(draws_list, muni_codes = names(draws_list)) {
+  dplyr::bind_rows(lapply(muni_codes, function(mc) {
+    m   <- draws_list[[mc]]
+    foi <- rowMeans(m[, param_cols(m, "lambda"), drop = FALSE])
+    tibble::tibble(
+      co_municipio = as.integer(mc),
+      foi_mean     = mean(foi),
+      foi_lo       = unname(stats::quantile(foi, 0.05)),
+      foi_hi       = unname(stats::quantile(foi, 0.95))
+    )
+  }))
+}

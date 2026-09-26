@@ -5,6 +5,7 @@ library(patchwork)
 
 source("R/constants.R")
 source("R/supplementary.R")
+source("R/draws.R")
 
 results_full_16 <- readRDS("results/chikv_national_full.rds")
 results_full_8  <- readRDS("results/chikv_national_full_cohort8.rds")
@@ -127,57 +128,14 @@ dir.create("figures/C3_compare_cohort8", showWarnings = FALSE, recursive = TRUE)
 # Seroprevalence (final year) and FOI (time-averaged)
 # ══════════════════════════════════════════════════════════════════
 
-sero_16 <- map_dfr(results_full_16, function(res) {
-  res$lambda %>%
-    arrange(year) %>%
-    mutate(
-      cum_foi_mean = cumsum(mean),
-      cum_foi_q5   = cumsum(q5),
-      cum_foi_q95  = cumsum(q95)
-    ) %>%
-    filter(year == max(years)) %>%
-    transmute(
-      co_municipio,
-      sero_final    = 1 - exp(-cum_foi_mean),
-      sero_final_lo = 1 - exp(-cum_foi_q5),
-      sero_final_hi = 1 - exp(-cum_foi_q95)
-    )
-})
+draws_16 <- readRDS("results/chikv_national_draws.rds")
+draws_8  <- readRDS("results/chikv_national_draws_cohort8.rds")
 
-sero_8 <- map_dfr(results_full_8, function(res) {
-  res$lambda %>%
-    arrange(year) %>%
-    mutate(
-      cum_foi_mean = cumsum(mean),
-      cum_foi_q5   = cumsum(q5),
-      cum_foi_q95  = cumsum(q95)
-    ) %>%
-    filter(year == max(years)) %>%
-    transmute(
-      co_municipio,
-      sero_final    = 1 - exp(-cum_foi_mean),
-      sero_final_lo = 1 - exp(-cum_foi_q5),
-      sero_final_hi = 1 - exp(-cum_foi_q95)
-    )
-})
+sero_16 <- sero_final_summary(draws_16)
+sero_8  <- sero_final_summary(draws_8)
 
-foi_16 <- map_dfr(results_full_16, function(res) {
-  tibble(
-    co_municipio = res$lambda$co_municipio[1],
-    foi_mean     = mean(res$lambda$mean),
-    foi_lo       = mean(res$lambda$q5),
-    foi_hi       = mean(res$lambda$q95)
-  )
-})
-
-foi_8 <- map_dfr(results_full_8, function(res) {
-  tibble(
-    co_municipio = res$lambda$co_municipio[1],
-    foi_mean     = mean(res$lambda$mean),
-    foi_lo       = mean(res$lambda$q5),
-    foi_hi       = mean(res$lambda$q95)
-  )
-})
+foi_16 <- mean_foi_summary(draws_16)
+foi_8  <- mean_foi_summary(draws_8)
 
 sero_compare <- sero_16 %>%
   rename(sero_16 = sero_final, sero_16_lo = sero_final_lo, sero_16_hi = sero_final_hi) %>%
