@@ -8,18 +8,18 @@ Tables are rendered from the extract rather than typed, so re-running
 """
 import csv, os, sys
 
-# Transcribed from the four-parameter R-hat check run on 2026-08-28 against the
-# same results/ as the 2026-08-26 extract. 90_manuscript_numbers.R records the
+# Transcribed from the four-parameter R-hat check run on 2026-09-26 against the
+# same results/ as the 2026-09-26 extract. 90_manuscript_numbers.R records the
 # force of infection only, so these cannot yet be read from the extract.
 RHAT_ALL = {
-    "main":    dict(n=3806, lam_max=1.0657, lam_01=326, lam_05=1,
-                    all_max=1.0764, all_01=399, all_05=2, div=188),
-    "sens1":   dict(n=3798, lam_max=1.0497, lam_01=364, lam_05=0,
-                    all_max=1.0561, all_01=409, all_05=2, div=184),
-    "sens2":   dict(n=3814, lam_max=1.0593, lam_01=308, lam_05=1,
-                    all_max=1.0610, all_01=372, all_05=1, div=112),
-    "anchors": dict(n=16,   lam_max=1.0588, lam_01=7,   lam_05=1,
-                    all_max=1.0617, all_01=8,   all_05=1, div=2),
+    "main":    dict(n=4384, lam_max=1.0488, lam_01=236, lam_05=0,
+                    all_max=1.0530, all_01=287, all_05=3, div=113),
+    "sens1":   dict(n=4376, lam_max=1.0518, lam_01=233, lam_05=1,
+                    all_max=1.0530, all_01=289, all_05=1, div=97),
+    "sens2":   dict(n=4393, lam_max=1.0477, lam_01=218, lam_05=0,
+                    all_max=1.0544, all_01=261, all_05=1, div=64),
+    "anchors": dict(n=16,   lam_max=1.0469, lam_01=8,   lam_05=0,
+                    all_max=1.0476, all_01=8,   all_05=0, div=2),
 }
 
 LABEL = {
