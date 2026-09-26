@@ -1,6 +1,8 @@
 library(tidyverse)
 library(sf)
 
+source("R/constants.R")
+
 df_raw <- readRDS("data/case/df_raw_SINAN_CHIKV_2013_2025.rds")
 
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%

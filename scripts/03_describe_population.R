@@ -9,6 +9,8 @@ library(sf)
 library(viridis)
 library(scales)
 
+source("R/constants.R")
+
 # ── 0. Age group setup ─────────────────────────────────────────────
 age_label_map <- c(
   "From 0 to 4 years"     = "0–4",

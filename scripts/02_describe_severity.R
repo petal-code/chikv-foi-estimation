@@ -1,5 +1,7 @@
 library(tidyverse)
 
+source("R/constants.R")
+
 df_raw <- readRDS("data/case/df_raw_SINAN_CHIKV_2013_2025.rds")
 
 region_map <- data.frame(
