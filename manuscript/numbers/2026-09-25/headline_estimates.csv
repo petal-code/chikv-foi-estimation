@@ -1,0 +1,4 @@
+analysis,n_municipalities,n_fitted,population_2015,sero_median_all,sero_median_fitted,susceptible_total,susceptible_pct
+"main (distance IDW, 16 anchors)",5570,4400,203475683,0.2539,0.29985,151170852,74.29430867176399
+"sens1 (surveillance index, 16 anchors)",5570,4392,203475683,0.20815,0.2579,158722761,78.00576396148527
+"sens2 (distance IDW, 8 anchors)",5570,4401,203475683,0.0783,0.1097,173397919,85.21800563264358
