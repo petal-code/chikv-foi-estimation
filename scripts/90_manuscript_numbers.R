@@ -248,7 +248,8 @@ cat("  municipalities actually fitted (main):",
 rule("HEADLINE ESTIMATES")
 
 headline <- function(csv, full, label) {
-  fitted <- csv %>% filter(seroprevalence_final > 0)
+  stopifnot("fitted" %in% names(csv))
+  fitted <- csv %>% filter(fitted)
   tibble(
     analysis              = label,
     n_municipalities      = nrow(csv),

@@ -131,8 +131,9 @@ strip_df <- csv_main %>%
   transmute(
     region = factor(region, levels = region_order),
     mid    = seroprevalence_final,
-    lo     = seroprevalence_final_lo,
-    hi     = seroprevalence_final_hi
+    # 95%, matching the state bars in panel B
+    lo     = seroprevalence_final_lo95,
+    hi     = seroprevalence_final_hi95
   ) %>%
   arrange(region, mid) %>%
   mutate(x_order = row_number())
