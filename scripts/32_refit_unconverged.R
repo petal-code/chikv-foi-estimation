@@ -109,7 +109,8 @@ refit_one <- function(spec) {
     "q_vec", "h_vec", "d_vec",
     "sigma_case", "sigma_hosp", "sigma_death",
     "w_hosp_national", "w_death_national",
-    "N_CORES_PER_FIT", "parse_idx2_nat",
+    "N_CORES_PER_FIT",
+    "summarise_fit", "agg_pred_summary",
     "extract_param_draws", "DRAW_PARAMS",
     "ADAPT_DELTA", "ITER_WARMUP"
   ), envir = environment())

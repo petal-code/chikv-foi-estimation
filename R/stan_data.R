@@ -3,11 +3,6 @@
 # the per-municipality inputs df_national (cases), df_severe (hospitalisations
 # and deaths) and pop_2015 are globals.
 
-parse_idx2_nat <- function(df) {
-  idx <- str_match(df$variable, "\\[(\\d+),(\\d+)\\]")
-  df %>% mutate(i1 = as.integer(idx[, 2]), i2 = as.integer(idx[, 3]))
-}
-
 build_stan_data <- function(muni_code) {
   
   cases_j <- df_national %>%

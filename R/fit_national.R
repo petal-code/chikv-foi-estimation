@@ -44,32 +44,25 @@ fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT,
   )
   if (is.null(fit_j)) return(NULL)
   
-  lambda_s <- fit_j$summary("lambda") %>%
+  lambda_s <- summarise_fit(fit_j, "lambda") %>%
     mutate(t = as.integer(str_extract(variable, "\\d+")),
            year = years[t], co_municipio = muni_code)
   
-  rho_s <- fit_j$summary("rho") %>%
+  rho_s <- summarise_fit(fit_j, "rho") %>%
     mutate(t = as.integer(str_extract(variable, "\\d+")),
            year = years[t], co_municipio = muni_code)
   
-  rho_hosp_s <- fit_j$summary("rho_hosp") %>%
+  rho_hosp_s <- summarise_fit(fit_j, "rho_hosp") %>%
     mutate(co_municipio = muni_code)
   
-  rho_death_s <- fit_j$summary("rho_death") %>%
+  rho_death_s <- summarise_fit(fit_j, "rho_death") %>%
     mutate(co_municipio = muni_code)
   
-  true_inf_s <- fit_j$summary("true_infections") %>%
+  true_inf_s <- summarise_fit(fit_j, "true_infections") %>%
     mutate(t = as.integer(str_extract(variable, "\\d+")),
            year = years[t], co_municipio = muni_code)
   
-  cases_pred_s <- fit_j$summary("cases_pred") %>%
-    parse_idx2_nat() %>%
-    mutate(a = i1, t = i2, year = years[t]) %>%
-    group_by(year) %>%
-    summarise(pred_mean   = sum(mean),
-              pred_median = sum(median),
-              pred_q5     = sum(q5),
-              pred_q95    = sum(q95), .groups = "drop") %>%
+  cases_pred_s <- agg_pred_summary(fit_j, "cases_pred", A_age, T, years) %>%
     mutate(co_municipio = muni_code,
            across(starts_with("pred"), ~ .x / N_total * 1e5))
   
@@ -78,14 +71,7 @@ fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT,
     mutate(co_municipio = muni_code,
            incidence    = obs_cases / N_total * 1e5)
   
-  hosp_pred_s <- fit_j$summary("hosp_pred") %>%
-    parse_idx2_nat() %>%
-    mutate(a = i1, t = i2, year = years[t]) %>%
-    group_by(year) %>%
-    summarise(pred_mean   = sum(mean),
-              pred_median = sum(median),
-              pred_q5     = sum(q5),
-              pred_q95    = sum(q95), .groups = "drop") %>%
+  hosp_pred_s <- agg_pred_summary(fit_j, "hosp_pred", A_age, T, years) %>%
     mutate(co_municipio = muni_code,
            across(starts_with("pred"), ~ .x / N_total * 1e5))
   
@@ -95,14 +81,7 @@ fit_single_parallel <- function(muni_code, n_cores = N_CORES_PER_FIT,
     mutate(co_municipio = muni_code,
            hosp_inc     = obs_hosp / N_total * 1e5)
   
-  death_pred_s <- fit_j$summary("death_pred") %>%
-    parse_idx2_nat() %>%
-    mutate(a = i1, t = i2, year = years[t]) %>%
-    group_by(year) %>%
-    summarise(pred_mean   = sum(mean),
-              pred_median = sum(median),
-              pred_q5     = sum(q5),
-              pred_q95    = sum(q95), .groups = "drop") %>%
+  death_pred_s <- agg_pred_summary(fit_j, "death_pred", A_age, T, years) %>%
     mutate(co_municipio = muni_code,
            across(starts_with("pred"), ~ .x / N_total * 1e5))
   

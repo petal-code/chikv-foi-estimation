@@ -244,6 +244,26 @@ summarise_fit <- function(fit, var)
               ~ posterior::quantile2(.x, probs = c(0.025, 0.05, 0.95, 0.975)),
               "rhat", "ess_bulk", "ess_tail")
 
+# Posterior predictive counts summed over age groups, summarised by year.
+# The sum has to happen inside each draw: adding the age-specific quantiles
+# gives neither the quantile nor a bound of the total.
+agg_pred_summary <- function(fit, varname, n_age, n_time, years) {
+  arr <- fit$draws(varname, format = "array")
+  n   <- dim(arr)[1] * dim(arr)[2]
+  d3  <- array(matrix(as.numeric(arr), nrow = n), dim = c(n, n_age, n_time))
+  by_t <- apply(d3, c(1, 3), sum)
+  q <- function(p) apply(by_t, 2, stats::quantile, probs = p, names = FALSE)
+  tibble::tibble(
+    year         = years,
+    pred_mean    = apply(by_t, 2, mean),
+    pred_median  = q(0.5),
+    pred_q5      = q(0.05),
+    pred_q95     = q(0.95),
+    `pred_q2.5`  = q(0.025),
+    `pred_q97.5` = q(0.975)
+  )
+}
+
 # Point estimate and bounds of a per-draw vector, named for a figure column.
 summarise_for_figure <- function(x, prefix) {
   q <- unname(stats::quantile(x, FIG_PROBS))

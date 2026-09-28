@@ -339,24 +339,7 @@ fit_single <- function(muni_code) {
            year = years[t], co_municipio = muni_code,
            Municipality = muni_name)
   
-  agg_pred_draws <- function(fit, varname) {
-    draws_arr <- fit$draws(varname, format = "array")
-    n_draws <- dim(draws_arr)[1] * dim(draws_arr)[2]
-    draws_mat <- matrix(as.numeric(draws_arr), nrow = n_draws)
-    draws_3d <- array(draws_mat, dim = c(n_draws, A_age, T))
-    draws_t <- apply(draws_3d, c(1, 3), sum)
-    tibble(
-      year        = years,
-      pred_mean   = apply(draws_t, 2, mean),
-      pred_median = apply(draws_t, 2, quantile, 0.5),
-      pred_q5     = apply(draws_t, 2, quantile, 0.05),
-      pred_q95    = apply(draws_t, 2, quantile, 0.95),
-      `pred_q2.5`  = apply(draws_t, 2, quantile, 0.025),
-      `pred_q97.5` = apply(draws_t, 2, quantile, 0.975)
-    )
-  }
-  
-  cases_pred_s <- agg_pred_draws(fit_j, "cases_pred") %>%
+  cases_pred_s <- agg_pred_summary(fit_j, "cases_pred", A_age, T, years) %>%
     mutate(co_municipio = muni_code, Municipality = muni_name,
            across(starts_with("pred"), ~ .x / N_total * 1e5))
   
@@ -365,7 +348,7 @@ fit_single <- function(muni_code) {
     mutate(co_municipio = muni_code, Municipality = muni_name,
            incidence = obs_cases / N_total * 1e5)
   
-  hosp_pred_s <- agg_pred_draws(fit_j, "hosp_pred") %>%
+  hosp_pred_s <- agg_pred_summary(fit_j, "hosp_pred", A_age, T, years) %>%
     mutate(co_municipio = muni_code, Municipality = muni_name,
            across(starts_with("pred"), ~ .x / N_total * 1e5))
   
@@ -375,7 +358,7 @@ fit_single <- function(muni_code) {
     mutate(co_municipio = muni_code, Municipality = muni_name,
            hosp_inc = obs_hosp / N_total * 1e5)
   
-  death_pred_s <- agg_pred_draws(fit_j, "death_pred") %>%
+  death_pred_s <- agg_pred_summary(fit_j, "death_pred", A_age, T, years) %>%
     mutate(co_municipio = muni_code, Municipality = muni_name,
            across(starts_with("pred"), ~ .x / N_total * 1e5))
   
