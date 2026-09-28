@@ -232,32 +232,94 @@ sero_by_year_draws <- function(draws_list, years,
   }))
 }
 
-# Seroprevalence at the end of the study period, with 90% bounds. Summarised
-# one municipality at a time, so municipalities that lost a chain need no
-# resampling: every quantile here is within a single municipality.
+# Every interval the paper reports is 95%, so the figure summaries below and
+# the fit summaries in scripts/10_fit_anchor.R use the same two probabilities.
+FIG_PROBS <- c(0.025, 0.975)
+
+# cmdstanr's default summary carries q5 and q95 only. This adds the pair the
+# figures need while keeping the default columns, so nothing downstream of a
+# fit object has to change.
+summarise_fit <- function(fit, var)
+  fit$summary(var, "mean", "median", "sd", "mad",
+              ~ posterior::quantile2(.x, probs = c(0.025, 0.05, 0.95, 0.975)),
+              "rhat", "ess_bulk", "ess_tail")
+
+# Point estimate and bounds of a per-draw vector, named for a figure column.
+summarise_for_figure <- function(x, prefix) {
+  q <- unname(stats::quantile(x, FIG_PROBS))
+  out <- tibble::tibble(mean(x), q[1], q[2])
+  names(out) <- c(prefix, paste0(prefix, c("_lo", "_hi")))
+  out
+}
+
+# Seroprevalence at the end of the study period. Summarised one municipality
+# at a time, so municipalities that lost a chain need no resampling: every
+# quantile here is within a single municipality.
 sero_final_summary <- function(draws_list, muni_codes = names(draws_list)) {
   dplyr::bind_rows(lapply(muni_codes, function(mc) {
     m    <- draws_list[[mc]]
     sero <- 1 - exp(-rowSums(m[, param_cols(m, "lambda"), drop = FALSE]))
-    tibble::tibble(
-      co_municipio  = as.integer(mc),
-      sero_final    = mean(sero),
-      sero_final_lo = unname(stats::quantile(sero, 0.05)),
-      sero_final_hi = unname(stats::quantile(sero, 0.95))
-    )
+    dplyr::bind_cols(tibble::tibble(co_municipio = as.integer(mc)),
+                     summarise_for_figure(sero, "sero_final"))
   }))
 }
 
-# Force of infection averaged over years, with 90% bounds.
+# Force of infection averaged over years.
 mean_foi_summary <- function(draws_list, muni_codes = names(draws_list)) {
   dplyr::bind_rows(lapply(muni_codes, function(mc) {
     m   <- draws_list[[mc]]
     foi <- rowMeans(m[, param_cols(m, "lambda"), drop = FALSE])
-    tibble::tibble(
-      co_municipio = as.integer(mc),
-      foi_mean     = mean(foi),
-      foi_lo       = unname(stats::quantile(foi, 0.05)),
-      foi_hi       = unname(stats::quantile(foi, 0.95))
-    )
+    dplyr::bind_cols(tibble::tibble(co_municipio = as.integer(mc)),
+                     summarise_for_figure(foi, "foi"))
+  }))
+}
+
+# Underreporting factors: the case factor averaged over years, and the two
+# time-invariant severe-outcome factors.
+uf_summary <- function(draws_list, muni_codes = names(draws_list)) {
+  dplyr::bind_rows(lapply(muni_codes, function(mc) {
+    m <- draws_list[[mc]]
+    dplyr::bind_cols(
+      tibble::tibble(co_municipio = as.integer(mc)),
+      summarise_for_figure(rowMeans(m[, param_cols(m, "rho"), drop = FALSE]), "case"),
+      summarise_for_figure(as.vector(m[, param_cols(m, "rho_hosp")]),  "hosp"),
+      summarise_for_figure(as.vector(m[, param_cols(m, "rho_death")]), "death"))
+  }))
+}
+
+# Ratios of underreporting factor between outcomes, paired within a draw.
+uf_ratio_summary <- function(draws_list, muni_codes = names(draws_list)) {
+  dplyr::bind_rows(lapply(muni_codes, function(mc) {
+    m     <- draws_list[[mc]]
+    case  <- rowMeans(m[, param_cols(m, "rho"), drop = FALSE])
+    hosp  <- as.vector(m[, param_cols(m, "rho_hosp")])
+    death <- as.vector(m[, param_cols(m, "rho_death")])
+    dplyr::bind_cols(
+      tibble::tibble(co_municipio = as.integer(mc)),
+      summarise_for_figure(case / hosp,  "ratio_case_hosp"),
+      summarise_for_figure(case / death, "ratio_case_death"),
+      summarise_for_figure(hosp / death, "ratio_hosp_death"))
+  }))
+}
+
+# Fraction of infections reported as confirmed cases over the whole period.
+#
+# The national model has no floor on the susceptible pool, so the age groups
+# share one depletion factor and the total infections in year t collapse to
+# N * lambda[t] * exp(-sum of lambda before t). That is recomputed here rather
+# than read from the fitted summaries, which carry only the default quantiles.
+# pop_total must be aligned to muni_codes.
+reported_fraction_summary <- function(draws_list, pop_total, obs_cases,
+                                      muni_codes = names(draws_list)) {
+  stopifnot(length(pop_total) == length(muni_codes),
+            length(obs_cases) == length(muni_codes))
+  dplyr::bind_rows(lapply(seq_along(muni_codes), function(i) {
+    m   <- draws_list[[muni_codes[i]]]
+    lam <- m[, param_cols(m, "lambda"), drop = FALSE]
+    before <- cbind(0, t(apply(lam, 1, cumsum))[, -ncol(lam), drop = FALSE])
+    total_true <- pop_total[i] * rowSums(lam * exp(-before))
+    dplyr::bind_cols(
+      tibble::tibble(co_municipio = as.integer(muni_codes[i])),
+      summarise_for_figure(obs_cases[i] / total_true, "rep_frac"))
   }))
 }

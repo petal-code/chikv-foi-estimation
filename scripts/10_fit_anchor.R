@@ -299,36 +299,42 @@ fit_single <- function(muni_code) {
     ratio_case_hosp_mean  = mean(ratio_case_hosp_draws),
     ratio_case_hosp_q5    = quantile(ratio_case_hosp_draws, 0.05),
     ratio_case_hosp_q95   = quantile(ratio_case_hosp_draws, 0.95),
+    `ratio_case_hosp_q2.5`  = quantile(ratio_case_hosp_draws, 0.025),
+    `ratio_case_hosp_q97.5` = quantile(ratio_case_hosp_draws, 0.975),
     ratio_case_death_mean = mean(ratio_case_death_draws),
     ratio_case_death_q5   = quantile(ratio_case_death_draws, 0.05),
     ratio_case_death_q95  = quantile(ratio_case_death_draws, 0.95),
+    `ratio_case_death_q2.5`  = quantile(ratio_case_death_draws, 0.025),
+    `ratio_case_death_q97.5` = quantile(ratio_case_death_draws, 0.975),
     ratio_hosp_death_mean = mean(ratio_hosp_death_draws),
     ratio_hosp_death_q5   = quantile(ratio_hosp_death_draws, 0.05),
-    ratio_hosp_death_q95  = quantile(ratio_hosp_death_draws, 0.95)
+    ratio_hosp_death_q95  = quantile(ratio_hosp_death_draws, 0.95),
+    `ratio_hosp_death_q2.5`  = quantile(ratio_hosp_death_draws, 0.025),
+    `ratio_hosp_death_q97.5` = quantile(ratio_hosp_death_draws, 0.975)
   )
   
-  lambda_s <- fit_j$summary("lambda") %>%
+  lambda_s <- summarise_fit(fit_j, "lambda") %>%
     mutate(t = as.integer(str_extract(variable, "\\d+")),
            year = years[t], co_municipio = muni_code,
            Municipality = muni_name)
   
-  rho_s <- fit_j$summary("rho") %>%
+  rho_s <- summarise_fit(fit_j, "rho") %>%
     mutate(t = as.integer(str_extract(variable, "\\d+")),
            year = years[t], co_municipio = muni_code,
            Municipality = muni_name)
   
-  rho_hosp_s <- fit_j$summary("rho_hosp") %>%
+  rho_hosp_s <- summarise_fit(fit_j, "rho_hosp") %>%
     mutate(co_municipio = muni_code, Municipality = muni_name)
   
-  rho_death_s <- fit_j$summary("rho_death") %>%
+  rho_death_s <- summarise_fit(fit_j, "rho_death") %>%
     mutate(co_municipio = muni_code, Municipality = muni_name)
   
-  true_inf_s <- fit_j$summary("true_infections") %>%
+  true_inf_s <- summarise_fit(fit_j, "true_infections") %>%
     mutate(t = as.integer(str_extract(variable, "\\d+")),
            year = years[t], co_municipio = muni_code,
            Municipality = muni_name)
   
-  pi_pop_s <- fit_j$summary("pi_pop_full") %>%
+  pi_pop_s <- summarise_fit(fit_j, "pi_pop_full") %>%
     mutate(t = as.integer(str_extract(variable, "\\d+")),
            year = years[t], co_municipio = muni_code,
            Municipality = muni_name)
@@ -344,7 +350,9 @@ fit_single <- function(muni_code) {
       pred_mean   = apply(draws_t, 2, mean),
       pred_median = apply(draws_t, 2, quantile, 0.5),
       pred_q5     = apply(draws_t, 2, quantile, 0.05),
-      pred_q95    = apply(draws_t, 2, quantile, 0.95)
+      pred_q95    = apply(draws_t, 2, quantile, 0.95),
+      `pred_q2.5`  = apply(draws_t, 2, quantile, 0.025),
+      `pred_q97.5` = apply(draws_t, 2, quantile, 0.975)
     )
   }
   
@@ -376,17 +384,17 @@ fit_single <- function(muni_code) {
     mutate(co_municipio = muni_code, Municipality = muni_name,
            death_inc = obs_death / N_total * 1e5)
   
-  cases_cum_age_s <- fit_j$summary("cases_cum_age") %>%
+  cases_cum_age_s <- summarise_fit(fit_j, "cases_cum_age") %>%
     mutate(a = as.integer(str_extract(variable, "\\d+")),
            age_grp = factor(age_labels[a], levels = age_labels),
            co_municipio = muni_code, Municipality = muni_name)
   
-  hosp_cum_age_s <- fit_j$summary("hosp_cum_age") %>%
+  hosp_cum_age_s <- summarise_fit(fit_j, "hosp_cum_age") %>%
     mutate(a = as.integer(str_extract(variable, "\\d+")),
            age_grp = factor(age_labels[a], levels = age_labels),
            co_municipio = muni_code, Municipality = muni_name)
   
-  death_cum_age_s <- fit_j$summary("death_cum_age") %>%
+  death_cum_age_s <- summarise_fit(fit_j, "death_cum_age") %>%
     mutate(a = as.integer(str_extract(variable, "\\d+")),
            age_grp = factor(age_labels[a], levels = age_labels),
            co_municipio = muni_code, Municipality = muni_name)
@@ -409,7 +417,7 @@ fit_single <- function(muni_code) {
            co_municipio = muni_code, Municipality = muni_name)
   
   sero_a_pred_s <- if (sd_j$has_sero_a == 1) {
-    fit_j$summary("pos_sero_a_pred") %>%
+    summarise_fit(fit_j, "pos_sero_a_pred") %>%
       parse_idx2() %>%
       mutate(a = i1, s = i2,
              age_grp     = factor(age_labels[a], levels = age_labels),
@@ -426,7 +434,9 @@ fit_single <- function(muni_code) {
       mutate(pred_prev_mean   = mean   / tested,
              pred_prev_median = median / tested,
              pred_prev_q5     = q5     / tested,
-             pred_prev_q95    = q95    / tested)
+             pred_prev_q95    = q95    / tested,
+             `pred_prev_q2.5`  = `q2.5`  / tested,
+             `pred_prev_q97.5` = `q97.5` / tested)
   } else NULL
   
   list(
