@@ -121,10 +121,10 @@ sero_compare <- sero_idw %>%
   filter(co_municipio %in% as.integer(common_munis))
 
 foi_compare <- foi_idw %>%
-  rename(foi_idw = foi_mean, foi_idw_lo = foi_lo, foi_idw_hi = foi_hi) %>%
+  rename(foi_idw = foi, foi_idw_lo = foi_lo, foi_idw_hi = foi_hi) %>%
   left_join(
     foi_surveil %>%
-      rename(foi_surveil = foi_mean, foi_surveil_lo = foi_lo,
+      rename(foi_surveil = foi, foi_surveil_lo = foi_lo,
              foi_surveil_hi = foi_hi),
     by = "co_municipio"
   ) %>%

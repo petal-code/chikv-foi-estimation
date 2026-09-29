@@ -324,7 +324,7 @@ p_uf_sero <- make_uf_strip(
 # ══════════════════════════════════════════════════════════════════
 
 foi_uf <- mean_foi_summary(draws_merged_surveil) %>%
-  transmute(co_municipio, uf_mean = foi_mean, uf_lo = foi_lo, uf_hi = foi_hi) %>%
+  transmute(co_municipio, uf_mean = foi, uf_lo = foi_lo, uf_hi = foi_hi) %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
   left_join(region_map, by = "abbrev_state") %>%
