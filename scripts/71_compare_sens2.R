@@ -10,44 +10,22 @@ source("R/draws.R")
 results_full_16 <- readRDS("results/chikv_national_full.rds")
 results_full_8  <- readRDS("results/chikv_national_full_cohort8.rds")
 
+draws_16 <- readRDS("results/chikv_national_draws.rds")
+draws_8  <- readRDS("results/chikv_national_draws_cohort8.rds")
+
 common_munis <- intersect(names(results_full_16), names(results_full_8))
 cat("Municipalities in both fits:", length(common_munis), "\n\n")
 
-extract_uf <- function(results_list, muni_codes) {
-  case_uf <- map_dfr(muni_codes, function(mc) {
-    res <- results_list[[mc]]
-    tibble(
-      co_municipio = as.integer(mc),
-      case_uf      = mean(res$rho$mean),
-      case_uf_lo   = mean(res$rho$q5),
-      case_uf_hi   = mean(res$rho$q95)
-    )
-  })
-  hosp_uf <- map_dfr(muni_codes, function(mc) {
-    res <- results_list[[mc]]
-    tibble(
-      co_municipio = as.integer(mc),
-      hosp_uf      = res$rho_hosp$mean,
-      hosp_uf_lo   = res$rho_hosp$q5,
-      hosp_uf_hi   = res$rho_hosp$q95
-    )
-  })
-  death_uf <- map_dfr(muni_codes, function(mc) {
-    res <- results_list[[mc]]
-    tibble(
-      co_municipio = as.integer(mc),
-      death_uf     = res$rho_death$mean,
-      death_uf_lo  = res$rho_death$q5,
-      death_uf_hi  = res$rho_death$q95
-    )
-  })
-  case_uf %>%
-    left_join(hosp_uf,  by = "co_municipio") %>%
-    left_join(death_uf, by = "co_municipio")
+extract_uf <- function(draws_list, muni_codes) {
+  uf_summary(draws_list, muni_codes) %>%
+    transmute(co_municipio,
+              case_uf  = case,  case_uf_lo  = case_lo,  case_uf_hi  = case_hi,
+              hosp_uf  = hosp,  hosp_uf_lo  = hosp_lo,  hosp_uf_hi  = hosp_hi,
+              death_uf = death, death_uf_lo = death_lo, death_uf_hi = death_hi)
 }
 
-uf_16 <- extract_uf(results_full_16, common_munis)
-uf_8  <- extract_uf(results_full_8,  common_munis)
+uf_16 <- extract_uf(draws_16, common_munis)
+uf_8  <- extract_uf(draws_8,  common_munis)
 
 compare_df <- uf_16 %>%
   rename(
@@ -127,9 +105,6 @@ dir.create("figures/C3_compare_cohort8", showWarnings = FALSE, recursive = TRUE)
 # ══════════════════════════════════════════════════════════════════
 # Seroprevalence (final year) and FOI (time-averaged)
 # ══════════════════════════════════════════════════════════════════
-
-draws_16 <- readRDS("results/chikv_national_draws.rds")
-draws_8  <- readRDS("results/chikv_national_draws_cohort8.rds")
 
 sero_16 <- sero_final_summary(draws_16)
 sero_8  <- sero_final_summary(draws_8)

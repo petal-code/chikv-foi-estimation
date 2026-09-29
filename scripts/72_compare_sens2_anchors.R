@@ -67,34 +67,25 @@ p_sero_other8 <- ggplot(sero_compare_other8,
 # Case / Hosp / Death underreporting factor (with CI)
 # ══════════════════════════════════════════════════════════════════
 
-extract_uf_paired <- function(res_direct, res_extrap, mc) {
-  tibble(
-    co_municipio     = as.integer(mc),
-    Municipality     = res_direct$rho$Municipality[1],
-    case_direct      = mean(res_direct$rho$mean),
-    case_direct_lo   = mean(res_direct$rho$q5),
-    case_direct_hi   = mean(res_direct$rho$q95),
-    case_extrap      = mean(res_extrap$rho$mean),
-    case_extrap_lo   = mean(res_extrap$rho$q5),
-    case_extrap_hi   = mean(res_extrap$rho$q95),
-    hosp_direct      = res_direct$rho_hosp$mean,
-    hosp_direct_lo   = res_direct$rho_hosp$q5,
-    hosp_direct_hi   = res_direct$rho_hosp$q95,
-    hosp_extrap      = res_extrap$rho_hosp$mean,
-    hosp_extrap_lo   = res_extrap$rho_hosp$q5,
-    hosp_extrap_hi   = res_extrap$rho_hosp$q95,
-    death_direct     = res_direct$rho_death$mean,
-    death_direct_lo  = res_direct$rho_death$q5,
-    death_direct_hi  = res_direct$rho_death$q95,
-    death_extrap     = res_extrap$rho_death$mean,
-    death_extrap_lo  = res_extrap$rho_death$q5,
-    death_extrap_hi  = res_extrap$rho_death$q95
-  )
-}
+uf_direct <- uf_summary(draws_anchor,  other8_available)
+uf_extrap <- uf_summary(draws_cohort8, other8_available)
 
-uf_compare_other8 <- map_dfr(other8_available, function(mc) {
-  extract_uf_paired(results[[mc]], results_full_cohort8[[mc]], mc)
-})
+uf_compare_other8 <- tibble(
+  co_municipio    = uf_direct$co_municipio,
+  Municipality    = muni_names,
+  case_direct     = uf_direct$case,   case_direct_lo  = uf_direct$case_lo,
+  case_direct_hi  = uf_direct$case_hi,
+  case_extrap     = uf_extrap$case,   case_extrap_lo  = uf_extrap$case_lo,
+  case_extrap_hi  = uf_extrap$case_hi,
+  hosp_direct     = uf_direct$hosp,   hosp_direct_lo  = uf_direct$hosp_lo,
+  hosp_direct_hi  = uf_direct$hosp_hi,
+  hosp_extrap     = uf_extrap$hosp,   hosp_extrap_lo  = uf_extrap$hosp_lo,
+  hosp_extrap_hi  = uf_extrap$hosp_hi,
+  death_direct    = uf_direct$death,  death_direct_lo = uf_direct$death_lo,
+  death_direct_hi = uf_direct$death_hi,
+  death_extrap    = uf_extrap$death,  death_extrap_lo = uf_extrap$death_lo,
+  death_extrap_hi = uf_extrap$death_hi
+)
 
 uf_compare_long <- bind_rows(
   uf_compare_other8 %>% transmute(

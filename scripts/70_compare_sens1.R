@@ -10,44 +10,22 @@ source("R/draws.R")
 results_full_idw     <- readRDS("results/chikv_national_full.rds")
 results_full_surveil <- readRDS("results/chikv_national_full_surveil.rds")
 
+draws_idw     <- readRDS("results/chikv_national_draws.rds")
+draws_surveil <- readRDS("results/chikv_national_draws_surveil.rds")
+
 common_munis <- intersect(names(results_full_idw), names(results_full_surveil))
 cat("Municipalities in both fits:", length(common_munis), "\n\n")
 
-extract_uf <- function(results_list, muni_codes) {
-  case_uf <- map_dfr(muni_codes, function(mc) {
-    res <- results_list[[mc]]
-    tibble(
-      co_municipio = as.integer(mc),
-      case_uf      = mean(res$rho$mean),
-      case_uf_lo   = mean(res$rho$q5),
-      case_uf_hi   = mean(res$rho$q95)
-    )
-  })
-  hosp_uf <- map_dfr(muni_codes, function(mc) {
-    res <- results_list[[mc]]
-    tibble(
-      co_municipio = as.integer(mc),
-      hosp_uf      = res$rho_hosp$mean,
-      hosp_uf_lo   = res$rho_hosp$q5,
-      hosp_uf_hi   = res$rho_hosp$q95
-    )
-  })
-  death_uf <- map_dfr(muni_codes, function(mc) {
-    res <- results_list[[mc]]
-    tibble(
-      co_municipio = as.integer(mc),
-      death_uf     = res$rho_death$mean,
-      death_uf_lo  = res$rho_death$q5,
-      death_uf_hi  = res$rho_death$q95
-    )
-  })
-  case_uf %>%
-    left_join(hosp_uf,  by = "co_municipio") %>%
-    left_join(death_uf, by = "co_municipio")
+extract_uf <- function(draws_list, muni_codes) {
+  uf_summary(draws_list, muni_codes) %>%
+    transmute(co_municipio,
+              case_uf  = case,  case_uf_lo  = case_lo,  case_uf_hi  = case_hi,
+              hosp_uf  = hosp,  hosp_uf_lo  = hosp_lo,  hosp_uf_hi  = hosp_hi,
+              death_uf = death, death_uf_lo = death_lo, death_uf_hi = death_hi)
 }
 
-uf_idw     <- extract_uf(results_full_idw,     common_munis)
-uf_surveil <- extract_uf(results_full_surveil, common_munis)
+uf_idw     <- extract_uf(draws_idw,     common_munis)
+uf_surveil <- extract_uf(draws_surveil, common_munis)
 
 compare_df <- uf_idw %>%
   rename(
@@ -124,9 +102,6 @@ p_death_compare <- ggplot(compare_df, aes(x = death_idw, y = death_surveil)) +
   labs(x = "Death underreporting factor (distance-based IDW)",
        y = "Death underreporting factor (surveillance-based)") +
   theme_scatter
-
-draws_idw     <- readRDS("results/chikv_national_draws.rds")
-draws_surveil <- readRDS("results/chikv_national_draws_surveil.rds")
 
 sero_idw     <- sero_final_summary(draws_idw)
 sero_surveil <- sero_final_summary(draws_surveil)

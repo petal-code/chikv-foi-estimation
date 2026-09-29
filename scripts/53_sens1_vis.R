@@ -10,6 +10,7 @@ source("R/constants.R")
 source("R/plotting.R")
 source("R/supplementary.R")
 source("R/draws.R")
+source("R/data_population.R")
 
 results_full_surveil <- readRDS("results/chikv_national_full_surveil.rds")
 prior_tbl             <- readRDS("results/prior_rho_surveil.rds")
@@ -48,20 +49,20 @@ plot_df <- map_dfr(results_full_surveil, function(res) {
   
   obs_per100k <- sum(res$cases_obs$obs_cases) / N_total * 1e5 / length(years)
   pred_mean <- mean(res$cases_pred$pred_mean)
-  pred_lo     <- mean(res$cases_pred$pred_q5)
-  pred_hi     <- mean(res$cases_pred$pred_q95)
+  pred_lo     <- mean(res$cases_pred$`pred_q2.5`)
+  pred_hi     <- mean(res$cases_pred$`pred_q97.5`)
   
   obs_hosp_per100k <- sum(res$hosp_obs$obs_hosp) / N_total * 1e5 /
     length(valid_years)
   hosp_pred_valid  <- res$hosp_pred %>% filter(year >= 2017)
   hosp_pred_mean <- mean(hosp_pred_valid$pred_mean)
-  hosp_pred_lo     <- mean(hosp_pred_valid$pred_q5)
-  hosp_pred_hi     <- mean(hosp_pred_valid$pred_q95)
+  hosp_pred_lo     <- mean(hosp_pred_valid$`pred_q2.5`)
+  hosp_pred_hi     <- mean(hosp_pred_valid$`pred_q97.5`)
   
   obs_death_per100k <- sum(res$death_obs$obs_death) / N_total * 1e5 / length(years)
   death_pred_mean <- mean(res$death_pred$pred_mean)
-  death_pred_lo     <- mean(res$death_pred$pred_q5)
-  death_pred_hi     <- mean(res$death_pred$pred_q95)
+  death_pred_lo     <- mean(res$death_pred$`pred_q2.5`)
+  death_pred_hi     <- mean(res$death_pred$`pred_q97.5`)
   
   tibble(
     co_municipio      = mc,
@@ -158,15 +159,10 @@ prior_case  <- prior_tbl %>% select(co_municipio, prior_median = prior_rho_media
 prior_hosp  <- prior_tbl %>% select(co_municipio, prior_median = prior_rho_hosp_median)
 prior_death <- prior_tbl %>% select(co_municipio, prior_median = prior_rho_death_median)
 
-case_uf <- map_dfr(results_full_surveil, function(res) {
-  mc <- res$rho$co_municipio[1]
-  tibble(
-    co_municipio = mc,
-    uf_mean    = mean(res$rho$mean),
-    uf_lo        = mean(res$rho$q5),
-    uf_hi        = mean(res$rho$q95)
-  )
-}) %>%
+uf_all <- uf_summary(draws_merged_surveil[names(results_full_surveil)])
+
+case_uf <- uf_all %>%
+  transmute(co_municipio, uf_mean = case, uf_lo = case_lo, uf_hi = case_hi) %>%
   left_join(prior_case, by = "co_municipio") %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
@@ -176,15 +172,8 @@ case_uf <- map_dfr(results_full_surveil, function(res) {
   arrange(region, uf_mean) %>%
   mutate(x_order = row_number())
 
-hosp_uf <- map_dfr(results_full_surveil, function(res) {
-  mc <- res$rho_hosp$co_municipio[1]
-  tibble(
-    co_municipio = mc,
-    uf_mean    = res$rho_hosp$mean,
-    uf_lo        = res$rho_hosp$q5,
-    uf_hi        = res$rho_hosp$q95
-  )
-}) %>%
+hosp_uf <- uf_all %>%
+  transmute(co_municipio, uf_mean = hosp, uf_lo = hosp_lo, uf_hi = hosp_hi) %>%
   left_join(prior_hosp, by = "co_municipio") %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
@@ -194,15 +183,8 @@ hosp_uf <- map_dfr(results_full_surveil, function(res) {
   arrange(region, uf_mean) %>%
   mutate(x_order = row_number())
 
-death_uf <- map_dfr(results_full_surveil, function(res) {
-  mc <- res$rho_death$co_municipio[1]
-  tibble(
-    co_municipio = mc,
-    uf_mean    = res$rho_death$mean,
-    uf_lo        = res$rho_death$q5,
-    uf_hi        = res$rho_death$q95
-  )
-}) %>%
+death_uf <- uf_all %>%
+  transmute(co_municipio, uf_mean = death, uf_lo = death_lo, uf_hi = death_hi) %>%
   left_join(prior_death, by = "co_municipio") %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
@@ -232,19 +214,19 @@ p_uf_death <- make_uf_strip(
 # — full coverage (results_merged_surveil)
 # ══════════════════════════════════════════════════════════════════
 
-reporting_uf <- map_dfr(results_merged_surveil, function(res) {
-  total_true <- sum(res$true_inf$mean)
-  total_true_q5      <- sum(res$true_inf$q5)
-  total_true_q95      <- sum(res$true_inf$q95)
-  total_obs           <- sum(res$cases_obs$obs_cases)
-  
-  tibble(
-    co_municipio = res$true_inf$co_municipio[1],
-    uf_mean    = total_obs / total_true,
-    uf_lo        = total_obs / total_true_q95,
-    uf_hi        = total_obs / total_true_q5
-  )
-}) %>%
+pop_muni_total <- build_pop_muni_total(readRDS("data/pop/pop_all_raw_datasus.rds"))
+merged_codes   <- names(results_merged_surveil)
+
+reporting_uf <- reported_fraction_summary(
+    draws_merged_surveil,
+    pop_total = pop_muni_total$pop_total[match(as.integer(merged_codes),
+                                               pop_muni_total$co_municipio)],
+    obs_cases = vapply(merged_codes,
+                       function(mc) sum(results_merged_surveil[[mc]]$cases_obs$obs_cases),
+                       numeric(1)),
+    muni_codes = merged_codes) %>%
+  transmute(co_municipio, uf_mean = rep_frac,
+            uf_lo = rep_frac_lo, uf_hi = rep_frac_hi) %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
   left_join(region_map, by = "abbrev_state") %>%
@@ -323,7 +305,7 @@ theme_map <- theme_map_facet
 
 sero_uf <- sero_full %>%
   filter(year == max(years)) %>%
-  rename(uf_mean = seroprev_mean, uf_lo = seroprev_q5, uf_hi = seroprev_q95) %>%
+  rename(uf_mean = seroprev_mean, uf_lo = seroprev_lo, uf_hi = seroprev_hi) %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
   left_join(region_map, by = "abbrev_state") %>%
@@ -341,14 +323,8 @@ p_uf_sero <- make_uf_strip(
 # FOI strip plot — time-averaged, ascending within region
 # ══════════════════════════════════════════════════════════════════
 
-foi_uf <- map_dfr(results_merged_surveil, function(res) {
-  tibble(
-    co_municipio = res$lambda$co_municipio[1],
-    uf_mean    = mean(res$lambda$mean),
-    uf_lo        = mean(res$lambda$q5),
-    uf_hi        = mean(res$lambda$q95)
-  )
-}) %>%
+foi_uf <- mean_foi_summary(draws_merged_surveil) %>%
+  transmute(co_municipio, uf_mean = foi_mean, uf_lo = foi_lo, uf_hi = foi_hi) %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
   left_join(region_map, by = "abbrev_state") %>%

@@ -28,9 +28,9 @@ color_death <- "#000000"
 
 uf_ratio_all <- map_dfr(results, ~ .x$uf_ratio)
 
-stopifnot(all(c("ratio_case_hosp_mean",  "ratio_case_hosp_q5",  "ratio_case_hosp_q95",
-                "ratio_case_death_mean", "ratio_case_death_q5", "ratio_case_death_q95",
-                "ratio_hosp_death_mean", "ratio_hosp_death_q5", "ratio_hosp_death_q95")
+stopifnot(all(c("ratio_case_hosp_mean",  "ratio_case_hosp_q2.5",  "ratio_case_hosp_q97.5",
+                "ratio_case_death_mean", "ratio_case_death_q2.5", "ratio_case_death_q97.5",
+                "ratio_hosp_death_mean", "ratio_hosp_death_q2.5", "ratio_hosp_death_q97.5")
               %in% names(uf_ratio_all)))
 
 make_ratio_plot <- function(mean_col, lo_col, hi_col, y_label, point_color) {
@@ -49,15 +49,15 @@ make_ratio_plot <- function(mean_col, lo_col, hi_col, y_label, point_color) {
 }
 
 p_ratio_case_hosp <- make_ratio_plot(
-  "ratio_case_hosp_mean", "ratio_case_hosp_q5", "ratio_case_hosp_q95",
+  "ratio_case_hosp_mean", "ratio_case_hosp_q2.5", "ratio_case_hosp_q97.5",
   "Case / hospitalization underreporting factor", color_hosp)
 
 p_ratio_case_death <- make_ratio_plot(
-  "ratio_case_death_mean", "ratio_case_death_q5", "ratio_case_death_q95",
+  "ratio_case_death_mean", "ratio_case_death_q2.5", "ratio_case_death_q97.5",
   "Case / death underreporting factor", color_death)
 
 p_ratio_hosp_death <- make_ratio_plot(
-  "ratio_hosp_death_mean", "ratio_hosp_death_q5", "ratio_hosp_death_q95",
+  "ratio_hosp_death_mean", "ratio_hosp_death_q2.5", "ratio_hosp_death_q97.5",
   "Hospitalization / death underreporting factor", color_death)
 
 dir.create("figures/C2", showWarnings = FALSE, recursive = TRUE)

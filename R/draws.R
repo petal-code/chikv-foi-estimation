@@ -214,6 +214,10 @@ municipality_summary_draws <- function(draws_list, pop) {
 # transform of a mean, and a sum of yearly quantiles is not the quantile of
 # the yearly sum, which inflates the interval with every year added.
 
+# Every interval the paper reports is 95%, so the figure summaries here and
+# the fit summaries in scripts/10_fit_anchor.R use the same two probabilities.
+FIG_PROBS <- c(0.025, 0.975)
+
 # Seroprevalence in every year, cumulated inside each draw.
 sero_by_year_draws <- function(draws_list, years,
                                muni_codes = names(draws_list)) {
@@ -226,15 +230,11 @@ sero_by_year_draws <- function(draws_list, years,
       co_municipio  = as.integer(mc),
       year          = years,
       seroprev_mean = colMeans(sero),
-      seroprev_q5   = apply(sero, 2, stats::quantile, probs = 0.05, names = FALSE),
-      seroprev_q95  = apply(sero, 2, stats::quantile, probs = 0.95, names = FALSE)
+      seroprev_lo   = apply(sero, 2, stats::quantile, probs = FIG_PROBS[1], names = FALSE),
+      seroprev_hi   = apply(sero, 2, stats::quantile, probs = FIG_PROBS[2], names = FALSE)
     )
   }))
 }
-
-# Every interval the paper reports is 95%, so the figure summaries below and
-# the fit summaries in scripts/10_fit_anchor.R use the same two probabilities.
-FIG_PROBS <- c(0.025, 0.975)
 
 # cmdstanr's default summary carries q5 and q95 only. This adds the pair the
 # figures need while keeping the default columns, so nothing downstream of a

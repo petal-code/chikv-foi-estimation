@@ -3,6 +3,8 @@ library(patchwork)
 
 source("R/constants.R")
 source("R/supplementary.R")
+source("R/draws.R")
+source("R/data_population.R")
 
 load("data/cohort/Brazil_CHIKV serology survey_Nov 2023.RData")
 load("data/cohort/Brazil_CHIKV serology survey_Jun 2024.RData")
@@ -138,7 +140,7 @@ theme_strip <- theme_bw(base_size = fig_base_size) +
 
 p_case_ppc <- ggplot() +
   geom_ribbon(data = cases_pred_all,
-              aes(x = year, ymin = pred_q5, ymax = pred_q95),
+              aes(x = year, ymin = `pred_q2.5`, ymax = `pred_q97.5`),
               fill = color_case, alpha = 0.25) +
   geom_line(data = cases_pred_all,
             aes(x = year, y = pred_median),
@@ -154,7 +156,7 @@ p_case_ppc <- ggplot() +
 
 p_hosp_ppc <- ggplot() +
   geom_ribbon(data = hosp_pred_all,
-              aes(x = year, ymin = pred_q5, ymax = pred_q95),
+              aes(x = year, ymin = `pred_q2.5`, ymax = `pred_q97.5`),
               fill = color_hosp, alpha = 0.25) +
   geom_line(data = hosp_pred_all,
             aes(x = year, y = pred_median),
@@ -170,7 +172,7 @@ p_hosp_ppc <- ggplot() +
 
 p_death_ppc <- ggplot() +
   geom_ribbon(data = death_pred_all,
-              aes(x = year, ymin = pred_q5, ymax = pred_q95),
+              aes(x = year, ymin = `pred_q2.5`, ymax = `pred_q97.5`),
               fill = color_death, alpha = 0.25) +
   geom_line(data = death_pred_all,
             aes(x = year, y = pred_median),
@@ -185,7 +187,7 @@ p_death_ppc <- ggplot() +
   theme_strip
 
 p_foi <- lambda_all %>%
-  ggplot(aes(x = year, y = median, ymin = q5, ymax = q95)) +
+  ggplot(aes(x = year, y = median, ymin = `q2.5`, ymax = `q97.5`)) +
   geom_ribbon(fill = "#D73027", alpha = 0.2) +
   geom_line(color = "#D73027", linewidth = 0.7) +
   scale_x_continuous(breaks = c(2015, 2020, 2025)) +
@@ -196,7 +198,7 @@ p_foi <- lambda_all %>%
   theme_strip
 
 p_rho <- rho_all %>%
-  ggplot(aes(x = year, y = median, ymin = q5, ymax = q95)) +
+  ggplot(aes(x = year, y = median, ymin = `q2.5`, ymax = `q97.5`)) +
   geom_ribbon(fill = color_case, alpha = 0.2) +
   geom_line(color = color_case, linewidth = 0.7) +
   scale_x_continuous(breaks = c(2015, 2020, 2025)) +
@@ -207,7 +209,7 @@ p_rho <- rho_all %>%
   theme_strip
 
 p_rho_hosp <- rho_hosp_all %>%
-  ggplot(aes(x = Municipality, y = median, ymin = q5, ymax = q95)) +
+  ggplot(aes(x = Municipality, y = median, ymin = `q2.5`, ymax = `q97.5`)) +
   geom_pointrange(color = color_hosp, size = 0.6) +
   scale_y_continuous(limits = c(0, NA),
                      labels = scales::number_format(accuracy = 0.001)) +
@@ -218,7 +220,7 @@ p_rho_hosp <- rho_hosp_all %>%
         axis.text.x        = element_text(angle = 45, hjust = 1))
 
 p_rho_death <- rho_death_all %>%
-  ggplot(aes(x = Municipality, y = median, ymin = q5, ymax = q95)) +
+  ggplot(aes(x = Municipality, y = median, ymin = `q2.5`, ymax = `q97.5`)) +
   geom_pointrange(color = color_death, size = 0.6) +
   scale_y_continuous(limits = c(0, NA),
                      labels = scales::number_format(accuracy = 0.0001)) +
@@ -249,7 +251,7 @@ sero_obs_target <- bind_rows(sero_obs_a, sero_obs_b)
 
 p_sero_pop <- ggplot() +
   geom_ribbon(data = pi_pop_all,
-              aes(x = year, ymin = q5, ymax = q95),
+              aes(x = year, ymin = `q2.5`, ymax = `q97.5`),
               fill = color_sero, alpha = 0.25) +
   geom_line(data = pi_pop_all,
             aes(x = year, y = median),
@@ -277,7 +279,7 @@ sero_a_obs_age <- sero_a_binned %>%
 p_sero_a_age <- ggplot() +
   geom_ribbon(data = sero_a_pred_all %>%
                 mutate(survey_year = factor(survey_year)),
-              aes(x = age_grp, ymin = pred_prev_q5, ymax = pred_prev_q95,
+              aes(x = age_grp, ymin = `pred_prev_q2.5`, ymax = `pred_prev_q97.5`,
                   fill = survey_year, group = survey_year),
               alpha = 0.2) +
   geom_line(data = sero_a_pred_all %>%
@@ -308,7 +310,7 @@ p_case_age_cum <- ggplot() +
            aes(x = age_grp, y = obs_cases),
            fill = color_case, alpha = 0.5, width = 0.8) +
   geom_ribbon(data = cases_cum_age_all,
-              aes(x = age_grp, ymin = q5, ymax = q95, group = 1),
+              aes(x = age_grp, ymin = `q2.5`, ymax = `q97.5`, group = 1),
               fill = color_case, alpha = 0.3) +
   geom_line(data = cases_cum_age_all,
             aes(x = age_grp, y = median, group = 1),
@@ -324,7 +326,7 @@ p_hosp_age_cum <- ggplot() +
            aes(x = age_grp, y = obs_hosp),
            fill = color_hosp, alpha = 0.5, width = 0.8) +
   geom_ribbon(data = hosp_cum_age_all,
-              aes(x = age_grp, ymin = q5, ymax = q95, group = 1),
+              aes(x = age_grp, ymin = `q2.5`, ymax = `q97.5`, group = 1),
               fill = color_hosp, alpha = 0.3) +
   geom_line(data = hosp_cum_age_all,
             aes(x = age_grp, y = median, group = 1),
@@ -340,7 +342,7 @@ p_death_age_cum <- ggplot() +
            aes(x = age_grp, y = obs_death),
            fill = color_death, alpha = 0.5, width = 0.8) +
   geom_ribbon(data = death_cum_age_all,
-              aes(x = age_grp, ymin = q5, ymax = q95, group = 1),
+              aes(x = age_grp, ymin = `q2.5`, ymax = `q97.5`, group = 1),
               fill = color_death, alpha = 0.3) +
   geom_line(data = death_cum_age_all,
             aes(x = age_grp, y = median, group = 1),
@@ -351,23 +353,25 @@ p_death_age_cum <- ggplot() +
   theme_strip +
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
-reporting_frac_cum <- map_dfr(results, function(res) {
-  total_true_median <- sum(res$true_inf$median)
-  total_true_q5      <- sum(res$true_inf$q5)
-  total_true_q95      <- sum(res$true_inf$q95)
-  total_obs           <- sum(res$cases_obs$obs_cases)
-  
-  tibble(
-    Municipality = res$true_inf$Municipality[1],
-    co_municipio = res$true_inf$co_municipio[1],
-    median = total_obs / total_true_median,
-    q5     = total_obs / total_true_q95,
-    q95    = total_obs / total_true_q5
-  )
-})
+anchor_draws <- readRDS("results/chikv_anchor_draws.rds")
+pop_muni_total <- build_pop_muni_total(readRDS("data/pop/pop_all_raw_datasus.rds"))
+
+anchor_codes <- names(results)
+reporting_frac_cum <- reported_fraction_summary(
+    anchor_draws,
+    pop_total = pop_muni_total$pop_total[match(as.integer(anchor_codes),
+                                               pop_muni_total$co_municipio)],
+    obs_cases = vapply(anchor_codes,
+                       function(mc) sum(results[[mc]]$cases_obs$obs_cases),
+                       numeric(1)),
+    muni_codes = anchor_codes) %>%
+  mutate(Municipality = vapply(anchor_codes,
+                               function(mc) results[[mc]]$lambda$Municipality[1],
+                               character(1)))
 
 p_rep_frac_cum <- reporting_frac_cum %>%
-  ggplot(aes(x = Municipality, y = median, ymin = q5, ymax = q95)) +
+  ggplot(aes(x = Municipality, y = rep_frac,
+             ymin = rep_frac_lo, ymax = rep_frac_hi)) +
   geom_pointrange(color = color_case, size = 0.6) +
   scale_y_continuous(
     limits = c(0, NA),
