@@ -46,7 +46,8 @@ download**, so they must never be deleted or overwritten casually.
 
 | Path | Contents |
 |---|---|
-| `data/case/df_raw_SINAN_CHIKV_2013_2025.rds` | Raw SINAN chikungunya notifications 2013–2025, full column set. Downloaded via `microdatasus::fetch_datasus()`. |
+| `data/bd_CHIKV_cases_2014-2025 assigned week.RData` | GAL laboratory test results 2014–2025, object `df_CHIKV_full`, 597,572 rows. Supplied by the collaborators. **The case channel.** |
+| `data/case/df_raw_SINAN_CHIKV_2013_2025.rds` | Raw SINAN chikungunya notifications 2013–2025, full column set. Downloaded via `microdatasus::fetch_datasus()`. **Hospitalisations and deaths only** — the case channel moved to GAL. |
 | `data/pop/pop_all_raw_datasus.rds` | DataSUS municipal population by age group and year. |
 | `data/geo/muni_geo_2020.rds` | Municipal geometry, `sf` object, 2020 boundaries. Pre-downloaded because `geobr::read_municipality()` fails on this machine. |
 | `data/cohort/Brazil_CHIKV serology survey_Nov 2023.RData` | Blood-donor serosurvey, 7 capitals |
@@ -59,10 +60,16 @@ download**, so they must never be deleted or overwritten casually.
 
 ### Data contracts you must not break
 
-**SINAN case definition.** Confirmed chikungunya is `CLASSI_FIN == "13"` with
-`CRITERIO %in% c("1","2")` (laboratory *or* clinical-epidemiological). This is deliberately
-broader than the definition used in the manuscript's descriptive sections and is documented
-as such. Do not silently narrow it.
+**Case definition — GAL.** Cases come from the laboratory extract: `aux_virus ==
+"Chikungunya"`, ELISA IgG dropped because it marks past rather than recent infection, and
+de-duplicated on `co_requisicao` because one patient can appear as several samples. Year is
+`ano_coleta`, age is `age`, municipality is `co_municipio` and is already 6-digit. 509,891
+rows across 4,405 municipalities. See `R/data_gal.R`.
+
+**Case definition — SINAN.** Still `CLASSI_FIN == "13"` with `CRITERIO %in% c("1","2")`
+(laboratory *or* clinical-epidemiological), but it now supplies only hospitalisations and
+deaths. Narrowing it to `CRITERIO == "1"` would harmonise the definitions across all three
+channels; that is an open question with the collaborators, not a licence to change it.
 
 **Age decoding.** `NU_IDADE_N` is unit-prefixed. Thousands digit 4 means the remainder is
 years; 1, 2, 3 mean hours/days/months and are collapsed to age 0. Any other value is `NA`.
@@ -71,9 +78,12 @@ years; 1, 2, 3 mean hours/days/months and are collapsed to age 0. Any other valu
 index use 7-digit IBGE codes, converted with `as.integer(code) %/% 10L`. State (UF) code is
 `as.integer(co_municipio %/% 10000L)`.
 
-**Severe outcomes.** `HOSPITALIZ == 1` is hospitalisation, `EVOLUCAO == 2` is death.
-Hospitalisation counts enter the likelihood only from 2017 (`hosp_valid`); deaths from 2015
-(`death_valid`).
+**Severe outcomes.** `HOSPITALIZ == 1` is hospitalisation, `EVOLUCAO == 2` is death, both
+from SINAN, which is the only source that records them. Hospitalisation counts enter the
+likelihood only from 2017 (`hosp_valid`); deaths from 2015 (`death_valid`).
+
+The fit scripts hold two frames: `df_national` is the case source and `df_severe` the
+severe-outcome source. `q[a]` follows the first, `h[a]` and `d[a]` the second.
 
 **Blood-donor serology, main files.** Column names carry an inconsistent separator, so they
 are normalised with `gsub("CHKG[-.]1_", "CHKG1_", .)` before use. Age is computed from
@@ -130,9 +140,9 @@ output, so ordering is strict.
 
 ### Stage 1 — anchor municipality fit
 
-Fits an age-structured serocatalytic model jointly to SINAN cases, hospitalisations, deaths,
-and serology, one municipality at a time, for municipalities where seroprevalence has been
-measured.
+Fits an age-structured serocatalytic model jointly to GAL cases, SINAN hospitalisations and
+deaths, and serology, one municipality at a time, for municipalities where seroprevalence has
+been measured.
 
 Model, per municipality, 17 five-year age groups `a`, 11 years `t` (2015–2025):
 
@@ -191,12 +201,13 @@ Every municipality with at least one confirmed case, **excluding the anchors**, 
 independently under the extrapolated priors. Municipalities with zero cases are not fitted
 and are assigned FOI 0.
 
-Two deliberate differences from Stage 1, both for tractability at national scale:
+One deliberate difference from Stage 1, for tractability at national scale: all three
+outcomes use Poisson likelihoods.
 
-1. All three outcomes use Poisson likelihoods.
-2. The case channel is the sum of all three reporting pathways:
-   `mu_cases = (rho[t]*q[a] + rho_hosp*h[a] + rho_death*d[a]) * lambda[t] * S[a,t]`,
-   assuming hospitalised and fatal infections are also notified as cases.
+`mu_cases` used to sum all three reporting pathways, on the assumption that hospitalised and
+fatal infections are also notified as cases. That held while every channel came from SINAN.
+With cases from GAL it would assert that each SINAN hospitalisation is also a laboratory
+positive, so the case mean is now `rho[t]*q[a]*lambda[t]*S[a,t]`, the same form as Stage 1.
 
 Severe-outcome log-likelihood contributions are weighted by national ratios
 `w_hosp = total_cases / total_hosp`, `w_death = total_cases / total_death`, computed **once
@@ -250,7 +261,9 @@ the surveillance-capacity distribution. Do not present it as an equally valid al
 ├─ R/
 │  ├─ constants.R        # years, age breaks/labels, municipality tables,
 │  │                     # region/state maps, colour schemes, ggplot themes
-│  ├─ data_sinan.R       # SINAN load + parse -> df_national
+│  ├─ data_gal.R         # GAL load + parse -> df_national, the case channel
+│  ├─ data_sinan.R       # SINAN load + parse -> df_severe, hospitalisations
+│  │                     # and deaths
 │  ├─ data_population.R  # population load + age grouping
 │  ├─ age_multipliers.R  # q[a], h[a], d[a]
 │  ├─ stan_data.R        # build_stan_data for anchor and national variants
@@ -318,9 +331,15 @@ These are settled preferences. Follow them; do not relitigate them.
 - **Figures are 500 dpi, except the supplement at 1000** (`supp_dpi` in `R/supplementary.R`).
 - **Point estimates are posterior medians**, with two established exceptions that must be left
   alone: the calibration scatter and the three method-comparison scatters use posterior means.
-- **Aggregation over draws:** sum-of-quantiles is not quantile-of-sums. Where a quantity is
-  summed over age groups or municipalities, extract raw draws, sum, then take quantiles.
-  Do not shortcut this.
+- **Every reported interval is 95%**, from the 2.5th and 97.5th percentiles. `FIG_PROBS` in
+  `R/draws.R` holds the pair and the figure helpers there use it. The municipality export
+  keeps a 90% pair as well, in `_lo`/`_hi`, because collaborators already build on it; the
+  figures read `_lo95`/`_hi95`.
+- **Aggregation over draws:** sum-of-quantiles is not quantile-of-sums, and neither is a mean
+  of quantiles a quantile of the mean. Anything summed or averaged — over age groups, years,
+  municipalities — is summed or averaged inside each draw first, then summarised. `R/draws.R`
+  has a helper for every such quantity the figures need; use it rather than reaching into a
+  fitted summary's `q5` column. This has been the source of more than one silent error.
 - **Themes:** `theme_bw()` or `theme_minimal()`, `panel.grid.major.x = element_blank()`,
   no plot titles unless explicitly requested.
 
@@ -390,10 +409,13 @@ at minimum a comment at each exception — so nobody "fixes" it later.
 
 ### C. Stage 1 and Stage 3 use different observation models
 
-Negative binomial vs Poisson, and different `mu_cases` composition. Stage 1 estimates are used
-as Stage 3 priors, so a reviewer may ask why the two stages differ. This is documented in the
-manuscript supplementary as a computational simplification. **Do not harmonise them without
-being asked** — it would require refitting everything.
+Negative binomial vs Poisson. Stage 1 estimates are used as Stage 3 priors, so a reviewer may
+ask why the two stages differ. This is documented in the manuscript supplementary as a
+computational simplification. **Do not harmonise them without being asked** — it would
+require refitting everything.
+
+The `mu_cases` composition used to differ too; it no longer does, because the case channel
+moved to GAL. See Stage 3 in section 3.
 
 ### D. Population denominator provenance
 
