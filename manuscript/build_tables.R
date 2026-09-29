@@ -7,13 +7,13 @@
 # Tables are rendered from the extract rather than typed, so re-running
 # 90_manuscript_numbers.R and this script keeps them in step with the fits.
 
-# Transcribed from the four-parameter R-hat check run on 2026-09-26 against the
-# same results/ as the 2026-09-26 extract. 90_manuscript_numbers.R records the
+# Transcribed from the four-parameter R-hat check run on 2026-09-29 against the
+# same results/ as the 2026-09-28 extract. 90_manuscript_numbers.R records the
 # force of infection only, so these cannot yet be read from the extract.
 RHAT_ALL <- list(
-  main    = list(n = 4384, all_max = 1.0530, all_01 = 287, all_05 = 3, div = 113),
-  sens1   = list(n = 4376, all_max = 1.0530, all_01 = 289, all_05 = 1, div =  97),
-  sens2   = list(n = 4393, all_max = 1.0544, all_01 = 261, all_05 = 1, div =  64),
+  main    = list(n = 4385, all_max = 1.0530, all_01 = 285, all_05 = 3, div = 113),
+  sens1   = list(n = 4376, all_max = 1.0530, all_01 = 292, all_05 = 1, div =  97),
+  sens2   = list(n = 4393, all_max = 1.0544, all_01 = 259, all_05 = 1, div =  64),
   anchors = list(n =   16, all_max = 1.0476, all_01 =   8, all_05 = 0, div =   2)
 )
 
