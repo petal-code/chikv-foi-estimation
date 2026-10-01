@@ -96,8 +96,8 @@ state_annot <- state_df %>%
   group_by(region) %>%
   summarise(x_mid = mean(x_order), x_end = max(x_order), .groups = "drop")
 
-state_bars <- function(y, ymin, ymax, y_label, y_scale) {
-  ggplot(state_df, aes(x = x_order)) +
+state_bars <- function(y, ymin, ymax, y_label, y_scale, y_limits = NULL) {
+  p <- ggplot(state_df, aes(x = x_order)) +
     geom_col(aes(y = {{ y }}, fill = region), width = 0.75) +
     geom_errorbar(aes(ymin = {{ ymin }}, ymax = {{ ymax }}),
                   width = 0.35, linewidth = 0.35, color = "grey25") +
@@ -126,6 +126,10 @@ state_bars <- function(y, ymin, ymax, y_label, y_scale) {
       axis.text.x        = element_text(size = BASE_SIZE, angle = 90,
                                         hjust = 1, vjust = 0.5)
     )
+
+  # the view is clipped rather than the data filtered: limits= on the scale
+  # would drop out-of-range bars and their error bars before drawing
+  if (is.null(y_limits)) p else p + coord_cartesian(ylim = y_limits)
 }
 
 # ── A. Susceptible population by municipality ───────────────────────
@@ -170,7 +174,8 @@ p_map_sero <- map_layers(
 p_state_sero <- state_bars(
   sero, sero_lo, sero_hi, "Population seroprevalence",
   scale_y_continuous(labels = percent_format(accuracy = 1),
-                     expand = expansion(mult = c(0, 0.14)))
+                     expand = expansion(mult = c(0, 0.14))),
+  y_limits = c(0, 1)
 )
 
 # ── Assemble ────────────────────────────────────────────────────────
