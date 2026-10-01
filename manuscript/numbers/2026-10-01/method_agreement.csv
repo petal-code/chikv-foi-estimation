@@ -1,0 +1,4 @@
+comparison,n,spearman_rho,pearson_r,median_diff
+main vs sens1 (final seroprevalence),4392,0.8700154648790585,0.8952305700985476,-0.0363
+main vs sens2 (final seroprevalence),4401,0.9554845575448954,0.8972720525826258,-0.1631
+sens1 vs sens2 (final seroprevalence),4392,0.8752091247007329,0.8663782553084036,-0.11235
