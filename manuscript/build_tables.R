@@ -240,10 +240,6 @@ build_tables <- function(d, out) {
     '<p class="note"><b>Municipality-level results are supplied as data ',
     'files, not as numbered tables.</b> results/susceptible_population_municipality*.csv and ',
     'results/municipality_threshold_probabilities*.csv are 5,570 rows each and ship alongside the supplement.</p>\n\n',
-    '<p class="note"><b>Table SY5.</b> The four-parameter R-hat columns ',
-    'are transcribed into build_tables.R from a separate check, ',
-    'because 90_manuscript_numbers.R records the force of infection ',
-    'only. Extend that script and the constant can be removed.</p>\n\n',
     '</body></html>\n')
   con <- file(out, open = "wt", encoding = "UTF-8")
   writeLines(paste0(head, body, tail), con, useBytes = FALSE)

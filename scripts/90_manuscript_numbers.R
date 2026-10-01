@@ -11,10 +11,12 @@ stamp   <- format(Sys.Date(), "%Y-%m-%d")
 out_dir <- file.path("manuscript", "numbers", stamp)
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
+# The log is closed explicitly at the end of the script. on.exit() does
+# nothing at the top level of a sourced file, so the connection was never
+# flushed and every extract carried an empty log.
 log_file <- file.path(out_dir, "manuscript_numbers.txt")
 con <- file(log_file, open = "wt", encoding = "UTF-8")
 sink(con, split = TRUE)
-on.exit({ sink(); close(con) }, add = TRUE)
 
 # Identifier columns are numeric but must never be rounded for display:
 # signif(355030, 4) is 355000, which is also signif(354980, 4).
@@ -470,3 +472,7 @@ if (length(agg)) {
 cat("\n")
 rule("END")
 cat("Written to", out_dir, "\n")
+
+sink()
+close(con)
+cat("Log written to", log_file, "\n")
