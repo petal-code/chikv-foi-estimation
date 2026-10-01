@@ -415,6 +415,7 @@ calibration_draws <- function(res, m, n_init, am, years, hosp_from = 2017) {
                    hosp  = res$hosp_pred$pred_mean,
                    death = res$death_pred$pred_mean)
 
+  n_draws <- nrow(lam)
   out <- tibble::tibble(co_municipio = res$cases_obs$co_municipio[1])
   for (nm in names(mu)) {
     pred   <- draw_pred(mu[[nm]], mask[[nm]])
@@ -423,31 +424,37 @@ calibration_draws <- function(res, m, n_init, am, years, hosp_from = 2017) {
     out[[paste0(prefix, "_lo")]]   <- unname(stats::quantile(pred, FIG_PROBS[1]))
     out[[paste0(prefix, "_hi")]]   <- unname(stats::quantile(pred, FIG_PROBS[2]))
 
-    analytic <- colMeans(mu[[nm]]) * per100k
-    tot_a    <- sum(analytic)
-    tot_r    <- sum(recorded[[nm]])
-    out[[paste0(nm, "_recon_dev")]] <-
-      if (tot_r > 0) abs(tot_a - tot_r) / tot_r else NA_real_
+    # The fit averaged Poisson draws of this same mean over the same parameter
+    # draws, so the two differ only by that Poisson layer. Its variance is
+    # known, which makes the comparison a standard normal rather than a
+    # percentage: a relative difference says nothing on its own, because it
+    # grows without bound as the expected count falls.
+    tot_a <- sum(colMeans(mu[[nm]]) * per100k)
+    tot_r <- sum(recorded[[nm]])
+    se    <- sqrt(per100k * tot_a / n_draws)
+    out[[paste0(nm, "_recon_z")]] <-
+      if (se > 0) (tot_a - tot_r) / se else NA_real_
   }
   out
 }
 
-# Summarise the reconstruction deviations over municipalities. A correct
-# reconstruction leaves only the Monte Carlo noise of the generated quantity,
-# which is largest where counts are smallest.
+# Summarise the reconstruction over municipalities. If the closed form matches
+# the Stan model, the only difference left is the Poisson layer, whose variance
+# is known, so the standardised difference is a unit normal: mean near zero, SD
+# near one, and |z| past 3 about as often as that implies. A wrong formula
+# shifts the mean or inflates the SD, however small the counts are.
 report_reconstruction <- function(tbl) {
+  cat("  standardised difference, expected to be mean 0 and SD 1\n")
+  ok <- TRUE
   for (nm in c("case", "hosp", "death")) {
-    v <- tbl[[paste0(nm, "_recon_dev")]]
-    v <- v[is.finite(v)]
-    if (length(v) == 0) next
-    cat(sprintf("  %-5s n = %5d | median %.4f | 95th %.4f | max %.4f\n",
-                nm, length(v), stats::median(v),
-                stats::quantile(v, 0.95, names = FALSE), max(v)))
+    z <- tbl[[paste0(nm, "_recon_z")]]
+    z <- z[is.finite(z)]
+    if (length(z) == 0) next
+    cat(sprintf("  %-5s n = %5d | mean %+.3f | SD %.3f | max |z| %.2f | |z|>3: %d (%.2f%%)\n",
+                nm, length(z), mean(z), stats::sd(z), max(abs(z)),
+                sum(abs(z) > 3), 100 * mean(abs(z) > 3)))
+    if (abs(mean(z)) > 0.2 || stats::sd(z) > 1.5) ok <- FALSE
   }
-  dev <- pmax(tbl$case_recon_dev, tbl$hosp_recon_dev, tbl$death_recon_dev,
-              na.rm = TRUE)
-  ord <- order(dev, decreasing = TRUE, na.last = NA)[seq_len(min(5, sum(!is.na(dev))))]
-  cat("  largest deviations:",
-      paste(sprintf("%d (%.3f)", tbl$co_municipio[ord], dev[ord]),
-            collapse = ", "), "\n")
+  if (!ok)
+    cat("  the closed form and the fitted model disagree beyond Poisson noise\n")
 }
