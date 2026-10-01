@@ -237,6 +237,23 @@ fit_summary <- function(full, label) {
     n_divergent_gt0 = sum(map_dbl(full, ~ sum(.x$diag$num_divergent)) > 0)
   )
 }
+
+# The lambda-only scan above is what 32_refit_unconverged.R targets. Table SY5
+# reports every monitored parameter, so it needs its own scan: a municipality
+# can mix well in the force of infection and badly in an underreporting factor.
+convergence_row <- function(fits, label) {
+  per_muni <- map_dbl(fits, function(x)
+    suppressWarnings(max(c(x$lambda$rhat, x$rho$rhat,
+                           x$rho_hosp$rhat, x$rho_death$rhat), na.rm = TRUE)))
+  tibble(
+    model   = label,
+    n       = length(fits),
+    all_max = max(per_muni, na.rm = TRUE),
+    all_01  = sum(per_muni > 1.01, na.rm = TRUE),
+    all_05  = sum(per_muni > 1.05, na.rm = TRUE),
+    div     = sum(map_dbl(fits, ~ sum(.x$diag$num_divergent)) > 0)
+  )
+}
 fits <- bind_rows(
   fit_summary(full_main,    "main"),
   fit_summary(full_surveil, "sens1"),
@@ -244,6 +261,16 @@ fits <- bind_rows(
 )
 print(fits, width = Inf)
 save_tbl(fits, "stage3_fit_summary")
+
+convergence <- bind_rows(
+  convergence_row(results,      "anchors"),
+  convergence_row(full_main,    "main"),
+  convergence_row(full_surveil, "sens1"),
+  convergence_row(full_cohort8, "sens2")
+)
+cat("\nConvergence across all four monitored parameters (Table SY5):\n")
+print(convergence, width = Inf)
+save_tbl(convergence, "convergence")
 
 cat("\nNational likelihood weights (identical across analyses):\n")
 cat("  w_hosp :", signif(full_main[[1]]$w_hosp, 6), "\n")

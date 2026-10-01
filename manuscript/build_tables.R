@@ -10,13 +10,6 @@
 # Transcribed from the four-parameter R-hat check run on 2026-09-29 against the
 # same results/ as the 2026-09-28 extract. 90_manuscript_numbers.R records the
 # force of infection only, so these cannot yet be read from the extract.
-RHAT_ALL <- list(
-  main    = list(n = 4385, all_max = 1.0530, all_01 = 285, all_05 = 3, div = 113),
-  sens1   = list(n = 4376, all_max = 1.0530, all_01 = 292, all_05 = 1, div =  97),
-  sens2   = list(n = 4393, all_max = 1.0544, all_01 = 259, all_05 = 1, div =  64),
-  anchors = list(n =   16, all_max = 1.0476, all_01 =   8, all_05 = 0, div =   2)
-)
-
 LABEL <- c(
   "main (distance IDW, 16 anchors)"        = "Distance weighting (main analysis)",
   "sens1 (surveillance index, 16 anchors)" = "Surveillance capacity",
@@ -118,11 +111,20 @@ build <- function(d) {
       paste0(sig(p$hosp_lo),  " to ", sig(p$hosp_hi)),
       paste0(sig(p$death_lo), " to ", sig(p$death_hi))))))
 
+  # Convergence comes from the extract, not from constants held here: a
+  # hardcoded figure survives a refit and goes stale without saying so.
+  cv <- read_extract(d, "convergence.csv")
+  rownames(cv) <- cv$model
   order_rows <- list(
     c("anchors", "Municipalities with measured seroprevalence"),
     c("main",    "National fit, main analysis"),
     c("sens1",   "National fit, surveillance capacity"),
     c("sens2",   "National fit, eight capitals"))
+  wanted <- vapply(order_rows, function(o) o[1], character(1))
+  missing_models <- setdiff(wanted, cv$model)
+  if (length(missing_models) > 0)
+    stop("convergence.csv is missing ", paste(missing_models, collapse = ", "),
+         " - re-run scripts/90_manuscript_numbers.R for this extract")
   S <- c(S, html_table(
     paste("Table SY5. Convergence of the fitted models. R-hat is the largest",
           "potential scale reduction factor across the four monitored parameters,",
@@ -132,7 +134,7 @@ build <- function(d) {
     c("Model", "Municipalities", "Maximum R-hat", "R-hat above 1.01",
       "R-hat above 1.05", "Municipalities with any divergent transition"),
     lapply(order_rows, function(o) {
-      r <- RHAT_ALL[[o[1]]]
+      r <- cv[o[1], ]
       c(o[2], num(r$n), dp(r$all_max), num(r$all_01), num(r$all_05), num(r$div))
     })))
 
