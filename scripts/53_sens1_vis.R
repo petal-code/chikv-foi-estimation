@@ -11,6 +11,9 @@ source("R/plotting.R")
 source("R/supplementary.R")
 source("R/draws.R")
 source("R/data_population.R")
+source("R/data_gal.R")
+source("R/data_sinan.R")
+source("R/age_multipliers.R")
 
 results_full_surveil <- readRDS("results/chikv_national_full_surveil.rds")
 prior_tbl             <- readRDS("results/prior_rho_surveil.rds")
@@ -28,62 +31,79 @@ cat("Sanity check passed: results_full_surveil excludes all",
     length(fitted_muni_codes), "gold-standard municipalities\n\n")
 
 results_merged_surveil <- c(results, results_full_surveil)
-draws_merged_surveil   <- c(readRDS("results/chikv_anchor_draws.rds"),
-                            readRDS("results/chikv_national_draws_surveil.rds"))
+draws_full_surveil   <- readRDS("results/chikv_national_draws_surveil.rds")
+draws_merged_surveil <- c(readRDS("results/chikv_anchor_draws.rds"),
+                          draws_full_surveil)
 stopifnot(setequal(names(draws_merged_surveil), names(results_merged_surveil)))
 cat("results_merged_surveil municipalities:", length(results_merged_surveil), "\n\n")
 
 valid_years <- years[years >= 2017]
 
+# Inputs for the calibration panel's predictive interval, which is rebuilt from
+# the parameter draws rather than averaged across the per-year intervals. The
+# age profiles and the initial susceptible counts are assembled exactly as
+# R/stan_data.R assembles them for the fit.
+pop_raw  <- readRDS(pop_path)
+age_mult <- build_age_multipliers(load_df_gal(), load_df_national(),
+                                  build_pop_national_age(pop_raw))
+stopifnot(length(age_mult$q) == A_age, length(age_mult$h) == A_age,
+          length(age_mult$d) == A_age,
+          identical(names(age_mult$q), age_labels))
+
+pop_age <- build_pop_muni_age(pop_raw) %>%
+  mutate(a = match(as.character(age_grp), age_labels)) %>%
+  filter(!is.na(a))
+muni_ids   <- sort(unique(pop_age$co_municipio))
+n_init_mat <- matrix(0, nrow = length(muni_ids), ncol = A_age,
+                     dimnames = list(as.character(muni_ids), age_labels))
+n_init_mat[cbind(match(pop_age$co_municipio, muni_ids), pop_age$a)] <- pop_age$pop
+# build_stan_data floors the initial susceptible count at one
+n_init_mat <- pmax(n_init_mat, 1)
+
 # ══════════════════════════════════════════════════════════════════
 # Calibration plot
 # ══════════════════════════════════════════════════════════════════
 
+# rpois is drawn for the predictive, so the stream is fixed once for the pass.
+set.seed(42)
+
 plot_df <- map_dfr(results_full_surveil, function(res) {
   mc <- res$cases_obs$co_municipio[1]
-  
+
   N_total <- res$cases_obs %>%
     filter(obs_cases > 0) %>%
     summarise(N = mean(obs_cases / incidence * 1e5)) %>%
     pull(N)
-  
-  obs_per100k <- sum(res$cases_obs$obs_cases) / N_total * 1e5 / length(years)
-  pred_mean <- mean(res$cases_pred$pred_mean)
-  pred_lo     <- mean(res$cases_pred$`pred_q2.5`)
-  pred_hi     <- mean(res$cases_pred$`pred_q97.5`)
-  
-  obs_hosp_per100k <- sum(res$hosp_obs$obs_hosp) / N_total * 1e5 /
-    length(valid_years)
-  hosp_pred_valid  <- res$hosp_pred %>% filter(year >= 2017)
-  hosp_pred_mean <- mean(hosp_pred_valid$pred_mean)
-  hosp_pred_lo     <- mean(hosp_pred_valid$`pred_q2.5`)
-  hosp_pred_hi     <- mean(hosp_pred_valid$`pred_q97.5`)
-  
-  obs_death_per100k <- sum(res$death_obs$obs_death) / N_total * 1e5 / length(years)
-  death_pred_mean <- mean(res$death_pred$pred_mean)
-  death_pred_lo     <- mean(res$death_pred$`pred_q2.5`)
-  death_pred_hi     <- mean(res$death_pred$`pred_q97.5`)
-  
-  tibble(
-    co_municipio      = mc,
-    obs_per100k       = obs_per100k,
-    pred_mean       = pred_mean,
-    pred_lo           = pred_lo,
-    pred_hi           = pred_hi,
-    obs_hosp_per100k  = obs_hosp_per100k,
-    hosp_pred_mean  = hosp_pred_mean,
-    hosp_pred_lo      = hosp_pred_lo,
-    hosp_pred_hi      = hosp_pred_hi,
-    obs_death_per100k = obs_death_per100k,
-    death_pred_mean = death_pred_mean,
-    death_pred_lo     = death_pred_lo,
-    death_pred_hi     = death_pred_hi
+
+  n_init <- n_init_mat[as.character(mc), ]
+  # the observed incidence was stored against this denominator; if the two
+  # disagree the predicted and observed axes are on different scales
+  stopifnot(abs(sum(n_init) - N_total) < 1)
+
+  bind_cols(
+    tibble(
+      co_municipio      = mc,
+      obs_per100k       = sum(res$cases_obs$obs_cases)   / N_total * 1e5 /
+                            length(years),
+      obs_hosp_per100k  = sum(res$hosp_obs$obs_hosp)     / N_total * 1e5 /
+                            length(valid_years),
+      obs_death_per100k = sum(res$death_obs$obs_death)   / N_total * 1e5 /
+                            length(years)
+    ),
+    calibration_draws(res, draws_full_surveil[[as.character(mc)]], n_init, age_mult,
+                      years) %>% select(-co_municipio)
   )
 }) %>%
   mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
   left_join(uf_map,     by = "uf_code") %>%
   left_join(region_map, by = "abbrev_state") %>%
   mutate(region = factor(region, levels = region_order))
+
+# A correct reconstruction leaves only the Monte Carlo noise of the generated
+# quantity, largest where counts are smallest. A systematic offset would mean
+# the closed form no longer matches the Stan model.
+cat("\nPredictive mean rebuilt from the draws, against the mean the fit recorded:\n")
+report_reconstruction(plot_df)
 
 plot_df_long <- bind_rows(
   plot_df %>% transmute(

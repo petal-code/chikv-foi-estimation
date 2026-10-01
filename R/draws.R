@@ -343,3 +343,111 @@ reported_fraction_summary <- function(draws_list, pop_total, obs_cases,
       summarise_for_figure(obs_cases[i] / total_true, "rep_frac"))
   }))
 }
+
+# ── Calibration: the posterior predictive averaged over years ────────
+
+# The per-year summaries a fit carries are quantiles of one year at a time, and
+# the average of those quantiles is not a quantile of the average. The draws of
+# cases_pred are not retained, but they are not needed: in national.stan the
+# predictive mean is a deterministic function of lambda and rho.
+#
+#   S[a,t]        = max(N_init[a] * exp(-sum_{s<t} lambda[s]), 1)
+#   mu_cases[a,t] = rho[t] * q[a] * lambda[t] * S[a,t]
+#
+# and the sum of independent Poisson draws is Poisson in the summed mean, so
+# the age dimension collapses before the predictive is drawn.
+#
+# The exponential floor is exact as written: S falls monotonically, so once it
+# reaches 1 it stays there, and max() of the closed form reproduces the
+# recursion step for step.
+
+# Profile-weighted susceptible population by year, one row per draw. Age groups
+# that never reach the floor share one depletion factor and collapse into a
+# single scalar; the rest are accumulated individually.
+depleted_weight <- function(dep, n_init, profile) {
+  safe <- n_init * min(dep) >= 1
+  w <- if (any(safe)) dep * sum(profile[safe] * n_init[safe])
+       else matrix(0, nrow(dep), ncol(dep))
+  for (a in which(!safe))
+    w <- w + profile[a] * pmax(n_init[a] * dep, 1)
+  w
+}
+
+# exp(-cumulative lambda before each year); the first year is undepleted.
+depletion_draws <- function(lam) {
+  cum <- t(apply(lam, 1, cumsum))
+  cbind(rep(1, nrow(lam)), exp(-cum[, -ncol(lam), drop = FALSE]))
+}
+
+# Observed-versus-predicted incidence for one municipality, with the interval
+# taken on the across-year average rather than averaged across the per-year
+# intervals. Returns the three outcomes together with the deviation of the
+# reconstructed per-year mean from the mean the fit recorded, which is Monte
+# Carlo noise when the reconstruction is right and a systematic offset when it
+# is not.
+calibration_draws <- function(res, m, n_init, am, years, hosp_from = 2017) {
+  lam <- m[, param_cols(m, "lambda"), drop = FALSE]
+  dep <- depletion_draws(lam)
+
+  rho       <- m[, param_cols(m, "rho"),        drop = FALSE]
+  rho_hosp  <- as.vector(m[, param_cols(m, "rho_hosp"),  drop = FALSE])
+  rho_death <- as.vector(m[, param_cols(m, "rho_death"), drop = FALSE])
+
+  per100k <- 1e5 / sum(n_init)
+  mask    <- list(case  = rep(TRUE, length(years)),
+                  hosp  = years >= hosp_from,
+                  death = rep(TRUE, length(years)))
+
+  mu <- list(
+    case  = rho       * lam * depleted_weight(dep, n_init, am$q),
+    hosp  = rho_hosp  * lam * depleted_weight(dep, n_init, am$h),
+    death = rho_death * lam * depleted_weight(dep, n_init, am$d)
+  )
+
+  # Poisson noise on the summed mean, so the interval is on the posterior
+  # predictive rather than on the expected incidence.
+  draw_pred <- function(x, keep)
+    rowMeans(matrix(stats::rpois(length(x), x),
+                    nrow = nrow(x))[, keep, drop = FALSE]) * per100k
+
+  # The fit's own per-year means, on the same per-100k scale it stored them in.
+  recorded <- list(case  = res$cases_pred$pred_mean,
+                   hosp  = res$hosp_pred$pred_mean,
+                   death = res$death_pred$pred_mean)
+
+  out <- tibble::tibble(co_municipio = res$cases_obs$co_municipio[1])
+  for (nm in names(mu)) {
+    pred   <- draw_pred(mu[[nm]], mask[[nm]])
+    prefix <- if (nm == "case") "pred" else paste0(nm, "_pred")
+    out[[paste0(prefix, "_mean")]] <- mean(pred)
+    out[[paste0(prefix, "_lo")]]   <- unname(stats::quantile(pred, FIG_PROBS[1]))
+    out[[paste0(prefix, "_hi")]]   <- unname(stats::quantile(pred, FIG_PROBS[2]))
+
+    analytic <- colMeans(mu[[nm]]) * per100k
+    tot_a    <- sum(analytic)
+    tot_r    <- sum(recorded[[nm]])
+    out[[paste0(nm, "_recon_dev")]] <-
+      if (tot_r > 0) abs(tot_a - tot_r) / tot_r else NA_real_
+  }
+  out
+}
+
+# Summarise the reconstruction deviations over municipalities. A correct
+# reconstruction leaves only the Monte Carlo noise of the generated quantity,
+# which is largest where counts are smallest.
+report_reconstruction <- function(tbl) {
+  for (nm in c("case", "hosp", "death")) {
+    v <- tbl[[paste0(nm, "_recon_dev")]]
+    v <- v[is.finite(v)]
+    if (length(v) == 0) next
+    cat(sprintf("  %-5s n = %5d | median %.4f | 95th %.4f | max %.4f\n",
+                nm, length(v), stats::median(v),
+                stats::quantile(v, 0.95, names = FALSE), max(v)))
+  }
+  dev <- pmax(tbl$case_recon_dev, tbl$hosp_recon_dev, tbl$death_recon_dev,
+              na.rm = TRUE)
+  ord <- order(dev, decreasing = TRUE, na.last = NA)[seq_len(min(5, sum(!is.na(dev))))]
+  cat("  largest deviations:",
+      paste(sprintf("%d (%.3f)", tbl$co_municipio[ord], dev[ord]),
+            collapse = ", "), "\n")
+}
