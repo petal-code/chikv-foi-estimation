@@ -116,15 +116,17 @@ constrains the reporting probabilities.
 
 ## S8. Aggregation over posterior draws
 
-Quantities summed over age groups or municipalities were summed within each
+Quantities summed over age groups or over years were summed within each
 posterior draw before summarisation, since the sum of per-component quantiles is
-not the quantile of the summed quantity.
+not the quantile of the summed quantity. Summation across municipalities is
+treated separately, for the reason given below.
 
 The fits therefore retain the posterior draws of the model parameters
-themselves. Every reported quantity — seroprevalence, susceptible population,
-and any state, regional or national total — is recomputed from those draws, so
-credible intervals on aggregates are quantiles of the summed quantity rather
-than sums of per-municipality quantiles.
+themselves, and every reported quantity — seroprevalence, susceptible
+population, and any state, regional or national total — is recomputed from
+those draws rather than from a summarised fit. Sums over age groups and over
+years are taken within each draw. How municipalities are combined is set out
+below, because for them the choice is not purely arithmetic.
 
 Means are unaffected by how the aggregation is done: expectation is linear, so
 the sum of per-municipality posterior means equals the posterior mean of the
@@ -141,9 +143,10 @@ weights, so an error in that interpolation displaces all of them in the same
 direction rather than cancelling across them. **Reported intervals for states,
 regions and the national total therefore sum the municipality-level bounds.**
 Intervals computed under independence are retained in the exported tables for
-comparison; they are between 1.0 and 9.8 times narrower depending on how many
-municipalities a state contains, the ratio being 1.0 for the Federal District,
-which contains one.
+comparison. For states they are between 1.0 and 9.8 times narrower depending on
+how many municipalities the state contains, the ratio being 1.0 for the Federal
+District, which contains one; for the national total, which pools 4,401 fitted
+municipalities, they are 24 times narrower.
 
 The difference between the three extrapolation methods is a further, empirical
 measure of how well the national total is determined, since each method

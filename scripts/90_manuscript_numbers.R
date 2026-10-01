@@ -1,6 +1,7 @@
 library(tidyverse)
 
 source("R/constants.R")
+source("R/draws.R")     # sero_final_summary, for the anchor table
 
 # Every quantity the draft text needs, read from saved results only. Nothing is
 # refitted. Output goes to manuscript/numbers/<date>/ so a given draft can be
@@ -33,6 +34,7 @@ save_tbl <- function(x, name) {
 rule("PROVENANCE")
 
 results       <- readRDS("results/chikv_results.rds")
+anchor_draws  <- readRDS("results/chikv_anchor_draws.rds")
 full_main     <- readRDS("results/chikv_national_full.rds")
 full_surveil  <- readRDS("results/chikv_national_full_surveil.rds")
 full_cohort8  <- readRDS("results/chikv_national_full_cohort8.rds")
@@ -99,11 +101,20 @@ anchors <- map_dfr(results, function(res) {
     rho_death     = res$rho_death$median,
     # lambda as posterior means, matching the exported CSVs and the figures
     foi_mean      = mean(res$lambda$mean),
-    sero_final    = 1 - exp(-sum(res$lambda$mean)),
     max_rhat      = max(res$lambda$rhat, na.rm = TRUE),
     n_divergent   = sum(res$diag$num_divergent)
   )
-}) %>% arrange(Municipality)
+}) %>%
+  # Seroprevalence from the draws, not from summarised lambda: 1 - exp(-x) is
+  # concave, so evaluating it at the posterior mean of the cumulative force of
+  # infection is not the posterior mean of seroprevalence. The gap reached 8
+  # percentage points at the anchor with the widest posterior.
+  left_join(sero_final_summary(anchor_draws) %>% select(co_municipio, sero_final),
+            by = "co_municipio") %>%
+  relocate(sero_final, .after = foi_mean) %>%
+  arrange(Municipality)
+
+stopifnot(!any(is.na(anchors$sero_final)))
 
 print(anchors %>% mutate(across(where(is.numeric) & !any_of(ID_COLS), ~ signif(.x, 4))), n = Inf)
 save_tbl(anchors, "stage1_anchors")
