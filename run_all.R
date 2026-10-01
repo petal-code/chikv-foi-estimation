@@ -60,7 +60,8 @@ PIPELINE <- tibble::tribble(
 
   "diagnostic",  "80_diag_hospitalisation.R",       "fast",
 
-  "manuscript",  "90_manuscript_numbers.R",         "fast"
+  "manuscript",  "90_manuscript_numbers.R",         "fast",
+  "manuscript",  "91_validate_results.R",           "fast"
 )
 
 # 10_fit_anchor.R must precede 20_prior_idw.R, which must precede 30_fit_national.R
