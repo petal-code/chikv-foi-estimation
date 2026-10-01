@@ -351,26 +351,18 @@ reported_fraction_summary <- function(draws_list, pop_total, obs_cases,
 # cases_pred are not retained, but they are not needed: in national.stan the
 # predictive mean is a deterministic function of lambda and rho.
 #
-#   S[a,t]        = max(N_init[a] * exp(-sum_{s<t} lambda[s]), 1)
+#   S[a,t]        = N_init[a] * exp(-sum_{s<t} lambda[s])
 #   mu_cases[a,t] = rho[t] * q[a] * lambda[t] * S[a,t]
 #
 # and the sum of independent Poisson draws is Poisson in the summed mean, so
 # the age dimension collapses before the predictive is drawn.
 #
-# The exponential floor is exact as written: S falls monotonically, so once it
-# reaches 1 it stays there, and max() of the closed form reproduces the
-# recursion step for step.
+# national.stan carries no floor on S, unlike anchor.stan, so every age group
+# shares one depletion factor and the whole age sum collapses to a scalar.
 
-# Profile-weighted susceptible population by year, one row per draw. Age groups
-# that never reach the floor share one depletion factor and collapse into a
-# single scalar; the rest are accumulated individually.
+# Profile-weighted susceptible population by year, one row per draw.
 depleted_weight <- function(dep, n_init, profile) {
-  safe <- n_init * min(dep) >= 1
-  w <- if (any(safe)) dep * sum(profile[safe] * n_init[safe])
-       else matrix(0, nrow(dep), ncol(dep))
-  for (a in which(!safe))
-    w <- w + profile[a] * pmax(n_init[a] * dep, 1)
-  w
+  dep * sum(profile * n_init)
 }
 
 # exp(-cumulative lambda before each year); the first year is undepleted.
@@ -387,9 +379,13 @@ depletion_draws <- function(lam) {
 # is not.
 calibration_draws <- function(res, m, n_init, am, years, hosp_from = 2017) {
   lam <- m[, param_cols(m, "lambda"), drop = FALSE]
+  # the years must stand in index order, or lambda, rho and the depletion
+  # factor are paired across different years
+  stopifnot(identical(colnames(lam), paste0("lambda[", seq_along(years), "]")))
   dep <- depletion_draws(lam)
 
-  rho       <- m[, param_cols(m, "rho"),        drop = FALSE]
+  rho <- m[, param_cols(m, "rho"), drop = FALSE]
+  stopifnot(identical(colnames(rho), paste0("rho[", seq_along(years), "]")))
   rho_hosp  <- as.vector(m[, param_cols(m, "rho_hosp"),  drop = FALSE])
   rho_death <- as.vector(m[, param_cols(m, "rho_death"), drop = FALSE])
 
@@ -429,11 +425,20 @@ calibration_draws <- function(res, m, n_init, am, years, hosp_from = 2017) {
     # known, which makes the comparison a standard normal rather than a
     # percentage: a relative difference says nothing on its own, because it
     # grows without bound as the expected count falls.
-    tot_a <- sum(colMeans(mu[[nm]]) * per100k)
+    yr_a  <- colMeans(mu[[nm]]) * per100k
+    tot_a <- sum(yr_a)
     tot_r <- sum(recorded[[nm]])
     se    <- sqrt(per100k * tot_a / n_draws)
     out[[paste0(nm, "_recon_z")]] <-
       if (se > 0) (tot_a - tot_r) / se else NA_real_
+
+    # the same comparison year by year, so an offset confined to particular
+    # years is visible rather than averaged away
+    if (nm == "case") {
+      se_t <- sqrt(per100k * yr_a / n_draws)
+      z_t  <- ifelse(se_t > 0, (yr_a - recorded[[nm]]) / se_t, NA_real_)
+      out$case_recon_z_year <- list(z_t)
+    }
   }
   out
 }
@@ -455,6 +460,13 @@ report_reconstruction <- function(tbl) {
                 sum(abs(z) > 3), 100 * mean(abs(z) > 3)))
     if (abs(mean(z)) > 0.2 || stats::sd(z) > 1.5) ok <- FALSE
   }
-  if (!ok)
-    cat("  the closed form and the fitted model disagree beyond Poisson noise\n")
+  if (!is.null(tbl$case_recon_z_year)) {
+    zy <- do.call(rbind, tbl$case_recon_z_year)
+    cat("  cases, mean z by year:",
+        paste(sprintf("%+.2f", colMeans(zy, na.rm = TRUE)), collapse = " "), "\n")
+  }
+  if (!ok) {
+    cat("  mean z is displaced: the closed form and the fitted model differ by\n")
+    cat("  more than the Poisson layer, by a fraction of a standard error\n")
+  }
 }
