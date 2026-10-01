@@ -29,3 +29,7 @@ models/
 *.RData
 *.nc
 .positai
+
+# Word documents rebuilt from the collaborators draft by manuscript/build_*_docx.py
+manuscript/*.docx
+manuscript/handover.html
