@@ -372,10 +372,12 @@ are `Norte`, `Nordeste`, `Centro Oeste` (no hyphen), `Sudeste`, `Sul`.
 
 ### Seroprevalence map categories
 
-Five bins: 0–15%, 15–30%, 30–45%, 45–60%, ≥60%. Main figure and all supplementary annual
-maps must use the same bins, which live in `sero_breaks` / `sero_labels` in `R/plotting.R`.
-Municipalities with FOI 0 fall in the lowest bin; there is no separate zero category.
-FOI maps and the susceptible-population map stay continuous with a log10 colour scale.
+Six bins: 0%, >0–15%, 15–30%, 30–45%, 45–60%, ≥60%. Main figure and all supplementary
+annual maps must use the same bins, which live in `sero_breaks` / `sero_labels` in
+`R/plotting.R`. Zero is its own category, drawn white, because the 1,169 municipalities
+with FOI 0 are an absence of estimated transmission rather than a low estimate; do not
+fold them back into the lowest coloured band. FOI maps and the susceptible-population map
+stay continuous with a log10 colour scale.
 
 ### A ggplot trap already hit once
 

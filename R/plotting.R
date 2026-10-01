@@ -80,12 +80,16 @@ get_region_shades <- function(base_color, n) {
   full_ramp[idx]
 }
 
-# Seroprevalence map bins, shared by every seroprevalence map.
-sero_breaks <- c(0, 0.15, 0.30, 0.45, 0.60, 1)
-sero_labels <- c("0–15%", "15–30%", "30–45%", "45–60%", "≥60%")
-sero_colors <- setNames(viridis(length(sero_labels), option = "plasma",
-                                begin = 0.05, end = 0.95),
-                        sero_labels)
+# Seroprevalence map bins, shared by every seroprevalence map. Zero stands on
+# its own and is drawn white: it is not a low estimate but an absence of
+# estimated transmission, and folding it into the lowest band hid a fifth of
+# the municipalities inside a coloured category.
+sero_breaks <- c(-Inf, 0, 0.15, 0.30, 0.45, 0.60, Inf)
+sero_labels <- c("0%", ">0–15%", "15–30%", "30–45%", "45–60%", "≥60%")
+sero_colors <- setNames(
+  c("white", viridis(length(sero_labels) - 1, option = "plasma",
+                     begin = 0.05, end = 0.95)),
+  sero_labels)
 
 # Susceptible population map scale, shared by the main figure and any
 # supplementary map of the same quantity. Municipal totals span 10^2.6 to
