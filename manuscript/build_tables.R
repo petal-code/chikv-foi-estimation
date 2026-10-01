@@ -247,9 +247,19 @@ build_tables <- function(d, out) {
   cat("wrote", out, "\n")
 }
 
-if (sys.nframe() == 0L) {
-  args <- commandArgs(trailingOnly = TRUE)
-  if (length(args) != 2)
-    stop("usage: Rscript manuscript/build_tables.R <extract_dir> <out.html>")
-  build_tables(args[1], args[2])
+# Runs on source() as well as under Rscript, like every other script here.
+# With no arguments it takes the newest extract, which is the one a rebuild
+# almost always means.
+newest_extract <- function() {
+  dirs <- sort(list.dirs("manuscript/numbers", recursive = FALSE,
+                         full.names = TRUE))
+  if (length(dirs) == 0)
+    stop("no extract under manuscript/numbers; run scripts/90_manuscript_numbers.R")
+  dirs[length(dirs)]
 }
+
+args <- commandArgs(trailingOnly = TRUE)
+build_tables(
+  if (length(args) >= 1) args[1] else newest_extract(),
+  if (length(args) >= 2) args[2] else "manuscript/supplementary_tables.html"
+)
