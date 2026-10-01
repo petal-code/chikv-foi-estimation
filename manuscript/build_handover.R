@@ -14,9 +14,10 @@ strip_notes <- function(txt) {
   gsub('(?s)<p class="note">.*?</p>\\s*', "", txt, perl = TRUE)
 }
 
-# The source files carry a preamble saying what they are; the handover does not.
-strip_preamble <- function(txt)
-  sub('(?s)^.*?(?=<h1>)', "", txt, perl = TRUE)
+# The source files open with a title saying what the file is. That is for us,
+# not for the collaborators, so it goes along with anything before it.
+strip_title <- function(txt)
+  sub('(?s)^.*?<h1>.*?</h1>\\s*', "", txt, perl = TRUE)
 
 body_of <- function(path) {
   txt <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"),
@@ -35,17 +36,39 @@ md_block <- function(path) {
   for (l in ln) {
     if (grepl("^## ", l))      out <- c(out, paste0("<h2>", esc(sub("^## ", "", l)), "</h2>"))
     else if (grepl("^# ", l))  out <- c(out, paste0("<h1>", esc(sub("^# ", "", l)), "</h1>"))
+    else if (grepl("^\\|", l)) out <- c(out, paste0("ROW\t", l))
     else if (grepl("^\\s*$", l)) out <- c(out, "")
     else                        out <- c(out, paste0("<p>", esc(l), "</p>"))
   }
-  paste(out, collapse = "\n")
+  # Consecutive pipe rows become one table; the dashed rule under the header
+  # is markdown's and carries no content.
+  res <- character(0); block <- character(0)
+  flush <- function() {
+    if (length(block) == 0) return(invisible())
+    cells <- lapply(block, function(r)
+      trimws(strsplit(sub("^ROW\t\\|", "", sub("\\|\\s*$", "", r)), "\\|")[[1]]))
+    cells <- cells[!vapply(cells, function(c) all(grepl("^-+$", c)), logical(1))]
+    if (length(cells) == 0) return(invisible())
+    row <- function(cs, tag)
+      paste0("<tr>", paste0("<", tag, ">", cs, "</", tag, ">", collapse = ""), "</tr>")
+    res <<- c(res, paste0("<table>", row(cells[[1]], "th"),
+                          paste(vapply(cells[-1], row, "", tag = "td"),
+                                collapse = ""), "</table>"))
+    block <<- character(0)
+  }
+  for (l in out) {
+    if (startsWith(l, "ROW\t")) block <- c(block, l)
+    else { flush(); res <- c(res, l) }
+  }
+  flush()
+  paste(res, collapse = "\n")
 }
 
 parts <- c(
   md_block("manuscript/changes.md"),
-  strip_preamble(body_of("manuscript/manuscript_text.html")),
-  strip_preamble(body_of("manuscript/supplementary_captions.html")),
-  strip_preamble(body_of("manuscript/supplementary_tables.html"))
+  strip_title(body_of("manuscript/manuscript_text.html")),
+  strip_title(body_of("manuscript/supplementary_captions.html")),
+  body_of("manuscript/supplementary_tables.html")
 )
 
 head <- paste0(
