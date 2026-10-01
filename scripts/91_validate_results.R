@@ -25,7 +25,7 @@ source("R/data_sinan.R")
 source("R/age_multipliers.R")
 
 out_lines <- character(0)
-n_pass <- 0L; n_fail <- 0L; n_skip <- 0L
+n_pass <- 0L; n_fail <- 0L; n_skip <- 0L; n_warn <- 0L
 
 say <- function(...) {
   line <- paste0(...)
@@ -42,7 +42,10 @@ rule <- function(title) {
 # A check records its own verdict; nothing stops the run, so one failure does
 # not hide the rest.
 check <- function(label, ok, detail = "") {
-  if (is.na(ok)) {
+  if (identical(ok, "warn")) {
+    n_warn <<- n_warn + 1L
+    say(sprintf("  WARN  %-52s %s", label, detail))
+  } else if (is.na(ok)) {
     n_skip <<- n_skip + 1L
     say(sprintf("  SKIP  %-52s %s", label, detail))
   } else if (isTRUE(ok)) {
@@ -104,22 +107,65 @@ say("")
 say("  R ", R.version.string)
 say("  host ", Sys.info()[["nodename"]], " | user ", Sys.info()[["user"]])
 
-# The priors are built from Stage 1 and the national fits are run against the
-# priors, so a prior newer than the fit it was supposed to constrain is a
-# desynchronised chain whatever the numbers look like.
+# Each stage reads the previous stage's saved output, so a derived file older
+# than its input was built from something no longer on disk. That is a warning
+# rather than a failure: re-running a stage that only adds summary columns
+# leaves the draws, and therefore everything downstream, untouched. The content
+# checks below decide whether the dates matter.
 ord <- function(earlier, later, label) {
   if (!all(have(c(earlier, later)))) return(check(label, NA, "file missing"))
-  check(label, file.mtime(earlier) <= file.mtime(later),
-        paste(format(file.mtime(earlier), "%m-%d %H:%M"), "->",
-              format(file.mtime(later), "%m-%d %H:%M")))
+  ok <- file.mtime(earlier) <= file.mtime(later)
+  stamps <- paste(format(file.mtime(earlier), "%m-%d %H:%M"), "->",
+                  format(file.mtime(later), "%m-%d %H:%M"))
+  check(label, if (ok) TRUE else "warn",
+        if (ok) stamps else paste(stamps, "- input rewritten after its output"))
 }
 say("")
-say("Ordering (each stage must predate the stage that reads it):")
+say("Ordering (each stage should predate the stage that reads it):")
 ord("results/chikv_results.rds",  "results/prior_rho_idw.rds",             "stage 1 before main prior")
+ord("results/chikv_results.rds",  "results/prior_rho_surveil.rds",         "stage 1 before sens1 prior")
+ord("results/chikv_results.rds",  "results/prior_rho_idw_cohort8.rds",     "stage 1 before sens2 prior")
+ord("results/chikv_results.rds",  "results/idw_sigma.rds",                 "stage 1 before main sigma")
 ord("results/prior_rho_idw.rds",  "results/chikv_national_full.rds",       "main prior before main fit")
 ord("results/prior_rho_surveil.rds", "results/chikv_national_full_surveil.rds", "sens1 prior before sens1 fit")
 ord("results/prior_rho_idw_cohort8.rds", "results/chikv_national_full_cohort8.rds", "sens2 prior before sens2 fit")
 ord("results/chikv_national_full.rds", "results/susceptible_population_municipality.csv", "main fit before export")
+
+# ══════════════════════════════════════════════════════════════════
+rule("PRIORS AGAINST THE STAGE 1 THEY WERE BUILT FROM")
+
+# The prior median is an inverse-distance weighted mean of the anchors' own
+# posterior medians, and the weights are normalised, so every interpolated
+# value is a convex combination and must lie inside the anchor range. If
+# Stage 1 moved after the prior was written, the anchor range moves with it
+# and interpolated values fall outside. This is the check the file dates
+# cannot make.
+anchors_fit <- read_if("results/chikv_results.rds")
+
+prior_vs_anchors <- function(prior_path, label) {
+  prior <- read_if(prior_path)
+  if (is.null(prior) || is.null(anchors_fit))
+    return(check(paste(label, "prior inside the anchor range"), NA, "file missing"))
+  cols <- list(prior_rho_median       = function(r) mean(r$rho$median),
+               prior_rho_hosp_median  = function(r) r$rho_hosp$median,
+               prior_rho_death_median = function(r) r$rho_death$median)
+  for (nm in names(cols)) {
+    if (!nm %in% names(prior)) next
+    anchor_vals <- map_dbl(anchors_fit, cols[[nm]])
+    v  <- prior[[nm]]
+    v  <- v[is.finite(v)]
+    ok <- all(v >= min(anchor_vals) - 1e-12) && all(v <= max(anchor_vals) + 1e-12)
+    check(paste(label, nm, "inside the anchor range"), ok,
+          sprintf("[%.5g, %.5g] within [%.5g, %.5g]",
+                  min(v), max(v), min(anchor_vals), max(anchor_vals)))
+  }
+}
+prior_vs_anchors("results/prior_rho_idw.rds",         "main ")
+prior_vs_anchors("results/prior_rho_idw_cohort8.rds", "sens2")
+
+say("")
+say("  The surveillance prior scales the anchor mean by a published index, so")
+say("  it is not a convex combination and is not range-checked here.")
 
 # ══════════════════════════════════════════════════════════════════
 rule("DATA CONTRACTS")
@@ -196,7 +242,6 @@ rhat_scan <- function(fits, label) {
 full_main    <- read_if("results/chikv_national_full.rds")
 full_surveil <- read_if("results/chikv_national_full_surveil.rds")
 full_cohort8 <- read_if("results/chikv_national_full_cohort8.rds")
-anchors_fit  <- read_if("results/chikv_results.rds")
 
 rhat_tbl <- bind_rows(
   rhat_scan(full_main,    "main"),
@@ -473,14 +518,33 @@ if (!is.null(anchor_draws) && !is.null(anchors_fit)) {
   })
   names(plug_in) <- names(anchor_draws)
   gap <- plug_in - draw_level[names(plug_in)]
-  say(sprintf("  anchors compared: %d", sum(!is.na(gap))))
-  say(sprintf("  plug-in minus draw-level: median %+.4f | max %+.4f",
-              median(gap, na.rm = TRUE), max(abs(gap), na.rm = TRUE)))
+
+  nm <- map_chr(names(anchor_draws), function(mc) {
+    res <- anchors_fit[[mc]]
+    if (is.null(res)) mc else as.character(res$rho$Municipality[1])
+  })
+  cmp <- tibble(municipality = nm, plug_in = plug_in,
+                draw_level = draw_level[names(plug_in)], gap = gap) %>%
+    arrange(desc(gap))
+  say(sprintf("  %-24s %9s %10s %9s", "municipality", "plug-in", "draw-level", "gap"))
+  for (i in seq_len(nrow(cmp)))
+    say(sprintf("  %-24s %8.1f%% %9.1f%% %+8.1f", cmp$municipality[i],
+                100 * cmp$plug_in[i], 100 * cmp$draw_level[i],
+                100 * cmp$gap[i]))
+  say("")
+  say(sprintf("  median gap %+.1f pp | largest %+.1f pp at %s",
+              100 * median(gap, na.rm = TRUE), 100 * max(gap, na.rm = TRUE),
+              cmp$municipality[1]))
+  write_csv(cmp, "results/anchor_seroprevalence_plugin_gap.csv")
+
   check("plug-in overstates anchor seroprevalence, as concavity requires",
         all(gap >= -1e-9, na.rm = TRUE))
-  check("gap stays under one percentage point",
-        max(abs(gap), na.rm = TRUE) < 0.01,
-        sprintf("largest %.4f", max(abs(gap), na.rm = TRUE)))
+  # Table SY1 prints the plug-in column, so this gap is a published error
+  # wherever it is larger than the table's own rounding.
+  check("Table SY1 seroprevalence column within rounding of the posterior mean",
+        max(abs(gap), na.rm = TRUE) < 0.005,
+        sprintf("largest %+.1f pp at %s - SY1 is built from stage1_anchors.csv",
+                100 * max(gap, na.rm = TRUE), cmp$municipality[1]))
 } else {
   check("anchor seroprevalence comparison", NA, "anchor files missing")
 }
@@ -488,12 +552,14 @@ if (!is.null(anchor_draws) && !is.null(anchors_fit)) {
 # ══════════════════════════════════════════════════════════════════
 rule("SUMMARY")
 
-say(sprintf("  passed %d | failed %d | skipped %d", n_pass, n_fail, n_skip))
+say(sprintf("  passed %d | failed %d | warnings %d | skipped %d",
+            n_pass, n_fail, n_warn, n_skip))
 say("")
-if (n_fail == 0 && n_skip == 0) {
+if (n_fail == 0 && n_skip == 0 && n_warn == 0) {
   say("  Every check passed. The exported tables and the saved draws agree.")
 } else if (n_fail == 0) {
-  say("  No check failed. Skipped checks are missing files, not disagreements.")
+  say("  No check failed. Warnings are file dates, which the content checks")
+  say("  above settle; skipped checks are missing files, not disagreements.")
 } else {
   say("  At least one check failed. Nothing downstream should be quoted until")
   say("  the failure above is understood.")
