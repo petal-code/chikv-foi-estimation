@@ -372,8 +372,10 @@ are `Norte`, `Nordeste`, `Centro Oeste` (no hyphen), `Sudeste`, `Sul`.
 
 ### Seroprevalence map categories
 
-Four bins: 0–25%, 25–50%, 50–75%, 75–100%. Main figure and all supplementary annual maps must
-use the same bins. FOI maps stay continuous with a log10 colour scale.
+Five bins: 0–15%, 15–30%, 30–45%, 45–60%, ≥60%. Main figure and all supplementary annual
+maps must use the same bins, which live in `sero_breaks` / `sero_labels` in `R/plotting.R`.
+Municipalities with FOI 0 fall in the lowest bin; there is no separate zero category.
+FOI maps and the susceptible-population map stay continuous with a log10 colour scale.
 
 ### A ggplot trap already hit once
 
@@ -476,9 +478,10 @@ this analysis numbers its own items independently and they are renumbered only a
 10. Write extracted numbers to `manuscript/numbers/` with a date stamp so a given draft can be
     traced back to a specific run.
 11. When generating final figures, confirm the seroprevalence bins match section 5 and that the
-    `n` shown in each panel is correct — panel A of the main figure covers all 5,570
-    municipalities including those with FOI 0, while the municipality-level strip covers only
-    the ~3,822 that were actually fitted. These two `n` values must not be conflated.
+    `n` shown in each panel is correct. All four panels of the main figure cover every
+    municipality — the two maps directly, the two state panels through the aggregated table —
+    so the figure carries one count, 5,570. The supplementary municipality strips cover only
+    the ~4,401 that were actually fitted. These two `n` values must not be conflated.
 
 ---
 

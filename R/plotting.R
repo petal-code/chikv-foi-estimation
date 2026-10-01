@@ -81,9 +81,16 @@ get_region_shades <- function(base_color, n) {
 }
 
 # Seroprevalence map bins, shared by every seroprevalence map.
-sero_breaks <- c(0, 0.25, 0.50, 0.75, 1)
-sero_labels <- c("0–25%", "25–50%", "50–75%", "75–100%")
-sero_colors <- setNames(viridis(4, option = "plasma", begin = 0.05, end = 0.95),
+sero_breaks <- c(0, 0.15, 0.30, 0.45, 0.60, 1)
+sero_labels <- c("0–15%", "15–30%", "30–45%", "45–60%", "≥60%")
+sero_colors <- setNames(viridis(length(sero_labels), option = "plasma",
+                                begin = 0.05, end = 0.95),
                         sero_labels)
+
+# Susceptible population map scale, shared by the main figure and any
+# supplementary map of the same quantity. Municipal totals span 10^2.6 to
+# 10^7.1, so the scale is log10.
+susc_breaks <- c(1e3, 1e4, 1e5, 1e6, 1e7)
+susc_labels <- c("1K", "10K", "100K", "1M", "10M")
 
 # Prior distribution strip for the prior-surface scripts, with the anchor
