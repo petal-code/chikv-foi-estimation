@@ -105,9 +105,14 @@ susc_labels <- c("1K", "10K", "100K", "1M", "10M")
 # dissolved from the municipal geometry once and cached.
 state_outline <- function(muni_geo, cache = "results/state_geo.rds") {
   if (file.exists(cache)) return(readRDS(cache))
-  out <- muni_geo %>%
-    mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
-    left_join(uf_map, by = "uf_code") %>%
+  # geobr's own output already names the state, and joining uf_map on top of
+  # it would split the column into .x and .y.
+  g <- muni_geo
+  if (!"abbrev_state" %in% names(g))
+    g <- g %>%
+      mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
+      left_join(uf_map, by = "uf_code")
+  out <- g %>%
     filter(!is.na(abbrev_state)) %>%
     group_by(abbrev_state) %>%
     summarise(.groups = "drop")
