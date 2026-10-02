@@ -103,15 +103,27 @@ susc_labels <- c("1K", "10K", "100K", "1M", "10M")
 
 # geobr fails on this machine and the union is slow, so the outlines are
 # dissolved from the municipal geometry once and cached.
+#
+# Interior rings are dropped afterwards. Where two municipal polygons do not
+# share an exact edge the union leaves a hairline hole along the boundary, and
+# every one of those holes is stroked, which is indistinguishable from drawing
+# the municipality borders. A state outline needs no holes: DF and the coastal
+# lagoons are drawn by their own polygons.
+outer_rings <- function(geom) {
+  rings <- lapply(geom, function(g) {
+    polys <- if (inherits(g, "POLYGON")) list(unclass(g)) else unclass(g)
+    sf::st_multipolygon(lapply(polys, function(p) p[1]))
+  })
+  sf::st_sfc(rings, crs = sf::st_crs(geom))
+}
+
 state_outline <- function(muni_geo, cache = "results/state_geo.rds") {
   if (file.exists(cache)) {
     cached <- readRDS(cache)
-    # A cache written before the dissolve was fixed holds one feature per
-    # municipality, and bordering that draws every municipal outline. Rebuild
-    # rather than trust the file, so no stale cache can put them back.
-    if (nrow(cached) <= 27) return(cached)
-    message("state_outline: cache held ", nrow(cached),
-            " features, rebuilding")
+    # the stamp is what makes a cache usable, not the file name: anything
+    # written before the holes were dropped still carries the municipal edges
+    if (isTRUE(attr(cached, "dissolved"))) return(cached)
+    message("state_outline: rebuilding ", cache)
   }
   # geobr's own output already names the state, and joining uf_map on top of
   # it would split the column into .x and .y.
@@ -123,13 +135,17 @@ state_outline <- function(muni_geo, cache = "results/state_geo.rds") {
   g <- g[!is.na(g$abbrev_state), ]
   # The union is explicit: summarise() on a grouped sf dispatches on whichever
   # class comes first, and when it goes to dplyr the municipal outlines survive
-  # into the result and every one of them gets drawn.
+  # into the result.
+  geom  <- sf::st_make_valid(sf::st_geometry(g))
   parts <- lapply(split(seq_len(nrow(g)), g$abbrev_state),
-                  function(i) sf::st_union(sf::st_geometry(g)[i]))
+                  function(i) sf::st_union(geom[i]))
   out <- sf::st_sf(abbrev_state = names(parts),
-                   geometry = do.call(c, unname(parts)),
+                   geometry = outer_rings(do.call(c, unname(parts))),
                    crs = sf::st_crs(g))
   stopifnot(nrow(out) <= 27)
+  n_poly <- sum(lengths(sf::st_geometry(out)))
+  cat("State outlines:", nrow(out), "states,", n_poly, "polygons\n")
+  attr(out, "dissolved") <- TRUE
   dir.create(dirname(cache), showWarnings = FALSE, recursive = TRUE)
   saveRDS(out, cache)
   out
