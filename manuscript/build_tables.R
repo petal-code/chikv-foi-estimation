@@ -57,7 +57,9 @@ as_rows <- function(df) lapply(seq_len(nrow(df)), function(i) unlist(df[i, ], us
 build <- function(d) {
   S <- character(0)
 
+  # Anchors are listed by IBGE code, which groups them by state
   a <- read_extract(d, "stage1_anchors.csv")
+  a <- a[order(as.numeric(a$co_municipio)), ]
   S <- c(S, html_table(
     paste("Table S1. Estimated parameters for the 16 municipalities with measured",
           "seroprevalence, 2015 to 2025. Underreporting factors are defined at the",
@@ -75,6 +77,7 @@ build <- function(d) {
       sig(a$foi_mean), pct(a$sero_final), dp(a$max_rhat)))))
 
   t <- read_extract(d, "stage1_reporting_ratios.csv")
+  t <- t[order(as.numeric(t$co_municipio)), ]
   ci <- function(k) paste0(sig(t[[paste0(k, "_mean")]]), " (",
                            sig(t[[paste0(k, "_q2.5")]]), "\u2013",
                            sig(t[[paste0(k, "_q97.5")]]), ")")
