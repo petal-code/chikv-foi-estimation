@@ -104,7 +104,15 @@ susc_labels <- c("1K", "10K", "100K", "1M", "10M")
 # geobr fails on this machine and the union is slow, so the outlines are
 # dissolved from the municipal geometry once and cached.
 state_outline <- function(muni_geo, cache = "results/state_geo.rds") {
-  if (file.exists(cache)) return(readRDS(cache))
+  if (file.exists(cache)) {
+    cached <- readRDS(cache)
+    # A cache written before the dissolve was fixed holds one feature per
+    # municipality, and bordering that draws every municipal outline. Rebuild
+    # rather than trust the file, so no stale cache can put them back.
+    if (nrow(cached) <= 27) return(cached)
+    message("state_outline: cache held ", nrow(cached),
+            " features, rebuilding")
+  }
   # geobr's own output already names the state, and joining uf_map on top of
   # it would split the column into .x and .y.
   g <- muni_geo
@@ -121,6 +129,7 @@ state_outline <- function(muni_geo, cache = "results/state_geo.rds") {
   out <- sf::st_sf(abbrev_state = names(parts),
                    geometry = do.call(c, unname(parts)),
                    crs = sf::st_crs(g))
+  stopifnot(nrow(out) <= 27)
   dir.create(dirname(cache), showWarnings = FALSE, recursive = TRUE)
   saveRDS(out, cache)
   out
@@ -128,6 +137,11 @@ state_outline <- function(muni_geo, cache = "results/state_geo.rds") {
 
 # Without this the country loses its shape wherever the fill is white, which
 # is every municipality with no estimated transmission.
+#
+# The municipal fills underneath are stroked in their own colour
+# (colour = after_scale(fill)) rather than left unstroked: an unstroked
+# polygon leaves a hairline of background along every shared edge once
+# rasterised, and 5,570 of them read as a municipality border.
 geom_state_border <- function(states, linewidth = 0.15, colour = "grey30")
   geom_sf(data = states, fill = NA, colour = colour, linewidth = linewidth,
           inherit.aes = FALSE)

@@ -110,10 +110,13 @@ map_prior <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L) %>%
   left_join(prior_tbl, by = "co_municipio")
 
+state_geo <- state_outline(map_prior)
+
 theme_map <- theme_map_prior
 
 p_prior_rho_median <- ggplot(map_prior) +
-  geom_sf(aes(fill = prior_rho_median), color = NA) +
+  geom_sf(aes(fill = prior_rho_median, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(
     option = "plasma", name = "Prior median\n(Case UF)",
@@ -122,7 +125,8 @@ p_prior_rho_median <- ggplot(map_prior) +
   theme_map
 
 p_prior_rho_hosp_median <- ggplot(map_prior) +
-  geom_sf(aes(fill = prior_rho_hosp_median), color = NA) +
+  geom_sf(aes(fill = prior_rho_hosp_median, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(
     option = "plasma", name = "Prior median\n(Hosp. UF)",
@@ -131,7 +135,8 @@ p_prior_rho_hosp_median <- ggplot(map_prior) +
   theme_map
 
 p_prior_rho_death_median <- ggplot(map_prior) +
-  geom_sf(aes(fill = prior_rho_death_median), color = NA) +
+  geom_sf(aes(fill = prior_rho_death_median, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(
     option = "plasma", name = "Prior median\n(Death UF)",

@@ -10,6 +10,7 @@ library(viridis)
 library(scales)
 
 source("R/constants.R")
+source("R/plotting.R")
 
 # ── 0. Age group setup ─────────────────────────────────────────────
 age_label_map <- c(
@@ -43,6 +44,8 @@ age_midpoint <- c(
 # ── 1. Load geometry ───────────────────────────────────────────────
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L)
+
+state_geo <- state_outline(muni_geo)
 
 # ── 2. Load & wrangle population data ─────────────────────────────
 pop <- readRDS("data/pop/pop_all_raw_datasus.rds") %>%
@@ -153,7 +156,8 @@ theme_map <- theme_void(base_size = fig_base_size) +
 # ══════════════════════════════════════════════════════════════════
 
 p_pop_total <- ggplot(map_pop) +
-  geom_sf(aes(fill = total_pop), color = NA) +
+  geom_sf(aes(fill = total_pop, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -36)) +
   scale_fill_viridis_c(
     option   = "plasma",
@@ -171,7 +175,8 @@ p_pop_total <- ggplot(map_pop) +
 # ══════════════════════════════════════════════════════════════════
 
 p_mean_age <- ggplot(map_pop) +
-  geom_sf(aes(fill = mean_age), color = NA) +
+  geom_sf(aes(fill = mean_age, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   sero_layers +
   coord_sf(xlim = c(-75, -32)) +
   scale_fill_viridis_c(

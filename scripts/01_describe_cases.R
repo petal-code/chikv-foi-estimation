@@ -8,6 +8,7 @@ library(viridis)
 library(scales)
 
 source("R/constants.R")
+source("R/plotting.R")
 source("R/data_gal.R")
 
 # ── 0. Setup ───────────────────────────────────────────────────────
@@ -15,6 +16,8 @@ source("R/data_gal.R")
 # ── 1. Load data ───────────────────────────────────────────────────
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L)
+
+state_geo <- state_outline(muni_geo)
 
 pop_raw <- readRDS("data/pop/pop_all_raw_datasus.rds")
 
@@ -127,7 +130,8 @@ map_cases <- muni_geo %>%
   mutate(cases = replace_na(cases, 0))
 
 p_map_count <- ggplot(map_cases) +
-  geom_sf(aes(fill = cases), color = NA) +
+  geom_sf(aes(fill = cases, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -36)) +
   scale_fill_viridis_c(
     option   = "plasma",
@@ -154,7 +158,8 @@ map_inc <- muni_geo %>%
   )
 
 p_map_inc <- ggplot(map_inc) +
-  geom_sf(aes(fill = incidence), color = NA) +
+  geom_sf(aes(fill = incidence, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -36)) +
   scale_fill_viridis_c(
     option   = "plasma",

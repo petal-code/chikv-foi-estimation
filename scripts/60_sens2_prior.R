@@ -72,6 +72,8 @@ cat("\nLoading municipality geometries...\n")
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L)
 
+state_geo <- state_outline(muni_geo)
+
 muni_centroids <- muni_geo %>%
   st_centroid() %>%
   st_transform(crs = 5880) %>%
@@ -236,7 +238,8 @@ sero_overlay <- list(
 )
 
 p_prior_rho_median <- ggplot(map_prior) +
-  geom_sf(aes(fill = prior_rho_median), color = NA) +
+  geom_sf(aes(fill = prior_rho_median, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   sero_overlay +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(
@@ -246,7 +249,8 @@ p_prior_rho_median <- ggplot(map_prior) +
   theme_map
 
 p_prior_rho_hosp_median <- ggplot(map_prior) +
-  geom_sf(aes(fill = prior_rho_hosp_median), color = NA) +
+  geom_sf(aes(fill = prior_rho_hosp_median, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   sero_overlay +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(
@@ -256,7 +260,8 @@ p_prior_rho_hosp_median <- ggplot(map_prior) +
   theme_map
 
 p_prior_rho_death_median <- ggplot(map_prior) +
-  geom_sf(aes(fill = prior_rho_death_median), color = NA) +
+  geom_sf(aes(fill = prior_rho_death_median, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   sero_overlay +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(

@@ -1,13 +1,17 @@
 library(tidyverse)
 library(sf)
+library(viridis)
 
 source("R/constants.R")
+source("R/plotting.R")
 source("R/data_gal.R")
 
 df_raw <- readRDS("data/case/df_raw_SINAN_CHIKV_2013_2025.rds")
 
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L)
+
+state_geo <- state_outline(muni_geo)
 
 cohort_muni_info <- tibble(
   co_municipio = c(310620, 410690, 230440, 130260, 261160, 330455, 355030),
@@ -102,7 +106,8 @@ coverage_colors <- c(
 )
 
 p_coverage <- ggplot() +
-  geom_sf(data = map_df, aes(fill = coverage), color = NA, linewidth = 0) +
+  geom_sf(data = map_df, aes(fill = coverage, colour = after_scale(fill)), linewidth = 0.05) +
+  geom_state_border(state_geo) +
   geom_sf(data = sero_geo, fill = NA, color = "magenta", linewidth = 0.5) +
   geom_sf(data = death_points, size = 0.15, shape = 16,
           color = "cyan", alpha = 0.6) +

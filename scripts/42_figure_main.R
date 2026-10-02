@@ -140,7 +140,7 @@ state_bars <- function(y, ymin, ymax, y_label, y_scale, y_limits = NULL) {
 
 p_map_susc <- map_layers(
   ggplot(map_df) +
-    geom_sf(aes(fill = susceptible_population), color = NA) +
+    geom_sf(aes(fill = susceptible_population, colour = after_scale(fill)), linewidth = 0.05) +
     geom_state_border(state_geo) +
     state_label_layers(state_geo) +
     scale_fill_viridis_c(
@@ -166,7 +166,7 @@ p_state_susc <- state_bars(
 
 p_map_sero <- map_layers(
   ggplot(map_df) +
-    geom_sf(aes(fill = sero_bin), color = NA) +
+    geom_sf(aes(fill = sero_bin, colour = after_scale(fill)), linewidth = 0.05) +
     geom_state_border(state_geo) +
     state_label_layers(state_geo) +
     scale_fill_manual(values = sero_colors, name = "Seroprevalence",
