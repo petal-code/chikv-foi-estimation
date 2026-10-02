@@ -52,7 +52,7 @@ were fitted; the remaining 1,169 were assigned a force of infection of zero.</p>
 (<b>Fig. 4A, 4B</b>) and CHIKV seroprevalence (<b>Fig. 4C, 4D</b>) at the end
 of 2025, by municipality and by state. Across the fitted municipalities
 the model recovered the observed incidence of all three outcomes and converged
-(<b>Supplementary Fig. SX16</b>; <b>Supplementary Table S5</b>), and the
+(<b>Supplementary Fig. SX16</b>), and the
 fitted underreporting factors and the fraction of infections they imply are
 given for every municipality (<b>Supplementary Figs. SX17, SX18</b>).
 Estimated seroprevalence was highest across the Northeast and lowest
@@ -65,7 +65,7 @@ corresponding to a national seroprevalence of 25.7% (<b>Supplementary Table
 S8</b>). Susceptibility was lowest in the Northeast, where an estimated 60.4%
 of the population remained susceptible, and highest in the South at 91.1%,
 with the North at 72.7%, the Central-West at 72.1%, and the Southeast at 78.3%
-(<b>Fig. 4B, 4D</b>; <b>Supplementary Tables S6, S7</b>). Among the 4,401
+(<b>Fig. 4B, 4D</b>; <b>Supplementary Tables S5, S6</b>). Among the 4,401
 municipalities with at least one confirmed case, estimated seroprevalence had
 a median of 30.0% and spanned essentially the full range
 (<b>Supplementary Fig. SX19A</b>). We estimated that 5,093 of 5,570
@@ -84,7 +84,7 @@ analysis was (<b>Supplementary Figs. SX22–SX33</b>). Municipal estimates were
 highly rank-correlated across the three approaches (Spearman's rho 0.87 and
 0.96 against the main analysis), indicating that the spatial pattern is
 insensitive to the interpolation method even where the national total is not
-(<b>Supplementary Figs. SX34, SX35</b>; <b>Supplementary Tables S8, S9</b>).
+(<b>Supplementary Figs. SX34, SX35</b>; <b>Supplementary Tables S7, S8</b>).
 Restricting the source municipalities to the eight capitals also allows the
 interpolation to be checked where the answer is known: at the eight remaining
 municipalities with measured seroprevalence, which that variant does not draw
@@ -296,16 +296,13 @@ extrapolation accuracy can be assessed where seroprevalence is known.</p>
 500 warmup and 500 sampling iterations per municipality [cmdstanr].
 Convergence was assessed by the potential scale reduction factor of those same
 parameters and by divergent transition counts. In the national stage,
-municipalities whose potential scale reduction factor for the force of
-infection did not fall below 1.05 were refitted at a higher target acceptance
-rate (0.99) and with 1,000 warmup iterations, which changes how the posterior
-is explored but not the posterior itself; a refit was adopted only where it
-improved that factor, and the original fit was kept otherwise. After
-refitting, no monitored parameter exceeded 1.06 in any of the 4,385
-municipalities fitted in the national stage and three remained above 1.05. The
-16 municipalities fitted in the first stage were not refitted and reached a
-maximum of 1.05. Both sensitivity analyses converged comparably, neither
-exceeding 1.06.</p>
+municipalities whose factor did not fall below 1.05 for any monitored
+parameter were refitted at a higher target acceptance rate and a longer
+warmup, which changes how the posterior is explored but not the posterior
+itself; a refit was adopted only where it improved that factor, and the
+original fit was kept otherwise. After refitting, no monitored parameter
+exceeded 1.05 in any municipality, in the main analysis or in either
+sensitivity analysis.</p>
 
 <hr>
 

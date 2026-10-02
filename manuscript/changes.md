@@ -105,8 +105,14 @@ this overstated it wherever the posterior was wide: by 8.3 points at Paulista,
 3.2 at Quixada and 3.1 at Juazeiro do Norte, and by less than half a point at
 the other thirteen. It is corrected.
 
-Table S5 reports the potential scale reduction factor across all four
-monitored parameters rather than the force of infection alone.
+The convergence table is gone. The refit selected municipalities on the force
+of infection alone, so five fits across the three analyses sat above a
+potential scale reduction factor of 1.05 in an underreporting factor without
+ever being looked at. Selecting on all four parameters and refitting brings
+every municipality below 1.05, in the main analysis and in both sensitivity
+analyses, so one sentence in the Methods now carries what the table carried.
+The tables that followed move up one: the state, region, national and
+agreement tables are S5 to S8.
 
 ## Answers to comments addressed to us
 

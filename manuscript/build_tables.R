@@ -114,34 +114,8 @@ build <- function(d) {
       paste0(sig(p$hosp_lo),  "\u2013", sig(p$hosp_hi)),
       paste0(sig(p$death_lo), "\u2013", sig(p$death_hi))))))
 
-  # Convergence comes from the extract, not from constants held here: a
-  # hardcoded figure survives a refit and goes stale without saying so.
-  cv <- read_extract(d, "convergence.csv")
-  rownames(cv) <- cv$model
-  order_rows <- list(
-    c("anchors", "Municipalities with measured seroprevalence"),
-    c("main",    "National fit, main analysis"),
-    c("sens1",   "National fit, surveillance capacity"),
-    c("sens2",   "National fit, eight capitals"))
-  wanted <- vapply(order_rows, function(o) o[1], character(1))
-  missing_models <- setdiff(wanted, cv$model)
-  if (length(missing_models) > 0)
-    stop("convergence.csv is missing ", paste(missing_models, collapse = ", "),
-         " - re-run scripts/90_manuscript_numbers.R for this extract")
-  S <- c(S, html_table(
-    paste("Table S5. Convergence of the fitted models. R-hat is the largest",
-          "potential scale reduction factor across the four monitored parameters,",
-          "the annual force of infection and the three underreporting factors.",
-          "Nine municipalities have no surveillance capacity index and are not",
-          "fitted under that extrapolation."),
-    c("Model", "Municipalities", "Maximum R-hat", "R-hat above 1.01",
-      "R-hat above 1.05", "Municipalities with any divergent transition"),
-    lapply(order_rows, function(o) {
-      r <- cv[o[1], ]
-      c(o[2], num(r$n), dp(r$all_max), num(r$all_01), num(r$all_05), num(r$div))
-    })))
 
-  # S6 and S7 are built only when 41_aggregate_susceptible.R's state and
+  # S5 and S6 are built only when 41_aggregate_susceptible.R's state and
   # region exports have been copied into the extract directory. Column names
   # are matched by candidate so a rename upstream does not silently drop them.
   pick <- function(row, cands) {
@@ -150,11 +124,11 @@ build <- function(d) {
   }
   specs <- list(
     list(tag = "state", key = "state", cap = paste(
-      "Table S6. Estimated CHIKV susceptible population at the end of 2025",
+      "Table S5. Estimated CHIKV susceptible population at the end of 2025",
       "by state, under the main analysis and the two sensitivity analyses.",
       "Credible intervals are obtained by summing the municipality-level bounds.")),
     list(tag = "region", key = "region", cap = paste(
-      "Table S7. Estimated CHIKV susceptible population at the end of 2025",
+      "Table S6. Estimated CHIKV susceptible population at the end of 2025",
       "by geographic region, under the main analysis and the two sensitivity",
       "analyses. Credible intervals are obtained by summing the",
       "municipality-level bounds.")))
@@ -198,7 +172,7 @@ build <- function(d) {
 
   n <- read_extract(d, "national_susceptible.csv")
   S <- c(S, html_table(
-    paste("Table S8. Estimated national CHIKV susceptible population at the end",
+    paste("Table S7. Estimated national CHIKV susceptible population at the end",
           "of 2025 under the main analysis and the two sensitivity analyses.",
           "Credible intervals are obtained by summing the municipality-level",
           "bounds."),
@@ -215,7 +189,7 @@ build <- function(d) {
 
   m <- read_extract(d, "method_agreement.csv")
   S <- c(S, html_table(
-    paste("Table S9. Agreement between the main analysis and the sensitivity",
+    paste("Table S8. Agreement between the main analysis and the sensitivity",
           "analyses at the municipal level, for seroprevalence at the end of 2025."),
     c("Comparison", "Municipalities", "Spearman's rank correlation",
       "Pearson correlation", "Median difference (percentage points)"),

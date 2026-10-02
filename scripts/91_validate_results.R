@@ -261,8 +261,8 @@ if (nrow(rhat_tbl) > 0) {
   write_csv(rhat_tbl, "results/rhat_all_parameters.csv")
   say("")
   say("  written to results/rhat_all_parameters.csv")
-  say("  Table S5 takes the same figures from convergence.csv in the extract,")
-  say("  which 90_manuscript_numbers.R writes; these two must agree.")
+  say("  convergence.csv in the extract carries the same scan; the Methods")
+  say("  state that nothing exceeds 1.05, so these two must agree.")
   check("no municipality above R-hat 1.1",
         max(rhat_tbl$all_max) <= 1.1, sprintf("max %.4f", max(rhat_tbl$all_max)))
 } else {

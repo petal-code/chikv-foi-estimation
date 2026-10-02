@@ -240,9 +240,9 @@ fit_summary <- function(full, label) {
   )
 }
 
-# The lambda-only scan above is what 32_refit_unconverged.R targets. Table S5
-# reports every monitored parameter, so it needs its own scan: a municipality
-# can mix well in the force of infection and badly in an underreporting factor.
+# The scan above covers the force of infection alone. The Methods report every
+# monitored parameter, and 32_refit_unconverged.R selects on the same four, so
+# this is the scan that has to back the sentence saying nothing exceeds 1.05.
 convergence_row <- function(fits, label) {
   per_muni <- map_dbl(fits, function(x)
     suppressWarnings(max(c(x$lambda$rhat, x$rho$rhat,
@@ -270,7 +270,7 @@ convergence <- bind_rows(
   convergence_row(full_surveil, "sens1"),
   convergence_row(full_cohort8, "sens2")
 )
-cat("\nConvergence across all four monitored parameters (Table S5):\n")
+cat("\nConvergence across all four monitored parameters:\n")
 print(convergence, width = Inf)
 save_tbl(convergence, "convergence")
 
