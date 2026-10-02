@@ -116,12 +116,18 @@ agreement tables are S5 to S8.
 
 ## Answers to comments addressed to us
 
-**Comment 0, supplementary figures, on the 5,561 municipalities in S19.** The
-surveillance capacity file carries 5,572 rows, but nine of the 5,570
-municipalities in the population file have no index, so the prior covers
-5,561. Those nine have confirmed cases and are therefore left unfitted in
-sensitivity analysis 1, which is why its municipality count is 4,392 rather
-than 4,401.
+**Comment 0, supplementary figures, on the 5,561 municipalities in S19.** You
+are right that the file covers every municipality: all 5,570 have a row in it,
+and nothing is missing. Two of its 5,572 rows are Lagoa Mirim and Lagoa dos
+Patos, which are water bodies rather than municipalities and both carry the
+code 4300002. Of the municipality rows, nine carry #NUM! in the index column
+rather than a value, so the extrapolation covers 5,561. The nine are Raposa,
+Fernando de Noronha, Ilha de Itamaraca, Itaparica, Madre de Deus, Armacao dos
+Buzios, Niteroi, Ilha Comprida and Bombinhas: every one an island or a
+peninsula, which suggests the index could not be computed for them rather than
+that the record is absent. They have confirmed cases, so sensitivity analysis 1
+leaves them unfitted and reports 4,392 municipalities against the main
+analysis's 4,401. Niteroi is the only one of any size.
 
 **Comment 882, 883 and 1362, on confirmation criteria.** The cases now come
 from the laboratory extract and so are laboratory-confirmed. The
