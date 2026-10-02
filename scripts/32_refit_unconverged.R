@@ -32,6 +32,13 @@ source("R/fit_national.R")
 # The default targets those genuinely above that. Override from the console
 # with Sys.setenv(RHAT_THRESHOLD = 1.01) before run_stage().
 RHAT_THRESHOLD  <- as.numeric(Sys.getenv("RHAT_THRESHOLD", "1.05"))
+
+# Selection scans every monitored parameter, not the force of infection alone:
+# a municipality can mix well in lambda and badly in an underreporting factor,
+# and the convergence the supplement reports covers all four.
+worst_rhat <- function(x)
+  suppressWarnings(max(c(x$lambda$rhat, x$rho$rhat,
+                         x$rho_hosp$rhat, x$rho_death$rhat), na.rm = TRUE))
 ADAPT_DELTA     <- 0.99
 ITER_WARMUP     <- 1000
 N_CORES_PER_FIT <- 4
@@ -88,7 +95,7 @@ refit_one <- function(spec) {
   full  <- readRDS(spec$full)
   draws <- readRDS(spec$draws)
 
-  rhat_before <- map_dbl(full, ~ max(.x$lambda$rhat, na.rm = TRUE))
+  rhat_before <- map_dbl(full, worst_rhat)
   target <- names(full)[rhat_before > RHAT_THRESHOLD]
   cat("Municipalities to refit:", length(target), "/", length(full),
       "| worst R-hat:", round(max(rhat_before), 3), "\n")
@@ -129,7 +136,7 @@ refit_one <- function(spec) {
   # Keep a refit only if it actually mixed better; a worse one is not an
   # improvement and the original stays.
   improved <- names(split$summaries)[
-    map_dbl(split$summaries, ~ max(.x$lambda$rhat, na.rm = TRUE)) <
+    map_dbl(split$summaries, worst_rhat) <
       rhat_before[names(split$summaries)]
   ]
   cat("Improved:", length(improved), "| kept original:",
@@ -138,7 +145,7 @@ refit_one <- function(spec) {
   full[improved]  <- split$summaries[improved]
   draws[improved] <- split$draws[improved]
 
-  rhat_after <- map_dbl(full, ~ max(.x$lambda$rhat, na.rm = TRUE))
+  rhat_after <- map_dbl(full, worst_rhat)
   cat(sprintf("R-hat above %.2f : %d -> %d\n", RHAT_THRESHOLD,
               sum(rhat_before > RHAT_THRESHOLD), sum(rhat_after > RHAT_THRESHOLD)))
   cat(sprintf("R-hat above 1.05 : %d -> %d\n",
