@@ -261,7 +261,7 @@ if (nrow(rhat_tbl) > 0) {
   write_csv(rhat_tbl, "results/rhat_all_parameters.csv")
   say("")
   say("  written to results/rhat_all_parameters.csv")
-  say("  Table SY5 takes the same figures from convergence.csv in the extract,")
+  say("  Table S5 takes the same figures from convergence.csv in the extract,")
   say("  which 90_manuscript_numbers.R writes; these two must agree.")
   check("no municipality above R-hat 1.1",
         max(rhat_tbl$all_max) <= 1.1, sprintf("max %.4f", max(rhat_tbl$all_max)))
@@ -540,7 +540,7 @@ if (!is.null(anchor_draws) && !is.null(anchors_fit)) {
   check("plug-in overstates anchor seroprevalence, as concavity requires",
         all(gap >= -1e-9, na.rm = TRUE))
 
-  # Table SY1 prints this column, so what matters is which of the two the
+  # Table S1 prints this column, so what matters is which of the two the
   # extract carries. The plug-in is the one that used to be written.
   extracts <- sort(list.dirs("manuscript/numbers", recursive = FALSE,
                              full.names = TRUE))
@@ -554,12 +554,12 @@ if (!is.null(anchor_draws) && !is.null(anchors_fit)) {
     off_draw <- max(abs(ex$sero_final - d_ref), na.rm = TRUE)
     off_plug <- max(abs(ex$sero_final - p_ref), na.rm = TRUE)
     say(sprintf("  newest extract: %s", basename(extracts[length(extracts)])))
-    check("Table SY1 takes seroprevalence from the draws, not the plug-in",
+    check("Table S1 takes seroprevalence from the draws, not the plug-in",
           off_draw < 5e-4 && off_draw < off_plug,
           sprintf("distance to draw-level %.5f, to plug-in %.5f",
                   off_draw, off_plug))
   } else {
-    check("Table SY1 seroprevalence source", NA, "no extract on disk")
+    check("Table S1 seroprevalence source", NA, "no extract on disk")
   }
 } else {
   check("anchor seroprevalence comparison", NA, "anchor files missing")

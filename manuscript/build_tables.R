@@ -59,7 +59,7 @@ build <- function(d) {
 
   a <- read_extract(d, "stage1_anchors.csv")
   S <- c(S, html_table(
-    paste("Table SY1. Estimated parameters for the 16 municipalities with measured",
+    paste("Table S1. Estimated parameters for the 16 municipalities with measured",
           "seroprevalence, 2015 to 2025. Underreporting factors are defined at the",
           "age group where the national age-specific relative risk profile equals",
           "one, and are constant over the period for hospitalization and death.",
@@ -76,13 +76,13 @@ build <- function(d) {
 
   t <- read_extract(d, "stage1_reporting_ratios.csv")
   ci <- function(k) paste0(sig(t[[paste0(k, "_mean")]]), " (",
-                           sig(t[[paste0(k, "_q5")]]), " to ",
-                           sig(t[[paste0(k, "_q95")]]), ")")
+                           sig(t[[paste0(k, "_q2.5")]]), "\u2013",
+                           sig(t[[paste0(k, "_q97.5")]]), ")")
   S <- c(S, html_table(
-    paste("Table SY2. Estimated ratios of underreporting factor between outcomes",
+    paste("Table S2. Estimated ratios of underreporting factor between outcomes",
           "in the 16 municipalities with measured seroprevalence. Numerator and",
           "denominator are paired within the same posterior draw. Values are",
-          "posterior means with 90% credible intervals."),
+          "posterior means with 95% credible intervals."),
     c("Municipality", "Case / hospitalization", "Case / death",
       "Hospitalization / death"),
     as_rows(data.frame(t$Municipality, ci("ratio_case_hosp"),
@@ -90,7 +90,7 @@ build <- function(d) {
 
   l <- read_extract(d, "stage2_loo_and_sigma.csv")
   S <- c(S, html_table(
-    paste("Table SY3. Prior scale for the underreporting factors, by",
+    paste("Table S3. Prior scale for the underreporting factors, by",
           "extrapolation method. Each value is the standard deviation on the log",
           "scale, estimated by leave-one-out cross-validation across the",
           "municipalities with measured seroprevalence rather than assumed."),
@@ -101,15 +101,15 @@ build <- function(d) {
 
   p <- read_extract(d, "stage2_prior_ranges.csv")
   S <- c(S, html_table(
-    paste("Table SY4. Range of interpolated prior medians across municipalities,",
+    paste("Table S4. Range of interpolated prior medians across municipalities,",
           "by extrapolation method."),
     c("Extrapolation", "Municipalities", "Case underreporting factor",
       "Hospitalization underreporting factor", "Death underreporting factor"),
     as_rows(data.frame(
       relabel(p$analysis), num(p$n_muni),
-      paste0(sig(p$case_lo),  " to ", sig(p$case_hi)),
-      paste0(sig(p$hosp_lo),  " to ", sig(p$hosp_hi)),
-      paste0(sig(p$death_lo), " to ", sig(p$death_hi))))))
+      paste0(sig(p$case_lo),  "\u2013", sig(p$case_hi)),
+      paste0(sig(p$hosp_lo),  "\u2013", sig(p$hosp_hi)),
+      paste0(sig(p$death_lo), "\u2013", sig(p$death_hi))))))
 
   # Convergence comes from the extract, not from constants held here: a
   # hardcoded figure survives a refit and goes stale without saying so.
@@ -126,7 +126,7 @@ build <- function(d) {
     stop("convergence.csv is missing ", paste(missing_models, collapse = ", "),
          " - re-run scripts/90_manuscript_numbers.R for this extract")
   S <- c(S, html_table(
-    paste("Table SY5. Convergence of the fitted models. R-hat is the largest",
+    paste("Table S5. Convergence of the fitted models. R-hat is the largest",
           "potential scale reduction factor across the four monitored parameters,",
           "the annual force of infection and the three underreporting factors.",
           "Nine municipalities have no surveillance capacity index and are not",
@@ -138,7 +138,7 @@ build <- function(d) {
       c(o[2], num(r$n), dp(r$all_max), num(r$all_01), num(r$all_05), num(r$div))
     })))
 
-  # SY6 and SY7 are built only when 41_aggregate_susceptible.R's state and
+  # S6 and S7 are built only when 41_aggregate_susceptible.R's state and
   # region exports have been copied into the extract directory. Column names
   # are matched by candidate so a rename upstream does not silently drop them.
   pick <- function(row, cands) {
@@ -147,11 +147,11 @@ build <- function(d) {
   }
   specs <- list(
     list(tag = "state", key = "state", cap = paste(
-      "Table SY6. Estimated CHIKV susceptible population at the end of 2025",
+      "Table S6. Estimated CHIKV susceptible population at the end of 2025",
       "by state, under the main analysis and the two sensitivity analyses.",
       "Credible intervals are obtained by summing the municipality-level bounds.")),
     list(tag = "region", key = "region", cap = paste(
-      "Table SY7. Estimated CHIKV susceptible population at the end of 2025",
+      "Table S7. Estimated CHIKV susceptible population at the end of 2025",
       "by geographic region, under the main analysis and the two sensitivity",
       "analyses. Credible intervals are obtained by summing the",
       "municipality-level bounds.")))
@@ -176,8 +176,10 @@ build <- function(d) {
         row <- c(v[2],
                  if (is.null(r[[sp$key]])) "" else r[[sp$key]],
                  if (is.null(r[["region"]])) "" else r[["region"]],
-                 num(n_mun), mil(pop), mil(mean),
-                 if (!is.null(lo) && !is.null(hi)) paste0(mil(lo), " to ", mil(hi)) else "",
+                 num(n_mun), mil(pop),
+                 if (!is.null(lo) && !is.null(hi))
+                   paste0(mil(mean), " (", mil(lo), "\u2013", mil(hi), ")")
+                 else mil(mean),
                  formatC(as.numeric(mean) / as.numeric(pop) * 100, format = "f", digits = 1))
         rows[[length(rows) + 1]] <- row
       }
@@ -186,31 +188,31 @@ build <- function(d) {
     hdr <- c("Analysis", if (sp$tag == "state") "State" else "Region")
     if (sp$tag == "state") hdr <- c(hdr, "Region")
     hdr <- c(hdr, "Municipalities", "2015 population (millions)",
-             "Susceptible population (millions)", "95% credible interval",
-             "Susceptible (%)")
+             "Susceptible population, millions (95% CrI)", "Susceptible (%)")
     if (sp$tag == "region") rows <- lapply(rows, function(r) r[-3])
     S <- c(S, html_table(sp$cap, hdr, rows))
   }
 
   n <- read_extract(d, "national_susceptible.csv")
   S <- c(S, html_table(
-    paste("Table SY8. Estimated national CHIKV susceptible population at the end",
+    paste("Table S8. Estimated national CHIKV susceptible population at the end",
           "of 2025 under the main analysis and the two sensitivity analyses.",
           "Credible intervals are obtained by summing the municipality-level",
           "bounds."),
     c("Analysis", "Municipalities", "Municipalities fitted",
-      "2015 population (millions)", "Susceptible population (millions)",
-      "95% credible interval", "Susceptible (%)", "Seroprevalence (%)"),
+      "2015 population (millions)", "Susceptible population, millions (95% CrI)",
+      "Susceptible (%)", "Seroprevalence (%)"),
     as_rows(data.frame(
       relabel(n$analysis), num(n$n_municipalities), num(n$n_fitted),
-      mil(n$population_2015), mil(n$mean),
-      paste0(mil(n[["q2.5_summed"]]), " to ", mil(n[["q97.5_summed"]])),
+      mil(n$population_2015),
+      paste0(mil(n$mean), " (", mil(n[["q2.5_summed"]]), "\u2013",
+             mil(n[["q97.5_summed"]]), ")"),
       formatC(as.numeric(n$susceptible_pct), format = "f", digits = 1),
       formatC(100 - as.numeric(n$susceptible_pct), format = "f", digits = 1)))))
 
   m <- read_extract(d, "method_agreement.csv")
   S <- c(S, html_table(
-    paste("Table SY9. Agreement between the main analysis and the sensitivity",
+    paste("Table S9. Agreement between the main analysis and the sensitivity",
           "analyses at the municipal level, for seroprevalence at the end of 2025."),
     c("Comparison", "Municipalities", "Spearman's rank correlation",
       "Pearson correlation", "Median difference (percentage points)"),

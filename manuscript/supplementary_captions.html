@@ -10,7 +10,7 @@ pre, code { font-family: "Courier New", monospace; font-size: 10.5pt; line-heigh
 <h1>Supplementary figure captions and table specifications</h1>
 
 <p><i>Items owned by this analysis. Figures are numbered SX1 onward and tables
-SY1 onward, independently of the collaborators' numbering, and are renumbered at
+S1 onward, independently of the collaborators' numbering, and are renumbered at
 assembly. Point estimates are posterior means throughout. Interval widths differ
 by quantity and are stated in each caption.</i></p>
 
@@ -42,7 +42,7 @@ by quantity and are stated in each caption.</i></p>
 
 <p><b>Figure SX12. Estimated ratios of underreporting factor between outcomes in the 16 municipalities with measured seroprevalence.</b> <b>A)</b> Case over hospitalization. <b>B)</b> Case over death. <b>C)</b> Hospitalization over death. Numerator and denominator are paired within the same posterior draw. Points are posterior means and vertical bars 95% credible intervals. The vertical axis is log10 and the dashed line marks equal underreporting factors. Cases are laboratory-confirmed records from GAL, whereas hospitalizations and deaths are SINAN notifications, so panels A and B compare underreporting across two surveillance systems rather than across reporting channels of one system; only panel C compares two channels of the same system.</p>
 
-<p><b>Figure SX13. Interpolated prior median for the underreporting factors under inverse distance weighting, the main analysis.</b> <b>A)</b> Interpolated prior median for the case underreporting factor at the municipal level (n=5,570). <b>B)</b> The same for hospitalization. <b>C)</b> The same for death. The width of these priors is given in Supplementary Table SY3.</p>
+<p><b>Figure SX13. Interpolated prior median for the underreporting factors under inverse distance weighting, the main analysis.</b> <b>A)</b> Interpolated prior median for the case underreporting factor at the municipal level (n=5,570). <b>B)</b> The same for hospitalization. <b>C)</b> The same for death. The width of these priors is given in Supplementary Table S3.</p>
 
 <p><b>Figure SX14. Interpolated prior median for the underreporting factors under the surveillance capacity index, sensitivity analysis 1.</b> Panels as in Figure SX13 (n=5,561). Nine municipalities have no surveillance capacity index and are not shown.</p>
 
@@ -97,54 +97,54 @@ by quantity and are stated in each caption.</i></p>
 <table border="1" cellspacing="0" cellpadding="4">
 <tr><th>Item</th><th>Title</th><th>Columns</th><th>Source file</th></tr>
 
-<tr><td>SY1</td>
+<tr><td>S1</td>
 <td>Characteristics and estimates for the 16 municipalities with measured seroprevalence</td>
 <td>Municipality; IBGE code; reported cases; hospitalizations; deaths; case, hospitalization and death underreporting factor; mean force of infection; seroprevalence at the end of 2025; maximum potential scale reduction factor; divergent transitions</td>
 <td>stage1_anchors.csv</td></tr>
 
-<tr><td>SY2</td>
+<tr><td>S2</td>
 <td>Estimated ratios of underreporting factor between outcomes, by municipality</td>
 <td>Municipality; for each of case/hospitalization, case/death and hospitalization/death: posterior mean and 95% credible interval</td>
 <td>stage1_reporting_ratios.csv</td></tr>
 
-<tr><td>SY3</td>
+<tr><td>S3</td>
 <td>Leave-one-out prediction error and the resulting prior scale, by extrapolation method</td>
 <td>Extrapolation; municipalities held out; leave-one-out error on the log scale for case, hospitalization and death; within-municipality variance for case; prior standard deviation for each outcome</td>
 <td>stage2_loo_and_sigma.csv</td></tr>
 
-<tr><td>SY4</td>
+<tr><td>S4</td>
 <td>Range of interpolated prior medians across municipalities, by extrapolation method</td>
 <td>Extrapolation; municipalities; minimum and maximum prior median for each outcome</td>
 <td>stage2_prior_ranges.csv</td></tr>
 
-<tr><td>SY5</td>
+<tr><td>S5</td>
 <td>Convergence of the national fit, by analysis</td>
 <td>Analysis; municipalities fitted; maximum potential scale reduction factor and number above 1.01 and above 1.05, for the force of infection and for all four monitored parameters; municipalities with any divergent transition</td>
 <td>stage3_fit_summary.csv</td></tr>
 
-<tr><td>SY6</td>
+<tr><td>S6</td>
 <td>Estimated CHIKV susceptible population by state</td>
 <td>State; region; municipalities; 2015 population; susceptible population posterior mean and 95% credible interval; susceptible percentage</td>
 <td>susceptible_population_state*.csv</td></tr>
 
-<tr><td>SY7</td>
+<tr><td>S7</td>
 <td>Estimated CHIKV susceptible population by geographic region</td>
-<td>As SY6, by region</td>
+<td>As S6, by region</td>
 <td>susceptible_population_region*.csv</td></tr>
 
-<tr><td>SY8</td>
+<tr><td>S8</td>
 <td>Estimated national CHIKV susceptible population under the main analysis and two sensitivity analyses</td>
 <td>Analysis; municipalities; municipalities fitted; 2015 population; susceptible population posterior mean and 95% credible interval; susceptible percentage; national seroprevalence</td>
 <td>susceptible_population_national.csv</td></tr>
 
-<tr><td>SY9</td>
+<tr><td>S9</td>
 <td>Agreement between the main analysis and each sensitivity analysis</td>
 <td>Comparison; municipalities; Spearman's rank correlation; Pearson correlation; median difference</td>
 <td>method_agreement.csv</td></tr>
 </table>
 
-<p>SY6 and SY7 carry an analysis column covering the main analysis and both
-sensitivity analyses. SY3 is already set as a table inside the Supplementary
+<p>S6 and S7 carry an analysis column covering the main analysis and both
+sensitivity analyses. S3 is already set as a table inside the Supplementary
 Methods and should take its number there.</p>
 
 <p>Municipality-level results are supplied as data files rather than as numbered

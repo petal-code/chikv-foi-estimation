@@ -471,7 +471,7 @@ The manuscript is a collaboration; this project owns one Results section, its Me
 subsections, a Supplementary Methods block, and a set of supplementary figures and tables.
 
 Relevant files live in `manuscript/`. Supplementary figures and tables from this analysis are
-labelled **SX1, SX2, …** deliberately — the collaborators' numbering shifts between drafts, so
+labelled **SX1, SX2, …** for figures and **S1, S2, …** for tables deliberately — the collaborators' numbering shifts between drafts, so
 this analysis numbers its own items independently and they are renumbered only at assembly.
 
 9. `scripts/90_manuscript_numbers.R` extracts every quantity the draft text needs and prints a

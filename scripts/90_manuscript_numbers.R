@@ -240,7 +240,7 @@ fit_summary <- function(full, label) {
   )
 }
 
-# The lambda-only scan above is what 32_refit_unconverged.R targets. Table SY5
+# The lambda-only scan above is what 32_refit_unconverged.R targets. Table S5
 # reports every monitored parameter, so it needs its own scan: a municipality
 # can mix well in the force of infection and badly in an underreporting factor.
 convergence_row <- function(fits, label) {
@@ -270,7 +270,7 @@ convergence <- bind_rows(
   convergence_row(full_surveil, "sens1"),
   convergence_row(full_cohort8, "sens2")
 )
-cat("\nConvergence across all four monitored parameters (Table SY5):\n")
+cat("\nConvergence across all four monitored parameters (Table S5):\n")
 print(convergence, width = Inf)
 save_tbl(convergence, "convergence")
 

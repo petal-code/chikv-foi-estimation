@@ -97,7 +97,7 @@ and 450. Not drafted yet.
 
 ## Supplementary tables
 
-Table SY1, the estimated parameters at the sixteen municipalities with
+Table S1, the estimated parameters at the sixteen municipalities with
 measured seroprevalence, had its seroprevalence column computed from the mean
 force of infection rather than averaged over the posterior draws. Since
 seroprevalence is a concave function of the cumulative force of infection,
@@ -105,7 +105,7 @@ this overstated it wherever the posterior was wide: by 8.3 points at Paulista,
 3.2 at Quixada and 3.1 at Juazeiro do Norte, and by less than half a point at
 the other thirteen. It is corrected.
 
-Table SY5 reports the potential scale reduction factor across all four
+Table S5 reports the potential scale reduction factor across all four
 monitored parameters rather than the force of infection alone.
 
 ## Answers to comments addressed to us

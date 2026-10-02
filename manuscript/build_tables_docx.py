@@ -56,14 +56,14 @@ def table(rows):
 def read_tables(path=SOURCE):
     src = open(path, encoding="utf-8").read()
     out = []
-    for cap, tbl in re.findall(r"<p><b>(Table SY\d+\..*?)</p>\s*<table.*?>(.*?)</table>",
+    for cap, tbl in re.findall(r"<p><b>(Table S\d+\..*?)</p>\s*<table.*?>(.*?)</table>",
                                src, re.S):
         clean = lambda x: html_mod.unescape(re.sub(r"<[^>]+>", "", x)).strip()
         rows = [[clean(c) for c in
                  re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S)]
                 for r in re.findall(r"<tr>(.*?)</tr>", tbl, re.S)]
         full = clean(cap)
-        label = re.match(r"(Table SY\d+\.)", full).group(1)
+        label = re.match(r"(Table S\d+\.)", full).group(1)
         out.append((label, full[len(label):].strip(), rows))
     return out
 

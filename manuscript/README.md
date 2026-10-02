@@ -24,7 +24,7 @@ script still runs and leaves the LaTeX as monospace text.
 
 ## Numbering
 
-Supplementary figures are **SX1 … SX36** and supplementary tables **SY1 … SY9**,
+Supplementary figures are **SX1 … SX36** and supplementary tables **S1 … S9**,
 independent of the collaborators' numbering, which shifts between drafts; items
 are renumbered only at assembly. `R/supplementary.R` holds the figure registry
 and is the single place a number maps to a file, so a change there has to be
