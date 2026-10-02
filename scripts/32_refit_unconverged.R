@@ -39,8 +39,10 @@ RHAT_THRESHOLD  <- as.numeric(Sys.getenv("RHAT_THRESHOLD", "1.05"))
 worst_rhat <- function(x)
   suppressWarnings(max(c(x$lambda$rhat, x$rho$rhat,
                          x$rho_hosp$rhat, x$rho_death$rhat), na.rm = TRUE))
-ADAPT_DELTA     <- 0.99
-ITER_WARMUP     <- 1000
+# Overridable the same way, for a municipality that does not come down at the
+# first setting: Sys.setenv(ITER_WARMUP = 3000, ADAPT_DELTA = 0.995).
+ADAPT_DELTA     <- as.numeric(Sys.getenv("ADAPT_DELTA", "0.99"))
+ITER_WARMUP     <- as.integer(Sys.getenv("ITER_WARMUP", "1000"))
 N_CORES_PER_FIT <- 4
 N_MUNI_PARALLEL <- 32
 
@@ -146,8 +148,9 @@ refit_one <- function(spec) {
   draws[improved] <- split$draws[improved]
 
   rhat_after <- map_dbl(full, worst_rhat)
-  cat(sprintf("R-hat above %.2f : %d -> %d\n", RHAT_THRESHOLD,
-              sum(rhat_before > RHAT_THRESHOLD), sum(rhat_after > RHAT_THRESHOLD)))
+  if (!isTRUE(all.equal(RHAT_THRESHOLD, 1.05)))
+    cat(sprintf("R-hat above %.3f: %d -> %d\n", RHAT_THRESHOLD,
+                sum(rhat_before > RHAT_THRESHOLD), sum(rhat_after > RHAT_THRESHOLD)))
   cat(sprintf("R-hat above 1.05 : %d -> %d\n",
               sum(rhat_before > 1.05), sum(rhat_after > 1.05)))
   cat(sprintf("R-hat above 1.10 : %d -> %d\n",
