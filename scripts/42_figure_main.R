@@ -66,13 +66,13 @@ map_df <- muni_geo %>%
 # Shared map furniture, so the two maps differ only in what they colour.
 # Key sizes stay with each scale, since one legend is a colourbar and the
 # other a set of keys.
-map_layers <- function(p) {
+map_layers <- function(p, legend_pos = c(0.10, 0.10)) {
   p +
     coord_sf(xlim = BR_XLIM, ylim = BR_YLIM, expand = FALSE) +
     theme_void(base_size = BASE_SIZE) +
     theme(
       legend.position        = "inside",
-      legend.position.inside = c(0.1, 0.1),
+      legend.position.inside = legend_pos,
       legend.justification   = c(0, 0),
       legend.direction       = "vertical",
       legend.background      = element_blank(),
@@ -174,7 +174,8 @@ p_map_sero <- map_layers(
     guides(fill = guide_legend(ncol = 1, reverse = TRUE,
                                title.position = "top",
                                keywidth  = unit(0.45, "cm"),
-                               keyheight = unit(0.45, "cm")))
+                               keyheight = unit(0.45, "cm"))),
+  legend_pos = c(0.01, 0.10)
 )
 
 # ── D. Seroprevalence by state ──────────────────────────────────────

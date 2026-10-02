@@ -112,10 +112,15 @@ state_outline <- function(muni_geo, cache = "results/state_geo.rds") {
     g <- g %>%
       mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
       left_join(uf_map, by = "uf_code")
-  out <- g %>%
-    filter(!is.na(abbrev_state)) %>%
-    group_by(abbrev_state) %>%
-    summarise(.groups = "drop")
+  g <- g[!is.na(g$abbrev_state), ]
+  # The union is explicit: summarise() on a grouped sf dispatches on whichever
+  # class comes first, and when it goes to dplyr the municipal outlines survive
+  # into the result and every one of them gets drawn.
+  parts <- lapply(split(seq_len(nrow(g)), g$abbrev_state),
+                  function(i) sf::st_union(sf::st_geometry(g)[i]))
+  out <- sf::st_sf(abbrev_state = names(parts),
+                   geometry = do.call(c, unname(parts)),
+                   crs = sf::st_crs(g))
   dir.create(dirname(cache), showWarnings = FALSE, recursive = TRUE)
   saveRDS(out, cache)
   out
@@ -131,7 +136,7 @@ geom_state_border <- function(states, linewidth = 0.15, colour = "grey30")
 # the east coast, so their labels go out over the Atlantic on a leader line.
 coastal_small_states <- c("AL", "DF", "ES", "PB", "PE", "RJ", "RN", "SC", "SE")
 
-state_label_layers <- function(states, size = 2.4, colour = "grey15",
+state_label_layers <- function(states, size = 2.9, colour = "grey10",
                                small = coastal_small_states) {
   xy  <- sf::st_coordinates(suppressWarnings(sf::st_point_on_surface(states)))
   lab <- tibble::tibble(abbrev_state = states$abbrev_state,
@@ -145,11 +150,11 @@ state_label_layers <- function(states, size = 2.4, colour = "grey15",
     return(c(out, list(geom_text(data = sml,
                                  aes(x = x, y = y, label = abbrev_state),
                                  size = size, colour = colour,
-                                 inherit.aes = FALSE))))
+                                 fontface = "bold", inherit.aes = FALSE))))
   }
   c(out, list(ggrepel::geom_text_repel(
     data = sml, aes(x = x, y = y, label = abbrev_state),
-    size = size, colour = colour, inherit.aes = FALSE,
+    size = size, colour = colour, fontface = "bold", inherit.aes = FALSE,
     nudge_x = 8, direction = "y", hjust = 0, force = 0.5,
     segment.colour = "grey45", segment.size = 0.2,
     min.segment.length = 0, box.padding = 0.12, max.overlaps = Inf,
