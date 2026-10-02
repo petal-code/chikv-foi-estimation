@@ -29,8 +29,10 @@ BASE_SIZE <- 11
 
 # Mainland Brazil. The municipal geometry carries the Atlantic islands, which
 # push the bounding box roughly six degrees east of Ponta do Seixas and leave a
-# band of empty ocean down the right of the map.
-BR_XLIM <- c(-74.1, -34.6)
+# band of empty ocean down the right of the map. The eastern edge keeps a
+# margin of that ocean, which is where the small coastal states put their
+# labels.
+BR_XLIM <- c(-74.1, -29.5)
 BR_YLIM <- c(-33.9,   5.4)
 
 csv_main  <- read_csv("results/susceptible_population_municipality.csv",
@@ -45,6 +47,8 @@ stopifnot(all(c("susceptible_population", "seroprevalence_final")
 
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L)
+
+state_geo <- state_outline(muni_geo)
 
 bb <- st_bbox(muni_geo)
 cat("Geometry bounding box: lon", round(bb["xmin"], 1), "to", round(bb["xmax"], 1),
@@ -137,6 +141,8 @@ state_bars <- function(y, ymin, ymax, y_label, y_scale, y_limits = NULL) {
 p_map_susc <- map_layers(
   ggplot(map_df) +
     geom_sf(aes(fill = susceptible_population), color = NA) +
+    geom_state_border(state_geo) +
+    state_label_layers(state_geo) +
     scale_fill_viridis_c(
       option = "mako", direction = -1, trans = "log10",
       breaks = susc_breaks, labels = susc_labels,
@@ -161,6 +167,8 @@ p_state_susc <- state_bars(
 p_map_sero <- map_layers(
   ggplot(map_df) +
     geom_sf(aes(fill = sero_bin), color = NA) +
+    geom_state_border(state_geo) +
+    state_label_layers(state_geo) +
     scale_fill_manual(values = sero_colors, name = "Seroprevalence",
                       na.value = "grey90", drop = FALSE) +
     guides(fill = guide_legend(ncol = 1, reverse = TRUE,

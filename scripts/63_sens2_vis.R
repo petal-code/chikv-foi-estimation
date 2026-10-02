@@ -280,6 +280,8 @@ foi_annual_df <- map_dfr(results_merged, function(res) {
 muni_geo <- readRDS("data/geo/muni_geo_2020.rds") %>%
   mutate(co_municipio = as.integer(code_muni) %/% 10L)
 
+state_geo <- state_outline(muni_geo)
+
 muni_year_grid <- expand_grid(
   co_municipio = muni_geo$co_municipio,
   year         = years
@@ -298,7 +300,7 @@ map_sero_df <- muni_geo %>%
 
 map_sero_df <- map_sero_df %>%
   mutate(seroprev_bin = cut(seroprev, breaks = sero_breaks, labels = sero_labels,
-                            right = FALSE, include.lowest = TRUE))
+                            include.lowest = TRUE))
 
 map_foi_df <- muni_geo %>%
   left_join(
@@ -357,6 +359,7 @@ p_uf_foi <- make_uf_strip(
 
 p_sero_map <- ggplot(map_sero_df) +
   geom_sf(aes(fill = seroprev_bin), color = NA) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -34)) +
   facet_wrap(~ year, ncol = 6) +
   scale_fill_manual(
@@ -373,6 +376,7 @@ p_sero_map <- ggplot(map_sero_df) +
 
 p_foi_map <- ggplot(map_foi_df) +
   geom_sf(aes(fill = pmax(foi_mean, 1e-5)), color = NA) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -34)) +
   facet_wrap(~ year, ncol = 6) +
   scale_fill_viridis_c(
@@ -394,6 +398,7 @@ dir.create("figures/C3_cohort8", showWarnings = FALSE, recursive = TRUE)
 
 p_sero_anim <- ggplot(map_sero_df) +
   geom_sf(aes(fill = seroprev_bin), color = NA) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_manual(
     values = sero_colors, name = "Seroprevalence",
@@ -415,6 +420,7 @@ anim_save("figures/C3_cohort8/seroprevalence_annual.gif", anim_sero)
 
 p_foi_anim <- ggplot(map_foi_df) +
   geom_sf(aes(fill = pmax(foi_mean, 1e-5)), color = NA) +
+  geom_state_border(state_geo) +
   coord_sf(xlim = c(-75, -34)) +
   scale_fill_viridis_c(
     option = "plasma", trans = "log10", name = "FOI",

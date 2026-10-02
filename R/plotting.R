@@ -98,3 +98,55 @@ susc_breaks <- c(1e3, 1e4, 1e5, 1e6, 1e7)
 susc_labels <- c("1K", "10K", "100K", "1M", "10M")
 
 # Prior distribution strip for the prior-surface scripts, with the anchor
+
+# ── State outlines over a municipality-level fill ────────────────────
+
+# geobr fails on this machine and the union is slow, so the outlines are
+# dissolved from the municipal geometry once and cached.
+state_outline <- function(muni_geo, cache = "results/state_geo.rds") {
+  if (file.exists(cache)) return(readRDS(cache))
+  out <- muni_geo %>%
+    mutate(uf_code = as.integer(co_municipio %/% 10000L)) %>%
+    left_join(uf_map, by = "uf_code") %>%
+    filter(!is.na(abbrev_state)) %>%
+    group_by(abbrev_state) %>%
+    summarise(.groups = "drop")
+  dir.create(dirname(cache), showWarnings = FALSE, recursive = TRUE)
+  saveRDS(out, cache)
+  out
+}
+
+# Without this the country loses its shape wherever the fill is white, which
+# is every municipality with no estimated transmission.
+geom_state_border <- function(states, linewidth = 0.15, colour = "grey30")
+  geom_sf(data = states, fill = NA, colour = colour, linewidth = linewidth,
+          inherit.aes = FALSE)
+
+# These nine are too small or too thin to hold a label inside, and all sit on
+# the east coast, so their labels go out over the Atlantic on a leader line.
+coastal_small_states <- c("AL", "DF", "ES", "PB", "PE", "RJ", "RN", "SC", "SE")
+
+state_label_layers <- function(states, size = 2.4, colour = "grey15",
+                               small = coastal_small_states) {
+  xy  <- sf::st_coordinates(suppressWarnings(sf::st_point_on_surface(states)))
+  lab <- tibble::tibble(abbrev_state = states$abbrev_state,
+                        x = xy[, 1], y = xy[, 2])
+  big <- lab[!lab$abbrev_state %in% small, ]
+  sml <- lab[ lab$abbrev_state %in% small, ]
+  out <- list(geom_text(data = big, aes(x = x, y = y, label = abbrev_state),
+                        size = size, colour = colour, inherit.aes = FALSE))
+  if (!requireNamespace("ggrepel", quietly = TRUE)) {
+    warning("ggrepel is not installed; the small states are labelled in place")
+    return(c(out, list(geom_text(data = sml,
+                                 aes(x = x, y = y, label = abbrev_state),
+                                 size = size, colour = colour,
+                                 inherit.aes = FALSE))))
+  }
+  c(out, list(ggrepel::geom_text_repel(
+    data = sml, aes(x = x, y = y, label = abbrev_state),
+    size = size, colour = colour, inherit.aes = FALSE,
+    nudge_x = 8, direction = "y", hjust = 0, force = 0.5,
+    segment.colour = "grey45", segment.size = 0.2,
+    min.segment.length = 0, box.padding = 0.12, max.overlaps = Inf,
+    seed = 42)))
+}
