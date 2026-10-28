@@ -297,6 +297,8 @@ headline <- function(csv, full, label) {
     population_2015       = sum(csv$population_2015),
     sero_median_all       = median(csv$seroprevalence_final),
     sero_median_fitted    = median(fitted$seroprevalence_final),
+    sero_q25_fitted       = unname(quantile(fitted$seroprevalence_final, 0.25)),
+    sero_q75_fitted       = unname(quantile(fitted$seroprevalence_final, 0.75)),
     susceptible_total     = sum(csv$susceptible_population),
     susceptible_pct       = 100 * sum(csv$susceptible_population) / sum(csv$population_2015)
   )
