@@ -8,8 +8,9 @@
 #   susceptible  remaining susceptible population, the main figure's five bins
 #
 # Pure colour: no legend, no axes, transparent background, and no municipal
-# outlines. Each fill is stroked in its own colour so that the shared edges do
-# not show through once rasterised.
+# outlines; the only line is the country's own outline. Each fill is stroked
+# in its own colour so that the shared edges do not show through once
+# rasterised.
 
 library(tidyverse)
 library(sf)
@@ -85,11 +86,18 @@ cat("Serology points              :", nrow(anchor_pts),
 
 # ── Shared furniture ────────────────────────────────────────────────
 
-state_geo <- if (STATE_BORDERS) state_outline(muni_geo) else NULL
+state_geo <- state_outline(muni_geo)
 
-icon <- function(p, borders = STATE_BORDERS) {
+# The whole country as one shape, interior rings dropped so that no seam
+# between states survives the union.
+country_geo   <- st_sf(geometry = outer_rings(st_union(st_geometry(state_geo))))
+country_layer <- geom_sf(data = country_geo, fill = NA, colour = "#374151",
+                         linewidth = 0.3, inherit.aes = FALSE)
+
+icon <- function(p, borders = STATE_BORDERS, outline = TRUE) {
   if (borders) p <- p + geom_state_border(state_geo, colour = "white",
                                           linewidth = 0.2)
+  if (outline) p <- p + country_layer
   p +
     coord_sf(xlim = BR_XLIM, ylim = BR_YLIM, expand = FALSE) +
     theme_void() +
@@ -139,15 +147,18 @@ p_severe <- icon(
 
 # ── 4. Serology ─────────────────────────────────────────────────────
 
-# blood-donor capitals filled, published serosurveys as rings
+# blood-donor capitals filled, published serosurveys as rings; the outline
+# goes under the points so that coastal capitals are not crossed by it
 p_serology <- icon(
   ggplot() +
     geom_sf(data = muni_geo, fill = "#E5E7EB", colour = "#E5E7EB",
             linewidth = 0.05) +
+    country_layer +
     geom_sf(data = filter(anchor_pts, !blood_donor), shape = 21, size = 2.6,
             stroke = 1.1, fill = "white", colour = "#1B9E77") +
     geom_sf(data = filter(anchor_pts, blood_donor), shape = 21, size = 3,
-            stroke = 0.6, fill = "#1B9E77", colour = "white")
+            stroke = 0.6, fill = "#1B9E77", colour = "white"),
+  outline = FALSE
 )
 
 # ── 5. Susceptible population ───────────────────────────────────────
