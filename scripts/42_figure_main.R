@@ -195,8 +195,8 @@ legend_a <- theme(legend.position.inside = c(0.01, 0.07))
 legend_c <- theme(legend.position.inside = c(0.01, 0.00))
 
 fig_main <-
-  (p_map_susc + legend_a + p_state_susc + plot_layout(widths = c(3, 10))) /
-  (p_map_sero + legend_c + p_state_sero + plot_layout(widths = c(3, 10))) +
+  (p_map_susc + legend_a + p_state_susc + plot_layout(widths = c(4, 9))) /
+  (p_map_sero + legend_c + p_state_sero + plot_layout(widths = c(4, 9))) +
   plot_layout(heights = c(1, 1)) +
   plot_annotation(tag_levels = "A") &
   theme(plot.tag = element_text(face = "bold", size = TAG_SIZE))
