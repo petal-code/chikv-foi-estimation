@@ -14,7 +14,7 @@
 # colour and bin definitions are shared, so that the seroprevalence map agrees
 # with the supplementary annual maps.
 #
-# All text is one size.
+# All text is one size except the panel letters.
 
 library(tidyverse)
 library(scales)
@@ -26,6 +26,7 @@ source("R/constants.R")   # region_colors, region_order
 source("R/plotting.R")    # sero_* and susc_* bins and colours
 
 BASE_SIZE <- 11
+TAG_SIZE  <- 16
 
 # Mainland Brazil. The municipal geometry carries the Atlantic islands, which
 # push the bounding box roughly six degrees east of Ponta do Seixas and leave a
@@ -188,17 +189,24 @@ p_state_sero <- state_bars(
 
 # ── Assemble ────────────────────────────────────────────────────────
 
+# In the assembled figure the two map legends sit lower than in the
+# standalone panels.
+map_legend_low <- theme(legend.position.inside = c(0.01, 0.03))
+
 fig_main <-
-  (p_map_susc + p_state_susc + plot_layout(widths = c(3, 10))) /
-  (p_map_sero + p_state_sero + plot_layout(widths = c(3, 10))) +
+  (p_map_susc + map_legend_low + p_state_susc + plot_layout(widths = c(3, 10))) /
+  (p_map_sero + map_legend_low + p_state_sero + plot_layout(widths = c(3, 10))) +
   plot_layout(heights = c(1, 1)) +
   plot_annotation(tag_levels = "A") &
-  theme(plot.tag = element_text(face = "bold", size = BASE_SIZE))
+  theme(plot.tag = element_text(face = "bold", size = TAG_SIZE))
 
 dir.create("figures/main", showWarnings = FALSE, recursive = TRUE)
 
 ggsave("figures/main/figure_main_susceptible.png", fig_main,
        width = 13, height = 9, dpi = 1000)
+# cairo, not the default pdf device, so that ≥ and – embed on Windows
+ggsave("figures/main/figure_main_susceptible.pdf", fig_main,
+       width = 13, height = 9, device = cairo_pdf)
 
 ggsave("figures/main/panel_a_susceptible_map.png", p_map_susc,
        width = 4, height = 4, dpi = 1000)
