@@ -52,9 +52,7 @@ CAPTION = [
     ("Figure 4. Estimated CHIKV remaining susceptible population and "
      "seroprevalence in Brazil at the end of 2025. A)", True),
     (" Estimated CHIKV susceptible population for each municipality "
-     "(n=5,570), on a log", False),
-    ("10", False),
-    (" scale. ", False),
+     "(n=5,570), in five categories. ", False),
     ("B)", True),
     (" Estimated CHIKV susceptible population by state (n=27), colored by "
      "geographic region. Bars are posterior means and error bars are 95% "

@@ -376,8 +376,15 @@ Six bins: 0%, >0–15%, 15–30%, 30–45%, 45–60%, ≥60%. Main figure and al
 annual maps must use the same bins, which live in `sero_breaks` / `sero_labels` in
 `R/plotting.R`. Zero is its own category, drawn white, because the 1,169 municipalities
 with FOI 0 are an absence of estimated transmission rather than a low estimate; do not
-fold them back into the lowest coloured band. FOI maps and the susceptible-population map
-stay continuous with a log10 colour scale.
+fold them back into the lowest coloured band. FOI maps stay continuous with a log10
+colour scale.
+
+The susceptible-population map uses five left-closed bins, <5K, 5K–10K, 10K–20K,
+20K–50K, ≥50K, in `susc_breaks` / `susc_labels` / `susc_colors` in `R/plotting.R`.
+Half the municipalities hold fewer than 8,300 susceptible people, so the 1-2-5
+cut-offs keep each bin between a twelfth and a third of them (1,809 / 1,345 / 1,170 /
+785 / 461). There is no zero bin: a municipality with no cases keeps its whole
+population.
 
 ### A ggplot trap already hit once
 

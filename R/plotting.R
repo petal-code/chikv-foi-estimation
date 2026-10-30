@@ -91,11 +91,17 @@ sero_colors <- setNames(
                      begin = 0.05, end = 0.95)),
   sero_labels)
 
-# Susceptible population map scale, shared by the main figure and any
-# supplementary map of the same quantity. Municipal totals span 10^2.6 to
-# 10^7.1, so the scale is log10.
-susc_breaks <- c(1e3, 1e4, 1e5, 1e6, 1e7)
-susc_labels <- c("1K", "10K", "100K", "1M", "10M")
+# Susceptible population map bins, shared by the main figure and any
+# supplementary map of the same quantity. Municipal totals run from about 440
+# to 11.8 million but half lie below 8,300, so the cut-offs follow a 1-2-5
+# sequence that keeps every bin between a twelfth and a third of the
+# municipalities. Bins are left-closed: 5,000 belongs to 5K–10K.
+susc_breaks <- c(0, 5e3, 1e4, 2e4, 5e4, Inf)
+susc_labels <- c("<5K", "5K–10K", "10K–20K", "20K–50K", "≥50K")
+susc_colors <- setNames(
+  viridis(length(susc_labels), option = "mako", begin = 0.15, end = 0.9,
+          direction = -1),
+  susc_labels)
 
 # Prior distribution strip for the prior-surface scripts, with the anchor
 

@@ -1,9 +1,9 @@
 # Main-text figure: remaining susceptible population and estimated
 # seroprevalence, mapped and aggregated to state.
 #
-#   A  susceptible population by municipality, continuous log10 scale
+#   A  susceptible population by municipality, five bins
 #   B  susceptible population by state, with credible intervals
-#   C  seroprevalence by municipality, five bins
+#   C  seroprevalence by municipality, six bins
 #   D  seroprevalence by state, with credible intervals
 #
 # Every panel covers all 5,570 municipalities, the two maps directly and the
@@ -23,7 +23,7 @@ library(viridis)
 library(patchwork)
 
 source("R/constants.R")   # region_colors, region_order
-source("R/plotting.R")    # sero_breaks, sero_labels, sero_colors, susc_breaks
+source("R/plotting.R")    # sero_* and susc_* bins and colours
 
 BASE_SIZE <- 11
 
@@ -61,11 +61,11 @@ map_df <- muni_geo %>%
                                 seroprevalence_final),
             by = "co_municipio") %>%
   mutate(sero_bin = cut(seroprevalence_final, breaks = sero_breaks,
-                        labels = sero_labels, include.lowest = TRUE))
+                        labels = sero_labels, include.lowest = TRUE),
+         susc_bin = cut(susceptible_population, breaks = susc_breaks,
+                        labels = susc_labels, right = FALSE))
 
 # Shared map furniture, so the two maps differ only in what they colour.
-# Key sizes stay with each scale, since one legend is a colourbar and the
-# other a set of keys.
 map_layers <- function(p, legend_pos = c(0.10, 0.10)) {
   p +
     coord_sf(xlim = BR_XLIM, ylim = BR_YLIM, expand = FALSE) +
@@ -140,17 +140,16 @@ state_bars <- function(y, ymin, ymax, y_label, y_scale, y_limits = NULL) {
 
 p_map_susc <- map_layers(
   ggplot(map_df) +
-    geom_sf(aes(fill = susceptible_population, colour = after_scale(fill)), linewidth = 0.05) +
+    geom_sf(aes(fill = susc_bin, colour = after_scale(fill)), linewidth = 0.05) +
     geom_state_border(state_geo) +
     state_label_layers(state_geo) +
-    scale_fill_viridis_c(
-      option = "mako", direction = -1, trans = "log10",
-      breaks = susc_breaks, labels = susc_labels,
-      name = "Susceptible\npopulation", na.value = "grey90",
-      guide = guide_colorbar(title.position = "top",
-                             barwidth  = unit(0.45, "cm"),
-                             barheight = unit(2.25, "cm"))
-    )
+    scale_fill_manual(values = susc_colors, name = "Susceptible\npopulation",
+                      na.value = "grey90", drop = FALSE) +
+    guides(fill = guide_legend(ncol = 1, reverse = TRUE,
+                               title.position = "top",
+                               keywidth  = unit(0.45, "cm"),
+                               keyheight = unit(0.45, "cm"))),
+  legend_pos = c(0.01, 0.10)
 )
 
 # ── B. Susceptible population by state ──────────────────────────────
@@ -213,9 +212,9 @@ ggsave("figures/main/panel_d_state_seroprevalence.png", p_state_sero,
 cat("\nMunicipalities mapped in A and C:", nrow(csv_main), "\n")
 cat("States in B and D              :", nrow(state_df), "\n\n")
 
-cat("Susceptible population per municipality, log10 range:",
-    paste(round(range(log10(csv_main$susceptible_population)), 2),
-          collapse = " to "), "\n")
+cat("Municipalities per susceptible-population bin:\n")
+print(table(cut(csv_main$susceptible_population, breaks = susc_breaks,
+                labels = susc_labels, right = FALSE)))
 cat("Municipalities per seroprevalence bin:\n")
 print(table(cut(csv_main$seroprevalence_final, breaks = sero_breaks,
                 labels = sero_labels, include.lowest = TRUE)))
