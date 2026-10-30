@@ -5,7 +5,7 @@
 #   severe       hospitalisations + deaths, hospitalisation purple to death
 #                black; zero is white
 #   serology     municipalities with measured seroprevalence, serology green
-#   susceptible  remaining susceptible proportion, the main figure's mako
+#   susceptible  remaining susceptible population, the main figure's five bins
 #
 # Pure colour: no legend, no axes, transparent background, and no municipal
 # outlines. Each fill is stroked in its own colour so that the shared edges do
@@ -52,7 +52,9 @@ stopifnot(!anyNA(anchor_codes), all(cohort8_muni_codes %in% anchor_codes))
 
 susc_muni <- read_csv("results/susceptible_population_municipality.csv",
                       show_col_types = FALSE) %>%
-  transmute(co_municipio, susceptible_prop = 1 - seroprevalence_final)
+  transmute(co_municipio,
+            susc_bin = cut(susceptible_population, breaks = susc_breaks,
+                           labels = susc_labels, right = FALSE))
 
 map_df <- muni_geo %>%
   left_join(pop_muni,    by = "co_municipio") %>%
@@ -148,12 +150,12 @@ p_serology <- icon(
             stroke = 0.6, fill = "#1B9E77", colour = "white")
 )
 
-# ── 5. Susceptible proportion ───────────────────────────────────────
+# ── 5. Susceptible population ───────────────────────────────────────
 
 p_susceptible <- icon(
   ggplot(map_df) +
-    fill_layer(susceptible_prop) +
-    scale_fill_viridis_c(option = "mako", direction = -1, na.value = "white"),
+    fill_layer(susc_bin) +
+    scale_fill_manual(values = susc_colors, na.value = "white", drop = FALSE),
   borders = FALSE
 )
 
