@@ -3,24 +3,30 @@
 Bayesian serocatalytic modelling of chikungunya virus (CHIKV) transmission across all
 5,570 Brazilian municipalities, 2015–2025. Estimates force of infection, outcome-specific
 reporting probabilities, population seroprevalence, and the remaining susceptible
-population. Output feeds a manuscript currently in preparation with external collaborators.
+population.
 
-Read this whole file before touching anything. The analysis is already producing results
-that collaborators have consumed downstream — **correctness and reproducibility matter more
-than elegance.**
+This repository holds the analysis only: the code that produces the results, and the
+date-stamped extracts of the quantities they report. Manuscript drafts, figure assembly
+and document tooling live in the separate archive repository
+`youngsukko/chikv-foi-estimation_vault`, which also carries this repository's history up
+to the point they were separated.
+
+Read this whole file before touching anything. The results are consumed downstream —
+**correctness and reproducibility matter more than elegance.**
 
 ---
 
 ## 1. Current state
 
-The project works but lives as a set of loose, mutually duplicated R scripts in the working
-directory. Every script is written to be runnable from a clean R session, which was a
-deliberate choice, but the cost is that municipality lookup tables, SINAN parsing, serology
-parsing, plotting themes and colour schemes are copy-pasted across roughly a dozen files.
-When one of them changes, the others silently drift.
+The pipeline is complete and its results are final unless a fit is deliberately re-run.
+Shared code lives in `R/`, the two models in `stan/`, and the numbered scripts in
+`scripts/` run in the order `run_all.R` records. Every script is still runnable from a
+clean R session.
 
-The immediate job is to bring this under version control and remove the duplication
-**without changing a single number**.
+Any change to the analysis must be **output-preserving unless the change is the point**.
+Before touching shared code, record summary statistics of every `results/*.rds` and every
+CSV; after, re-run and confirm they are unchanged. If a number moves and you did not mean
+to move it, the change is wrong.
 
 ### Environment
 
@@ -56,7 +62,7 @@ download**, so they must never be deleted or overwritten casually.
 | `data/cohort/Brazil_CHIKV serology survey_Cuiabá.RData` | Cuiabá, 2024 and 2025 — **different schema, see below** |
 | `data/ref_serodata.csv` | Seroprevalence estimates extracted from published Brazilian serosurveys |
 | `data/Median index of relative surveillance capacity by municipality.xlsx` | Municipal surveillance capacity index, 0–1, from a published source. Used only in sensitivity analysis 1. |
-| `data/climate/*.nc` | BR-DWGD temperature rasters. **Out of scope for the current manuscript.** |
+| `data/climate/*.nc` | BR-DWGD temperature rasters. **Not read by this pipeline.** |
 
 ### Data contracts you must not break
 
@@ -251,7 +257,7 @@ the surveillance-capacity distribution. Do not present it as an equally valid al
 
 ---
 
-## 4. Target repository layout
+## 4. Repository layout
 
 ```
 .
@@ -280,19 +286,19 @@ the surveillance-capacity distribution. Do not present it as an equally valid al
 │  ├─ 10_fit_anchor.R  11_vis_anchor.R  12_vis_anchor_ratios.R
 │  ├─ 20_prior_idw.R
 │  ├─ 30_fit_national.R  31_vis_national.R  32_refit_unconverged.R
-│  ├─ 40_export_susceptible.R  41_aggregate_susceptible.R  42_figure_main.R
 │  ├─ 50_sens1_prior.R  51_sens1_sigma.R  52_sens1_fit.R
 │  │  53_sens1_vis.R    54_sens1_export.R
 │  ├─ 60_sens2_prior.R  61_sens2_fit.R  62_sens2_export.R  63_sens2_vis.R
+│  ├─ 40_export_susceptible.R  41_aggregate_susceptible.R
+│  │  42_figure_main.R  43_figure_schematic_maps.R
 │  ├─ 70_compare_sens1.R  71_compare_sens2.R  72_compare_sens2_anchors.R
 │  ├─ 80_diag_hospitalisation.R
-│  └─ 90_manuscript_numbers.R
+│  └─ 90_manuscript_numbers.R  91_validate_results.R
 ├─ run_all.R        # execution order; run_stage("<name>")
+├─ numbers/         # date-stamped extracts from 90; committed
 ├─ data/            # gitignored
-├─ results/         # gitignored except small summary tables
-├─ figures/         # gitignored
-├─ manuscript/
-└─ exploratory/     # temperature, spatial lag, wave-front — parked, not part of the paper
+├─ results/         # gitignored
+└─ figures/         # gitignored
 ```
 
 ### On "standalone scripts"
@@ -313,8 +319,8 @@ Ignore `data/`, `results/`, `figures/`, `*.rds`, `*.RData`, `*.nc`, Stan build a
 even accidentally. Verify with `git check-ignore -v` after writing `.gitignore` and before the
 first commit.
 
-Small derived summary tables (the three susceptible-population CSVs, sigma tables) are worth
-committing if they stay under a few MB — check sizes first, and decide with the maintainer.
+`numbers/` is the one derived directory that is committed: it is small, and it is what
+makes a reported quantity traceable to one run.
 
 ---
 
@@ -329,8 +335,11 @@ These are settled preferences. Follow them; do not relitigate them.
 - **Visualisation scripts do not call `print()` on ggplot objects.** Build the object, `ggsave()`
   it, move on. Printing is slow and nobody looks at it.
 - **Figures are 500 dpi, except the supplement at 1000** (`supp_dpi` in `R/supplementary.R`).
-- **Point estimates are posterior medians**, with two established exceptions that must be left
-  alone: the calibration scatter and the three method-comparison scatters use posterior means.
+- **Point estimates are posterior means** for the force of infection, seroprevalence and the
+  susceptible population — matching the exported CSVs and every figure. The one established
+  exception is the reporting probability `rho`, reported as a posterior median, because the
+  median is what the extrapolation prior interpolates. `90_manuscript_numbers.R` states this
+  split in its own output; do not "fix" either side of it.
 - **Every reported interval is 95%**, from the 2.5th and 97.5th percentiles. `FIG_PROBS` in
   `R/draws.R` holds the pair and the figure helpers there use it. The municipality export
   keeps a 90% pair as well, in `_lo`/`_hi`, because collaborators already build on it; the
@@ -395,106 +404,31 @@ legend intermittently fails to merge, producing two overlapping legends. Use
 
 ---
 
-## 6. Known issues, in priority order
+## 6. Standing notes
 
-### A. `uf_ratio` may be missing from `results/chikv_results.rds`
-
-Stage 1 was extended to compute draw-level ratios of reporting probabilities — `case/hosp`,
-`case/death`, `hosp/death` — paired **within the same posterior draw**, because the ratio of
-two independently summarised posteriors is not the posterior of the ratio.
-
-```r
-draws_rho_mat      <- fit_j$draws("rho", format = "matrix")
-draws_rho_avg      <- rowMeans(draws_rho_mat)
-draws_rho_hosp_vec <- as.vector(fit_j$draws("rho_hosp",  format = "matrix"))
-```
-
-Check whether `results[[1]]$uf_ratio` exists. If it does not, Stage 1 needs re-running with
-that block in place. Nothing else depends on it, so this is not blocking.
-
-### B. Mean vs median is inconsistent across scripts
-
-Most outputs use posterior medians; the calibration scatter and comparison scatters use means.
-This is intentional but currently implicit. Make it explicit — a single documented helper, or
-at minimum a comment at each exception — so nobody "fixes" it later.
-
-### C. Stage 1 and Stage 3 use different observation models
+### Stage 1 and Stage 3 use different observation models
 
 Negative binomial vs Poisson. Stage 1 estimates are used as Stage 3 priors, so a reviewer may
-ask why the two stages differ. This is documented in the manuscript supplementary as a
-computational simplification. **Do not harmonise them without being asked** — it would
-require refitting everything.
+ask why the two stages differ. It is a computational simplification at national scale.
+**Do not harmonise them without being asked** — it would require refitting everything.
 
 The `mu_cases` composition used to differ too; it no longer does, because the case channel
 moved to GAL. See Stage 3 in section 3.
 
-### D. Population denominator provenance
+### Population denominator provenance
 
 See section 2. The RDS-vs-`brpop` question is unresolved. Flag, do not act.
 
-### E. Denominator mismatch with collaborators
+### Two counts that must not be conflated
 
-The model computes susceptible population from 2015 population. A collaborator's downstream
-table expresses it as a percentage of the 2022 census total. Numerically close (~0.5
-percentage points) but the numerator and denominator are from different years. Surface this
-when it comes up; it is a manuscript decision, not a code decision.
-
-### F. Historical bug worth a regression test
-
-`lit_sero` once lost its `survey_yr_idx` column, which caused `as.array(NULL)` and the error
-`attempt to set an attribute on NULL` — but only for municipalities that actually had
-published serosurvey data, so 4 of 16 municipalities fitted fine and the failure looked random.
-Add an assertion after `lit_sero` is built that the expected columns exist.
+5,570 is every municipality; the maps and the aggregated state and region tables cover all
+of them. ~4,401 is the number actually fitted, which is what the per-municipality strips
+and the median seroprevalence cover. A panel label that quotes one where the other applies
+is wrong.
 
 ---
 
-## 7. Tasks
-
-### Phase 1 — repository
-
-1. `git init`, write `.gitignore` first, verify no data or serology file is trackable, then
-   make the initial commit.
-2. Create the directory layout in section 4 and move existing scripts into it. Do not rewrite
-   them yet — just move and rename, one commit.
-3. Extract shared code into `R/`. **This must be output-preserving.** Before refactoring,
-   run the pipeline and record checksums or summary statistics of every `results/*.rds` and
-   every CSV. After refactoring, re-run and confirm they are unchanged. If a number moves,
-   the refactor is wrong.
-4. Write `README.md`: what the project estimates, how to run it end to end, expected runtimes,
-   which artefacts are inputs versus derived.
-
-### Phase 2 — correctness
-
-5. Resolve issue A: check for `uf_ratio`, re-run Stage 1 if needed.
-6. Resolve issue B: make the mean/median choice explicit.
-7. Add the assertion from issue F, plus similar guards where a silently-dropped column would
-   produce a confusing downstream error.
-8. Add a top-level `run_all.R` or a make-like driver documenting the execution order from
-   section 3.
-
-### Phase 3 — manuscript
-
-The manuscript is a collaboration; this project owns one Results section, its Methods
-subsections, a Supplementary Methods block, and a set of supplementary figures and tables.
-
-Relevant files live in `manuscript/`. Supplementary figures and tables from this analysis are
-labelled **SX1, SX2, …** for figures and **S1, S2, …** for tables deliberately — the collaborators' numbering shifts between drafts, so
-this analysis numbers its own items independently and they are renumbered only at assembly.
-
-9. `scripts/90_manuscript_numbers.R` extracts every quantity the draft text needs and prints a
-   structured log. Keep it current: when a number in the draft changes, it should come from
-   this script, never from a one-off console command.
-10. Write extracted numbers to `manuscript/numbers/` with a date stamp so a given draft can be
-    traced back to a specific run.
-11. When generating final figures, confirm the seroprevalence bins match section 5 and that the
-    `n` shown in each panel is correct. All four panels of the main figure cover every
-    municipality — the two maps directly, the two state panels through the aggregated table —
-    so the figure carries one count, 5,570. The supplementary municipality strips cover only
-    the ~4,401 that were actually fitted. These two `n` values must not be conflated.
-
----
-
-## 8. Things not to do
+## 7. Things not to do
 
 - Do not change the case definition, the age decoding, the population denominator, the anchor
   selection criteria, the IDW power, or the likelihood families without being asked. Every one
@@ -503,14 +437,14 @@ this analysis numbers its own items independently and they are renumbered only a
   maintainer directly.
 - Do not reintroduce likelihood weights in Stage 1. They were tried and removed.
 - Do not add a `phi_death`. It is not identifiable.
-- Do not refactor the exploratory temperature, spatial-lag, or wave-front analyses into the
-  main pipeline. They are parked and out of scope for this manuscript.
+- Do not bring the parked exploratory analyses (temperature, spatial lag, wave front) or any
+  manuscript tooling into this repository. They live in the archive repository.
 - Do not delete `results/chunks*/` without checking whether a run is in progress.
 - Do not act unilaterally on anything ambiguous. Present findings and reasoning, then wait.
 
 ---
 
-## 9. Working style
+## 8. Working style
 
 Present findings and the reasoning behind them before drawing conclusions or modifying code.
 Incremental, evidence-based changes. When something looks wrong, say what you observed and

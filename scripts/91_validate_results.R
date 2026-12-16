@@ -542,7 +542,7 @@ if (!is.null(anchor_draws) && !is.null(anchors_fit)) {
 
   # Table S1 prints this column, so what matters is which of the two the
   # extract carries. The plug-in is the one that used to be written.
-  extracts <- sort(list.dirs("manuscript/numbers", recursive = FALSE,
+  extracts <- sort(list.dirs("numbers", recursive = FALSE,
                              full.names = TRUE))
   anchor_csv <- if (length(extracts) > 0)
     file.path(extracts[length(extracts)], "stage1_anchors.csv") else NA_character_

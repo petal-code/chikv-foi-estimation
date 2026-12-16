@@ -1,10 +1,9 @@
 # Registry for the numbered supplementary figures.
 #
-# The caption document is written against these numbers, so an entry added,
-# removed or renumbered here has to be matched in
-# manuscript/supplementary_captions.html. save_supp() is the only way figures
-# reach figures/supplementary/, so a script that writes one anywhere else has
-# been missed.
+# The numbers here are the ones the captions are written against, so an entry
+# added, removed or renumbered changes what every downstream caption refers to.
+# save_supp() is the only way figures reach figures/supplementary/, so a script
+# that writes one anywhere else has been missed.
 #
 # Composition follows the main figure: panels tagged A, B, C in caption order,
 # bold, at the shared text size.

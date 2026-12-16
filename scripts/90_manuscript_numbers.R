@@ -4,11 +4,11 @@ source("R/constants.R")
 source("R/draws.R")     # sero_final_summary, for the anchor table
 
 # Every quantity the draft text needs, read from saved results only. Nothing is
-# refitted. Output goes to manuscript/numbers/<date>/ so a given draft can be
-# traced back to one run.
+# refitted. Output goes to numbers/<date>/ so a given draft can be traced back
+# to one run.
 
 stamp   <- format(Sys.Date(), "%Y-%m-%d")
-out_dir <- file.path("manuscript", "numbers", stamp)
+out_dir <- file.path("numbers", stamp)
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 # The log is closed explicitly at the end of the script. on.exit() does
