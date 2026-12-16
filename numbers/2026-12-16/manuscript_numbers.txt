@@ -1,0 +1,277 @@
+
+========================================================================
+PROVENANCE
+========================================================================
+Extracted: 2026-12-16 
+Commit:    246502b 
+
+# A tibble: 13 × 2
+   file                                                    modified        
+   <chr>                                                   <chr>           
+ 1 results/chikv_results.rds                               2026-09-28 14:54
+ 2 results/chikv_national_full.rds                         2026-10-01 18:08
+ 3 results/chikv_national_full_surveil.rds                 2026-10-01 20:43
+ 4 results/chikv_national_full_cohort8.rds                 2026-10-01 18:36
+ 5 results/prior_rho_idw.rds                               2026-10-02 11:16
+ 6 results/prior_rho_surveil.rds                           2026-10-02 11:16
+ 7 results/prior_rho_idw_cohort8.rds                       2026-10-02 11:16
+ 8 results/idw_sigma.rds                                   2026-10-02 11:16
+ 9 results/surveil_sigma.rds                               2026-09-25 13:18
+10 results/idw_sigma_cohort8.rds                           2026-10-02 11:16
+11 results/susceptible_population_municipality.csv         2026-10-01 20:59
+12 results/susceptible_population_municipality_surveil.csv 2026-10-01 21:00
+13 results/susceptible_population_municipality_cohort8.csv 2026-10-01 21:00
+
+========================================================================
+STAGE 1 — ANCHOR MUNICIPALITIES
+========================================================================
+Anchor municipalities: 16 
+  with blood-donor serology: 8 
+  with published serology:   12 
+
+# A tibble: 16 × 12
+   co_municipio Municipality  n_cases n_hosp n_death rho_case rho_hosp rho_death
+          <dbl> <chr>           <int>  <int>   <int>    <dbl>    <dbl>     <dbl>
+ 1       310620 Belo Horizon…    8830    257      21   0.0654 0.00819   0.00209 
+ 2       530010 Brasília          561    113       2   0.0903 0.0368    0.000719
+ 3       510340 Cuiabá           7858    689      51   0.0201 0.00643   0.00159 
+ 4       410690 Curitiba          130     12       0   0.0691 0.00602   0.000664
+ 5       291080 Feira de San…    2536     90       2   0.122  0.0156    0.000206
+ 6       230440 Fortaleza       25532   1243     220   0.0432 0.0131    0.00321 
+ 7       230730 Juazeiro do …    4189     25       4   0.0865 0.00107   0.000477
+ 8       130260 Manaus            505    140       1   0.126  0.0214    0.000298
+ 9       261070 Paulista          426     20       3   0.0213 0.000632  0.000174
+10       231130 Quixadá          1078      5       3   0.0190 0.000444  0.000493
+11       261160 Recife           4375    572     101   0.0189 0.0102    0.00195 
+12       354340 Ribeirão Pre…     602     36       1   0.166  0.0222    0.00269 
+13       330455 Rio de Janei…   11192    829      74   0.0177 0.00343   0.000568
+14       292740 Salvador         5419    417      11   0.0126 0.00431   0.000283
+15       354980 São José do …    1537    297      18   0.0168 0.00289   0.00051 
+16       355030 São Paulo        1639    139       1   0.0453 0.00866   0.000141
+# ℹ 4 more variables: foi_mean <dbl>, sero_final <dbl>, max_rhat <dbl>,
+#   n_divergent <dbl>
+
+Point estimates: rho is the posterior median, because that is what the
+extrapolation prior interpolates; force of infection and seroprevalence are
+posterior means, matching the exported CSVs and every figure.
+
+Underreporting factor across anchors (posterior medians):
+  case  — range 0.0126 0.166 | mean 0.0587 
+  hosp  — range 0.000444 0.0368 | mean 0.0101 
+  death — range 0.000141 0.00321 | mean 0.001 
+
+Convergence: max R-hat over lambda = 1.047 | anchors with any divergence: 2 
+
+========================================================================
+STAGE 1 — REPORTING PROBABILITY RATIOS (draw-level)
+========================================================================
+# A tibble: 16 × 17
+   co_municipio Municipality          ratio_case_hosp_mean ratio_case_hosp_q5
+          <dbl> <chr>                                <dbl>              <dbl>
+ 1       310620 Belo Horizonte                       11.7                6.15
+ 2       530010 Brasília                              4.03               1.82
+ 3       510340 Cuiabá                                7.12               2.23
+ 4       410690 Curitiba                             25.6                5.01
+ 5       291080 Feira de Santana                      9.72               6.18
+ 6       230440 Fortaleza                             4.29               2.66
+ 7       230730 Juazeiro do Norte                   140.                43.8 
+ 8       130260 Manaus                                7.82               3.52
+ 9       261070 Paulista                             64.8               10.0 
+10       231130 Quixadá                             207.                36.4 
+11       261160 Recife                                1.96               1.61
+12       354340 Ribeirão Preto                       17.3                4.96
+13       330455 Rio de Janeiro                        8.00               4.68
+14       292740 Salvador                              3.06               2.52
+15       354980 São José do Rio Preto                16.6                3.05
+16       355030 São Paulo                             9.06               4.00
+# ℹ 13 more variables: ratio_case_hosp_q95 <dbl>, ratio_case_hosp_q2.5 <dbl>,
+#   ratio_case_hosp_q97.5 <dbl>, ratio_case_death_mean <dbl>,
+#   ratio_case_death_q5 <dbl>, ratio_case_death_q95 <dbl>,
+#   ratio_case_death_q2.5 <dbl>, ratio_case_death_q97.5 <dbl>,
+#   ratio_hosp_death_mean <dbl>, ratio_hosp_death_q5 <dbl>,
+#   ratio_hosp_death_q95 <dbl>, ratio_hosp_death_q2.5 <dbl>,
+#   ratio_hosp_death_q97.5 <dbl>
+
+Across anchors, median of the draw-level means:
+  case / hosp : 9.389 
+  case / death: 206.7 
+  hosp / death: 9.784 
+
+========================================================================
+STAGE 2 — EXTRAPOLATION PRIORS
+========================================================================
+# A tibble: 3 × 8
+  analysis                               n_muni case_lo case_hi  hosp_lo hosp_hi
+  <chr>                                   <int>   <dbl>   <dbl>    <dbl>   <dbl>
+1 main (distance IDW, 16 anchors)          5570  0.0126  0.166  0.000444  0.0368
+2 sens1 (surveillance index, 16 anchors)   5561  0.0104  0.0673 0.00179   0.0116
+3 sens2 (distance IDW, 8 anchors)          5570  0.0177  0.126  0.00343   0.0214
+  death_lo death_hi
+     <dbl>    <dbl>
+1 0.000141  0.00321
+2 0.000178  0.00115
+3 0.000141  0.00321
+
+Leave-one-out prediction error at the anchors, on the log scale.
+Lower is better. sens2 is computed over 8 municipalities that are all
+large capitals, so its apparent advantage is restricted range, not
+better generalisation.
+
+# A tibble: 3 × 5
+  analysis                               n_anchors loo_case loo_hosp loo_death
+  <chr>                                      <int>    <dbl>    <dbl>     <dbl>
+1 main (distance IDW, 16 anchors)               16    1.20     1.72       1.40
+2 sens1 (surveillance index, 16 anchors)        16    1.02     1.40       1.05
+3 sens2 (distance IDW, 8 anchors)                8    0.912    0.588      1.12
+
+Prior sigma actually passed to Stage 3 (between + within for case):
+# A tibble: 3 × 4
+  analysis                               sigma_case sigma_hosp sigma_death
+  <chr>                                       <dbl>      <dbl>       <dbl>
+1 main (distance IDW, 16 anchors)              1.86      1.72         1.40
+2 sens1 (surveillance index, 16 anchors)       1.75      1.40         1.05
+3 sens2 (distance IDW, 8 anchors)              1.40      0.588        1.12
+
+========================================================================
+STAGE 3 — NATIONAL FITS
+========================================================================
+# A tibble: 3 × 6
+  analysis n_fitted n_with_anchors max_rhat n_rhat_over_101 n_divergent_gt0
+  <chr>       <int>          <int>    <dbl>           <int>           <int>
+1 main         4385           4401     1.05             232             110
+2 sens1        4376           4392     1.04             235              97
+3 sens2        4393           4401     1.05             215              63
+
+Convergence across all four monitored parameters:
+# A tibble: 4 × 6
+  model       n all_max all_01 all_05   div
+  <chr>   <int>   <dbl>  <int>  <int> <int>
+1 anchors    16    1.05      8      0     2
+2 main     4385    1.05    283      0   110
+3 sens1    4376    1.05    292      0    97
+4 sens2    4393    1.05    259      0    63
+
+National likelihood weights (identical across analyses):
+  w_hosp : 20.9461 
+  w_death: 364.729 
+
+n to quote in figure panels — these are different and must not be conflated:
+  municipalities in the export (all, including force of infection 0): 5570 
+  municipalities actually fitted (main): 4401 
+
+========================================================================
+HEADLINE ESTIMATES
+========================================================================
+# A tibble: 3 × 10
+  analysis                               n_municipalities n_fitted
+  <chr>                                             <int>    <int>
+1 main (distance IDW, 16 anchors)                    5570     4401
+2 sens1 (surveillance index, 16 anchors)             5570     4392
+3 sens2 (distance IDW, 8 anchors)                    5570     4401
+  population_2015 sero_median_all sero_median_fitted sero_q25_fitted
+            <dbl>           <dbl>              <dbl>           <dbl>
+1       203475683          0.254               0.300          0.206 
+2       203475683          0.208               0.258          0.163 
+3       203475683          0.0783              0.110          0.0559
+  sero_q75_fitted susceptible_total susceptible_pct
+            <dbl>             <dbl>           <dbl>
+1           0.398         151168000            74.3
+2           0.373         158723000            78.0
+3           0.202         173398000            85.2
+
+National susceptible population:
+# A tibble: 3 × 7
+  analysis                           mean q2.5_summed q97.5_summed
+  <chr>                             <dbl>       <dbl>        <dbl>
+1 main                          151167000   120319000    174426000
+2 sens1 (surveillance capacity) 158723000   132883000    177839000
+3 sens2 (eight capitals)        173398000   157309000    184723000
+  q2.5_independent q97.5_independent susceptible_pct
+             <dbl>             <dbl>           <dbl>
+1        150019000         152281000            74.3
+2        157643000         159700000            78.0
+3        172655000         174164000            85.2
+
+Reconciliation against the per-municipality CSV sums:
+  main (distance IDW, 16 anchors)                 -12  (-0.0000%)
+  sens1 (surveillance index, 16 anchors)          -32  (-0.0000%)
+  sens2 (distance IDW, 8 anchors)                 +23  (+0.0000%)
+
+Difference from the main analysis, on the draw-based totals:
+  sens1 (surveillance index, 16 anchors)       +7555483  (+5.0%)
+  sens2 (distance IDW, 8 anchors)             +22230139  (+14.7%)
+
+Difference from the main analysis, on the CSV sums:
+  sens1 (surveillance index, 16 anchors)       +7555502  (+5.0%)
+  sens2 (distance IDW, 8 anchors)             +22230103  (+14.7%)
+
+By region (main analysis):
+# A tibble: 5 × 6
+  region       n_municipalities population_2015 susceptible_total
+  <fct>                   <int>           <dbl>             <dbl>
+1 North                     450        17458469          12700000
+2 Northeast                1794        55828194          33705900
+3 Central-West              467        15442629          11139400
+4 Southeast                1668        85679246          67128400
+5 South                    1191        29067145          26493800
+  susceptible_pct sero_median
+            <dbl>       <dbl>
+1            72.7       0.243
+2            60.4       0.348
+3            72.1       0.292
+4            78.3       0.241
+5            91.1       0    
+
+Municipality-level threshold probabilities (main analysis):
+# A tibble: 4 × 2
+  quantity                                                  n
+  <chr>                                                 <int>
+1 municipalities                                         5570
+2 more likely than not >50% susceptible                  5093
+3 of those, probability below 0.75                        458
+4 probability between 0.25 and 0.75, all municipalities   677
+
+The third row is the subset of the second. The fourth is a count over
+all municipalities and is not a subset of anything above it.
+
+========================================================================
+AGREEMENT BETWEEN EXTRAPOLATION METHODS
+========================================================================
+# A tibble: 3 × 5
+  comparison                                n spearman_rho pearson_r median_diff
+  <chr>                                 <int>        <dbl>     <dbl>       <dbl>
+1 main vs sens1 (final seroprevalence)   4392        0.87      0.895     -0.0363
+2 main vs sens2 (final seroprevalence)   4401        0.956     0.897     -0.163 
+3 sens1 vs sens2 (final seroprevalence)  4392        0.875     0.866     -0.112 
+
+Ranks agree far more closely than levels: the spatial pattern is robust
+to the choice of extrapolation, the national total is not.
+
+========================================================================
+CAVEATS TO CARRY INTO THE TEXT
+========================================================================
+1. Every total summed over municipalities comes from the posterior draws,
+   in 41_aggregate_susceptible.R and in the per-municipality exports
+   alike, so the CSV column adds up to the national mean. Rounding to
+   whole people is the only difference that should appear above.
+
+2. The surveillance index is missing for 9 municipalities, of which
+   9 have confirmed cases, so sensitivity 1 leaves them
+   unfitted and the export records them as force of infection 0, i.e. fully
+   susceptible. Negligible for the national total, but the label is wrong.
+
+3. Sensitivity 2 is a diagnostic of extrapolation accuracy, not a bound.
+   The eight capitals sit at the top of the surveillance distribution, so it
+   overstates reporting and understates seroprevalence by construction.
+
+4. Convergence at national scale is not uniform: 232 of 4385 main-analysis municipalities
+   have an R-hat above 1.01 and 110 have at least one divergent transition.
+   Report this rather than quoting the maximum alone.
+
+Aggregate tables copied into the extract: 6 files
+
+
+========================================================================
+END
+========================================================================
+Written to numbers/2026-12-16 
